@@ -1,0 +1,29 @@
+---
+description: On commit/push, reconcile Curriculum-Master-Index ticks into summaries and learning position before git add
+alwaysApply: true
+---
+
+# Curriculum Master Index (before git add)
+
+When the user asks to **commit** and/or **push**, and `Curriculum-Master-Index.md` is modified (staged or unstaged), reconcile it **before** `git add` for that file. Then continue the normal git commit protocol (status, diff, log, message, commit; push only if asked).
+
+## Reconcile new completions
+
+1. From `git diff` (and the file if needed), find leaf rows where **Status** changed `[ ]` → `[x]`, or **Status** is `[x]` but **Summary** is `—` or empty.
+2. Skip rows whose **Topic** is `Phase complete` for summaries and for **last completed** (unless only that row was ticked).
+3. For each newly completed leaf topic, set **Summary** to 1–2 sentences matching existing phase-1 style (short reminder).
+4. **Summary source:** this conversation (lesson, user bullets). If there is no usable content, ask once; do not commit half-updated CMI unless the user says commit ticks only.
+
+## Learning position (table after `## Learning position`)
+
+- **Last completed module:** backtick ID + name from the leaf topic most recently marked `[x]` (read file top-to-bottom; use the latest new completion in the diff when several).
+- **Next module:** first leaf topic below **last completed** (in file order) still `[ ]`.
+- **Current module:** same as **Next** unless the user said they are mid-topic elsewhere.
+
+## Progress line (top of file)
+
+Set `**Progress:** N topics completed` where N = count of `[x]` in **Status** across all phase tables, **excluding** Phase complete rows.
+
+## Order
+
+Edit `Curriculum-Master-Index.md` → stage with other changes → commit. One commit may include CMI + other files.
