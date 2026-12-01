@@ -138,9 +138,9 @@ When the operator approves specific IDs (e.g. `R1, R3`):
 1. Do not confuse hype with UK employer demand.
 2. Do not assume AI removes engineering fundamentals.
 3. Do not expand the roadmap without removing or deprioritising something else when time is fixed.
-4. Prefer transferable skills over single-vendor trivia unless README already committed to that vendor (Azure, Boomi).
+4. Prefer transferable skills over single-vendor trivia unless README already committed to that vendor (Azure, n8n, APIM).
 5. Respect README’s single-application portfolio model.
-6. Treat n8n as **optional** reinforcement; Boomi and Service Bus are the integration destination.
+6. Treat **n8n** as the README’s primary orchestration tool in Phase 6; **Service Bus** and **APIM** remain required Azure integration pieces. Boomi is optional transfer only.
 7. Distinguish **verified** trends from interpretation.
 8. Stop recommending items already present in `README.md` unless **CLARIFY** or **REPLACE** is justified.
 9. Recommend stopping time on something when evidence supports it, not only new adds.
@@ -155,7 +155,7 @@ Rotate depth by month; every run still samples UK jobs.
 - Software architecture, APIs, testing, security, observability
 - Azure, containers, identity, IaC, CI/CD (GitHub Actions, OIDC)
 - AI engineering: RAG, agents, evaluation, safety, cost
-- Enterprise integration: messaging, idempotency, Boomi, event-driven design
+- Enterprise integration: messaging, idempotency, APIM, n8n, event-driven design
 - AI-native development and Forward Deployed Engineering — verify demand before roadmap changes; default **watchlist** unless evidence is strong
 
 ---

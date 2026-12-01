@@ -1,6 +1,6 @@
 # Software Engineer, Cloud-Native and AI Roadmap
 
-Version 5.0. One evolving application from local development to Azure, production AI, and enterprise integration.
+Version 5.1. One evolving application from local development to Azure, production AI, and workflow integration.
 
 ---
 
@@ -11,6 +11,7 @@ Version 5.0. One evolving application from local development to Azure, productio
 - [Progress](#progress)
 - [Phases](#phases)
 - [Portfolio](#portfolio)
+- [Career fit](#career-fit)
 - [Monthly review](#monthly-review)
 
 ---
@@ -21,10 +22,10 @@ Work on **one portfolio application** across all phases. Finish a phase’s **Bu
 
 - Tick items as you complete them and **commit** progress to Git.
 - Tick **Phase complete** only when every required **Build** and **Evidence** item in that phase is done.
-- **Optional** items support integration practice (n8n); they do not replace the main build.
 - Out of scope: specialist algorithms, a second cloud, and Kubernetes until a real workload needs a cluster.
+- **Phase 6** is where **n8n** becomes the primary orchestration tool (webhooks, retries, human approval, integration with APIM and Service Bus). Phases 1–5 focus on the application, Azure, delivery, and AI.
 
-**n8n (optional):** Phase 1 — webhook to API and DB; Phase 2 — cached vs uncached read and timeout branch; Phase 6 — retries and failed call. Skip n8n for structure, tests, Azure, Terraform, Kubernetes, and model evaluation. n8n does not replace Boomi.
+**Enterprise iPaaS (optional):** The Phase 6 patterns (idempotency, queues, API gateway, observability) transfer directly to products such as **Boomi**. You do not need Boomi to complete this roadmap unless an employer requires it.
 
 ---
 
@@ -84,7 +85,7 @@ One deployable app, divided into modules. SOLID and dependency injection keep bo
 
 ##### API contract
 
-REST, validation, pagination, idempotency. The contract is what n8n and later Boomi call.
+REST, validation, pagination, idempotency. The contract is what **n8n** (Phase 6) and APIM will call.
 
 - **Why:** Predictable send, retry, and error behaviour for integrators.
 - **When:** Every endpoint.
@@ -126,6 +127,14 @@ Unit tests for logic, integration tests for DB and HTTP, contract tests for stab
 - **When:** As you build each feature, not at the end.
 - **Trade-off:** Integration tests need fixtures and isolation.
 - **Learn more:** [pytest documentation](https://docs.pytest.org/en/stable/)
+
+##### AI-assisted development (bounded)
+
+Use coding agents only after **acceptance or contract tests** exist for the change. Review diffs; reject unsafe or untested suggestions.
+
+- **Why:** Agents speed typing, not judgment; tests define what “done” means.
+- **When:** Optional for Phase 1 features once the test pyramid is in place.
+- **Trade-off:** More upfront test work; less rework from bad merges.
 
 ##### Packaging: Dockerfile and Compose
 
@@ -180,13 +189,14 @@ Short note: context, choice, consequences. First ADR: why this stays one deploya
 - [ ] **Docker Compose** for local app + database (and dependencies)
 - [ ] ADR: stay a modular monolith
 - [ ] Code on GitHub
-- [ ] *Optional:* n8n webhook → API → database row *(in progress: n8n learning)*
+- [ ] For **one** feature: write acceptance/API tests **before** asking a coding agent to implement; review the diff critically
 
 #### Evidence
 
 - [ ] Short README: run locally, run tests, run with Compose
 - [ ] Link or path to first ADR in the repo
 - [ ] One paragraph: module boundaries and what you refused to split
+- [ ] **Acceptance note:** one defect the tests caught that the agent missed; one agent suggestion you **rejected** and why
 
 #### Phase complete
 
@@ -248,7 +258,6 @@ No new course. Measure the Phase 1 application.
 - [ ] Profile one slow request; write the bottleneck
 - [ ] Fix bottleneck in code or query
 - [ ] Add cache **only if** justified; document TTL and invalidation
-- [ ] *Optional:* n8n compares uncached vs cached read; timeout branch
 
 #### Evidence
 
@@ -439,7 +448,7 @@ RPO/RTO awareness; load test; know monthly run cost.
 
 Add **RAG** and **Azure OpenAI** to the existing LangGraph agent. Call models with **managed identity**. Measure retrieval and answer quality on a **small labelled set**. Address **prompt injection**, **document-level permissions**, and **tool least privilege**.
 
-**Done when:** answers cite your data; you publish retrieval and answer metrics; you document what an attacker could not do via the agent.
+**Done when:** answers cite your data; a **CI regression command** enforces your labelled eval set (grounding, safety, latency, cost); you document what an attacker could not do via the agent.
 
 #### Learn
 
@@ -461,11 +470,19 @@ Azure AI Search vs PGVector — choose and record in an ADR.
 
 - **Learn more:** [Vector search overview](https://learn.microsoft.com/en-us/azure/search/vector-search-overview)
 
-##### Evaluation
+##### Evaluation and cost
 
-Labelled questions: precision/recall on retrieval, groundedness or judge on answers.
+Labelled questions: retrieval quality, groundedness, safety cases, **latency**, **tokens**, and **estimated cost** per answer. Treat the set as a **regression gate** in CI, not a one-off demo.
 
 - **Learn more:** [Select, deploy, and evaluate models](https://learn.microsoft.com/en-us/training/modules/model-catalog-evaluate/)
+
+##### Human approval and MCP tools
+
+**Interrupt** before any tool that **writes** (database, file, external API). Expose at least one **read-only** tool via **MCP** so retrieval context stays inspectable without widening the write surface.
+
+- **Why:** UK AI Engineer roles increasingly expect governance, tooling boundaries, and eval-driven delivery.
+- **When:** Phase 5 agent path, before you call the feature production-shaped.
+- **Learn more:** [Model Context Protocol specification](https://modelcontextprotocol.io/specification/2026-07-28) · [Microsoft Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)
 
 ##### AI safety for production
 
@@ -490,17 +507,21 @@ Azure OpenAI for this system; document quota and cost.
 - [ ] Terraform: Azure OpenAI + search (or PGVector path documented)
 - [ ] Retrieval path into LangGraph agent
 - [ ] Model calls via **managed identity** (no API keys in app settings)
-- [ ] **10–20 labelled questions** with expected sources or answer traits
-- [ ] Metrics table: retrieval hit rate, groundedness or human spot-check score
+- [ ] **10–20 labelled questions** with expected sources or answer traits and pass/fail thresholds
+- [ ] **`eval` command** (or Makefile target) that runs the set locally and in **CI**; pipeline **fails** when thresholds are not met
+- [ ] Output records per question: retrieval hit, groundedness score (or judge), **p95 latency**, **input/output tokens**, **estimated cost**
+- [ ] **Human approval interrupt** before any write-capable LangGraph tool (tested in pytest)
+- [ ] One **read-only MCP tool** (e.g. fetch document metadata or search index status); document auth and scope
 - [ ] **Prompt-injection** test case documented (what you tried, what happened)
 - [ ] **Document permissions** enforced in retrieval path
-- [ ] Tools limited to required scopes; log tool invocations
+- [ ] Write-capable tools limited to required scopes; log all tool invocations
 
 #### Evidence
 
-- [ ] Published evaluation summary in repo
+- [ ] Published evaluation summary + latest CI eval run (green) in repo or linked from README
 - [ ] ADR: search technology and model host
 - [ ] Security note: trust boundaries for user content vs system prompts
+- [ ] Short note: cost/latency trade-off for one representative question
 
 #### Phase complete
 
@@ -513,13 +534,15 @@ Azure OpenAI for this system; document quota and cost.
 ### Phase 6: Integration
 
 <details>
-<summary>Phase 6 — queues, Boomi, failures; AKS only if required</summary>
+<summary>Phase 6 — n8n, APIM, queues, failures; AKS only if required</summary>
 
 #### Outcome
 
-Accept external work, survive slow or failing partners, and keep the system of record consistent. Practice with n8n locally; implement with **Service Bus** and **Boomi**. **AKS** only if Molecule or a second independently deployed service requires it.
+Accept external work through **Azure API Management**, orchestrate with **n8n**, and keep the system of record consistent with **Service Bus** where async is required. Survive slow or failing partners with retries, idempotency, and monitored dead letters.
 
-**Done when:** failed partner calls are visible, retryable, and idempotent; dead-letter path is monitored; C4 context diagram exists.
+**Done when:** the API is behind APIM with auth and rate limits; an **n8n** workflow calls the LangGraph API and writes back; failed partner calls are visible and retryable; dead-letter path is monitored; C4 context diagram exists.
+
+**AKS** only if a second independently deployed service truly requires a cluster.
 
 #### Learn
 
@@ -537,11 +560,17 @@ Multi-step flows and reliable publish-after-commit.
 
 - **Learn more:** [Transactional outbox pattern](https://microservices.io/patterns/data/transactional-outbox.html)
 
-##### Boomi and webhooks
+##### n8n and webhooks
 
-Enterprise runtime for partner flows; n8n as local rehearsal only.
+**n8n** is the primary workflow tool: webhooks in, HTTP calls to APIM or the API, branches for timeout/retry, human approval where needed, error paths.
 
-- **Learn more:** [Event-driven architecture style](https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven)
+- **Learn more:** [n8n documentation](https://docs.n8n.io/) · [Event-driven architecture style](https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven)
+
+##### Azure API Management
+
+Put the public integration surface on **APIM**: Entra/OAuth validation, rate limits (reuse Phase 2 thinking), request/response policies, and one place to observe partner traffic.
+
+- **Learn more:** [Azure API Management](https://learn.microsoft.com/en-us/azure/api-management/api-management-key-concepts)
 
 ##### AKS when needed
 
@@ -558,21 +587,22 @@ Replication and partitioning only after evidence — not before first Azure depl
 #### Courses
 
 - [ ] [Queue and process AI operations with Azure Service Bus](https://learn.microsoft.com/en-us/training/modules/queue-process-operations-service-bus/)
+- [ ] [API Management key concepts](https://learn.microsoft.com/en-us/azure/api-management/api-management-key-concepts)
+- [ ] n8n — follow [docs](https://docs.n8n.io/) for webhooks, error workflows, and credentials *(in progress in Current status)*
 - [ ] [Learn Kubernetes basics](https://kubernetes.io/docs/tutorials/kubernetes-basics/) — *if* AKS build applies
 - [ ] [Deploy a containerized application on Azure Kubernetes Service](https://learn.microsoft.com/en-us/training/modules/aks-deploy-container-app/1-introduction) — *if* AKS build applies
-- [ ] [Boomi: Kubernetes cluster install](https://help.boomi.com/docs/Atomsphere/Integration/Atom,%20Molecule,%20and%20Atom%20Cloud%20setup/int-Installing_a_cloud_cluster_with_elastic_scaling_in_kubernetes)
-- [ ] [Boomi Molecule system requirements](https://help.boomi.com/docs/Atomsphere/Integration/Atom,%20Molecule,%20and%20Atom%20Cloud%20setup/r-atm-Molecule_system_requirements_41f9a675-ab11-4f3b-bf51-1655394aba5b)
-- [ ] [Boomi Runtime Management](https://help.boomi.com/docs/Atomsphere/Integration/Integration%20management/c-atm-Atom_Management_b38a3a90-d7f6-4df0-8c00-e75a178dfdfa)
 
 #### Build
 
-- [ ] *Optional:* n8n — retry and dead-letter branch
-- [ ] **Service Bus** queue/topic with **idempotent** consumer
+- [ ] **Azure API Management** in front of the API: Entra/OAuth, **rate-limit** policy, logging
+- [ ] **n8n** workflow: webhook in → APIM → LangGraph API → write to system of record
+- [ ] n8n **retry** branches and error workflow; document human approval if a step writes
+- [ ] **Service Bus** queue/topic with **idempotent** consumer where work must be async
 - [ ] **Transactional outbox** or documented alternative for publish-after-DB-write
-- [ ] Boomi: webhook in → LangGraph API → write back
-- [ ] Monitor dead-letter queue; runbook for reprocessing
+- [ ] Monitor dead-letter queue (Service Bus and/or n8n error executions); **runbook** for reprocessing
 - [ ] **AKS:** deploy only if required; else **ADR** — Container Apps remains sufficient
 - [ ] [C4 context](https://c4model.com/) diagram for the full flow
+- [ ] *Optional:* reproduce the same flow in **Boomi** or another enterprise iPaaS if a role requires it — not required for phase completion
 
 #### Evidence
 
@@ -600,8 +630,8 @@ One system, three stages. Do not start a stage until its phases are done. After 
 - [ ] Phase 2: before/after performance note
 - [ ] Phase 3: Azure architecture one-pager or diagram
 - [ ] Phase 4: pipeline + load-test + recovery note
-- [ ] Phase 5: evaluation summary
-- [ ] Phase 6: C4 context + integration failure story
+- [ ] Phase 5: evaluation summary + CI eval gate green + cost/latency note
+- [ ] Phase 6: C4 context + APIM/n8n integration failure story
 
 ### Stage 1: The running application
 
@@ -615,7 +645,7 @@ API, data, Container Apps, GitHub Actions pipeline, load test, recovery note.
 
 **After:** Phase 5.
 
-Same system plus RAG, Azure OpenAI, managed identity, evaluation numbers.
+Same system plus RAG, Azure OpenAI, managed identity, **CI eval gate**, cost/latency evidence, human approval and MCP boundaries.
 
 - [ ] **Stage 2 portfolio complete**
 
@@ -623,9 +653,39 @@ Same system plus RAG, Azure OpenAI, managed identity, evaluation numbers.
 
 **After:** Phase 6.
 
-Queue or Boomi flow, handled failure, AKS or stay-on-Container-Apps ADR.
+APIM, **n8n** workflow, Service Bus where needed, handled failure, AKS or stay-on-Container-Apps ADR.
 
 - [ ] **Stage 3 portfolio complete**
+
+---
+
+## Career fit
+
+This roadmap is aimed at **building and operating one production-shaped system**, not at every job title variant.
+
+### Strong fit
+
+- **Software / full-stack engineer** shipping APIs on Azure with tests and CI/CD.
+- **Cloud-native / platform-leaning engineer** (Container Apps, Terraform, GitHub Actions, OIDC, observability).
+- **Applied AI / AI engineer** (LangGraph, RAG, evaluation in CI, safety, cost, MCP read tooling).
+- **Integration / solutions engineer** (APIM, webhooks, queues, n8n, idempotency, event-driven design).
+- **Application-focused Forward Deployed Engineer (FDE):** customer problem → scoped MVP on this stack → measurable outcome → handover — *without* requiring heavy travel or a separate “FDE phase.”
+
+### Out of scope for this plan (pursue only if you pivot)
+
+- **ML infrastructure FDE** (vLLM/SGLang, GPU kernels, RLHF at scale, model training clusters).
+- **Pure enterprise iPaaS admin** (Boomi-only) — optional note in Phase 6 only.
+
+### FDE-style portfolio evidence (optional, no extra phase)
+
+Add these artefacts to Stages 1–3 when useful for interviews; they are not required to tick a phase:
+
+- [ ] Problem and user/workflow in a short discovery brief (even if the “customer” is internal)
+- [ ] Acceptance criteria and tests written **before** agent-assisted implementation
+- [ ] Demo or recording: end-to-end flow through APIM/n8n to the agent
+- [ ] Measured outcome (latency, cost, error rate, time saved)
+- [ ] Runbook: health checks, alerts, and first failure response
+- [ ] Reusable pattern documented (what you would repeat on the next deployment)
 
 ---
 
