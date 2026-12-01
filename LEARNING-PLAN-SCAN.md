@@ -156,6 +156,8 @@ Rotate depth by month; every run still samples UK jobs.
 - Azure, containers, identity, IaC, CI/CD (GitHub Actions, OIDC)
 - AI engineering: RAG, agents, evaluation, safety, cost
 - Enterprise integration: messaging, idempotency, APIM, n8n, event-driven design
+- **AI Software Systems Engineer** pillar coverage in `README.md` (architecture + AI + cloud + integration) — flag gaps, do not duplicate phases
+- **Entry-level vs mid-level** language in UK postings; assume a **portfolio-first** hiring bar when recommending junior-facing changes
 - AI-native development and Forward Deployed Engineering — verify demand before roadmap changes; default **watchlist** unless evidence is strong
 
 ---

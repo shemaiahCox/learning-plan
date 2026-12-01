@@ -1,12 +1,14 @@
-# Software Engineer, Cloud-Native and AI Roadmap
+# AI Software Systems Engineer Roadmap
 
-Version 5.1. One evolving application from local development to Azure, production AI, and workflow integration.
+Version 5.2. One evolving application from local development to Azure, production AI, and workflow integration — the portfolio spine for an **AI Software Systems Engineer**.
 
 ---
 
 ## Contents
 
 - [How to use this plan](#how-to-use-this-plan)
+- [Industry context (2026 onwards)](#industry-context-2026-onwards)
+- [Career target: AI Software Systems Engineer](#career-target-ai-software-systems-engineer)
 - [Current status](#current-status)
 - [Progress](#progress)
 - [Phases](#phases)
@@ -26,6 +28,76 @@ Work on **one portfolio application** across all phases. Finish a phase’s **Bu
 - **Phase 6** is where **n8n** becomes the primary orchestration tool (webhooks, retries, human approval, integration with APIM and Service Bus). Phases 1–5 focus on the application, Azure, delivery, and AI.
 
 **Enterprise iPaaS (optional):** The Phase 6 patterns (idempotency, queues, API gateway, observability) transfer directly to products such as **Boomi**. You do not need Boomi to complete this roadmap unless an employer requires it.
+
+**Pace:** aim for **8–12 hours/week** over **~18–24 months**, alongside paid work. Keep any **five-module software engineering programme** you are already on; this README is the **systems portfolio spine**, not a replacement.
+
+Phases finish on **evidence**, not calendar weeks.
+
+---
+
+## Industry context (2026 onwards)
+
+Software engineering is shifting from spending all day **writing code** to **designing, building, integrating, deploying, and operating whole systems** — with AI accelerating the change.
+
+These are **labour-market signals**, not guarantees. [LEARNING-PLAN-SCAN.md](LEARNING-PLAN-SCAN.md) revisits UK evidence monthly.
+
+| Signal | What it suggests | Sources (examples) |
+| --- | --- | --- |
+| Overall UK postings below pre-pandemic peaks | General hiring is still soft | [Indeed Hiring Lab UK](https://uk.hiringlab.org/) |
+| Entry-level Software Engineer hiring down sharply YoY | Junior-titled roles are scarce; bar is higher | [GOV.UK digital skills / employment analysis](https://www.gov.uk/government/organisations/department-for-science-innovation-and-technology) |
+| Tech vacancies and **AI-related** roles growing faster than wider tech | Demand is uneven — AI and platforms vs routine coding | APSCo / CV-Library (Q2 2026 reports, cited in industry summaries) |
+| Very few ads titled “junior” | Portfolio, tests, and measurable outcomes matter more than course certificates | Independent job-ad analyses (e.g. Qarera, 2026) |
+
+**Implication for this plan:** become someone who can **define requirements, design the system, verify AI-generated changes, and own production outcomes** — not only type features.
+
+---
+
+## Career target: AI Software Systems Engineer
+
+**Long-term direction:** design complex software systems, build applications, **integrate AI**, deploy on **scalable cloud**, and orchestrate **workflows** — in one coherent skill set.
+
+You are aiming to be capable of **all three**:
+
+1. Design and build **complete AI-powered software systems**
+2. **Architect** production-shaped, scalable applications
+3. Build **advanced agents** and intelligent automation
+
+You also care about **technical depth**, **employability**, and **building products** — not picking only one.
+
+### Four pillars
+
+| Pillar | You learn it here | Typical tools in this plan |
+| --- | --- | --- |
+| **Software architecture** | Phases 1–2 | Modular monolith, APIs, SQL, cache, ADRs, performance |
+| **AI engineering** | Phases 1 + 5 | LangGraph, RAG, eval in CI, safety, MCP, cost/latency |
+| **Cloud engineering** | Phases 3–4 | Azure, Docker, Container Apps, Terraform, GitHub Actions, OIDC |
+| **Integration engineering** | Phase 6 | n8n, APIM, Service Bus; Boomi optional transfer |
+
+### How external “stages” map to this README
+
+| Stage (18–24 month narrative) | README phase(s) |
+| --- | --- |
+| 1 Advanced software engineering | Phase 1 + [DevPulse](devpulse-agent.md) (JS/TS/SQL/PHP refresh) |
+| 2 Software architecture | Phases 1–2 |
+| 3 Cloud engineering | Phases 3–4 |
+| 4 AI engineering | Phase 5 |
+| 5 Agentic systems | Phases 1 + 5 + 6 |
+| 6 Production engineering | Phases 3–6 |
+
+### Prioritisation (do not rush the stack)
+
+1. Runtime depth — **DevPulse** for JavaScript/TypeScript; Python execution in Phase 1
+2. Backend, databases, **migrations** — Phase 1
+3. Architecture and measurement — Phases 1–2
+4. Cloud and delivery — Phases 3–4
+5. AI and agents — Phase 5 (**after** Phases 1–4 evidence)
+6. Integration and orchestration — Phase 6 (**n8n** + APIM)
+
+Do not treat LangGraph or Kubernetes as the first milestone; finish the Phase 1–4 builds first.
+
+### Data engineering boundary
+
+Learn **data for the application**: schemas, migrations, indexing for RAG, transactional outbox, events. **Warehouse / Spark-first data engineering** is out of scope unless a role explicitly requires it.
 
 ---
 
@@ -620,7 +692,17 @@ Replication and partitioning only after evidence — not before first Azure depl
 
 ## Portfolio
 
-One system, three stages. Do not start a stage until its phases are done. After **each phase**, you may commit incremental evidence (diagram snippet, ADR, or metric) — you do not need to wait until Stage 1.
+**One codebase, three stories** — do not build three separate tutorial apps. Maturity of the **same** system supports different interview narratives.
+
+| Story you tell | What it proves | Roughly when |
+| --- | --- | --- |
+| **AI-powered SaaS application** | Full-stack shape, auth, API, database, AI assistant, cloud deploy | Portfolio Stage 1–2 |
+| **Autonomous business workflow** | Agents, tools, n8n, APIM, human approval | Portfolio Stage 2–3 |
+| **Scalable distributed application** | Queues, cache, observability, pipeline, failure handling | Phases 1–4 + Stage 3 |
+
+### Three stages (evidence checkpoints)
+
+Do not start a stage until its phases are done. After **each phase**, you may commit incremental evidence (diagram snippet, ADR, or metric) — you do not need to wait until Stage 1.
 
 **Every stage includes:** problem statement, diagram, ADR for the big choice, measured result, and “first place I look when unhealthy” (log, metric, or alert).
 
@@ -661,31 +743,26 @@ APIM, **n8n** workflow, Service Bus where needed, handled failure, AKS or stay-o
 
 ## Career fit
 
-This roadmap is aimed at **building and operating one production-shaped system**, not at every job title variant.
+This plan targets **[AI Software Systems Engineer](#career-target-ai-software-systems-engineer)**. Job titles that commonly match the same evidence:
 
-### Strong fit
+- **AI Engineer** / **Applied AI Engineer**
+- **Software Engineer** / **Full-stack Engineer** (Azure, APIs, tests, CI/CD)
+- **Cloud Engineer** / **Platform-leaning engineer**
+- **Integration or Solutions Engineer** (APIM, events, n8n)
+- **Application-focused Forward Deployed Engineer** — same delivery pattern without a separate travel-heavy track
 
-- **Software / full-stack engineer** shipping APIs on Azure with tests and CI/CD.
-- **Cloud-native / platform-leaning engineer** (Container Apps, Terraform, GitHub Actions, OIDC, observability).
-- **Applied AI / AI engineer** (LangGraph, RAG, evaluation in CI, safety, cost, MCP read tooling).
-- **Integration / solutions engineer** (APIM, webhooks, queues, n8n, idempotency, event-driven design).
-- **Application-focused Forward Deployed Engineer (FDE):** customer problem → scoped MVP on this stack → measurable outcome → handover — *without* requiring heavy travel or a separate “FDE phase.”
+**Out of scope unless you pivot:** ML infrastructure roles (training/serving at GPU scale), pure **Boomi-only** iPaaS admin.
 
-### Out of scope for this plan (pursue only if you pivot)
+### Interview artefacts (optional)
 
-- **ML infrastructure FDE** (vLLM/SGLang, GPU kernels, RLHF at scale, model training clusters).
-- **Pure enterprise iPaaS admin** (Boomi-only) — optional note in Phase 6 only.
+Useful across Stages 1–3; not required to tick a phase:
 
-### FDE-style portfolio evidence (optional, no extra phase)
+- [ ] Discovery brief: problem, user/workflow, acceptance criteria
+- [ ] Demo: end-to-end through APIM/n8n to the agent
+- [ ] Measured outcome (latency, cost, errors, time saved)
+- [ ] Runbook + reusable pattern you would repeat on the next deployment
 
-Add these artefacts to Stages 1–3 when useful for interviews; they are not required to tick a phase:
-
-- [ ] Problem and user/workflow in a short discovery brief (even if the “customer” is internal)
-- [ ] Acceptance criteria and tests written **before** agent-assisted implementation
-- [ ] Demo or recording: end-to-end flow through APIM/n8n to the agent
-- [ ] Measured outcome (latency, cost, error rate, time saved)
-- [ ] Runbook: health checks, alerts, and first failure response
-- [ ] Reusable pattern documented (what you would repeat on the next deployment)
+See [Industry context](#industry-context-2026-onwards) for why portfolio evidence matters in a tight junior market.
 
 ---
 
