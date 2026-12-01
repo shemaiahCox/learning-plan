@@ -1,6 +1,6 @@
 # Learning Plan Scan — Monthly Roadmap Audit
 
-Internal brief. This file is not a course. An automation checks out this repository, reads **[README.md](README.md)** only (not `devpulse-agent.md`), and posts one **advisory** summary to Slack. It does **not** edit the repo, commit, or open a pull request during the scan.
+Internal brief. This file is not a course. An automation checks out this repository, reads **[README.md](README.md)** only (not `Curriculum-Master-Index.md`), and posts one **advisory** summary to Slack. It does **not** edit the repo, commit, or open a pull request during the scan.
 
 ---
 
@@ -30,7 +30,7 @@ Recommend what to **KEEP, ADD, REMOVE, DEPRIORITISE, REORDER, REPLACE, or CLARIF
 
 - Editing `README.md` or any file in the repository during the scan run.
 - Opening pull requests during the scan run.
-- Auditing or changing **DevPulse** (`devpulse-agent.md`).
+- Auditing or changing **Curriculum-Master-Index.md** (knowledge track is operator-maintained).
 - Network administration, pure data science, or academic ML research tracks.
 - Recommending a second cloud or Kubernetes unless README’s conditional AKS path is under-supported.
 
@@ -182,4 +182,4 @@ If the operator later approves recommendation IDs in a separate implementation r
 | --- | --- |
 | `README.md` | Canonical learning roadmap — **only file this scan amends after approval** |
 | `LEARNING-PLAN-SCAN.md` | This audit brief |
-| `devpulse-agent.md` | Daily technical refresher — **ignored by this scan** |
+| `Curriculum-Master-Index.md` | Knowledge & competency companion — **ignored by this scan** |
