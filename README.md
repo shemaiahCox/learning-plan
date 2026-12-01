@@ -7,7 +7,7 @@ Version 5.2. One evolving application from local development to Azure, productio
 ## Contents
 
 - [How to use this plan](#how-to-use-this-plan)
-- [Curriculum Master Index](Curriculum-Master-Index.md) — knowledge & competency (parallel track)
+- [Curriculum Master Index](Curriculum-Master-Index.md) — progress & summaries (parallel track)
 - [Industry context (2026 onwards)](#industry-context-2026-onwards)
 - [Career target: AI Software Systems Engineer](#career-target-ai-software-systems-engineer)
 - [Current status](#current-status)
@@ -34,7 +34,7 @@ Work on **one portfolio application** across all phases. Finish a phase’s **Bu
 
 Phases finish on **evidence**, not calendar weeks.
 
-**Parallel track:** [Curriculum-Master-Index.md](Curriculum-Master-Index.md) records theory, confidence, and interview readiness. Follow roadmap phases in order; study curriculum modules when you have time. Nothing in the curriculum blocks roadmap checkboxes.
+**Parallel track:** [Curriculum-Master-Index.md](Curriculum-Master-Index.md) records what you’ve learned, short summaries, and what’s next. Follow roadmap phases in order; study curriculum topics when you have time. Nothing in the curriculum blocks roadmap checkboxes.
 
 ---
 
