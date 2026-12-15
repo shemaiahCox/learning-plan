@@ -4,7 +4,7 @@ Knowledge companion to the [AI Software Systems Engineer Roadmap](README.md). St
 
 **Topic IDs:** `Phase.Module.Submodule` in the Topic column (e.g. `1.6.2` Constructors). **Roadmap** = optional [README](README.md) build phase link; `—` = none.
 
-**Progress:** 9 topics completed (count `x` in **Status**, excluding phase-complete rows).
+**Progress:** 10 topics completed (count `x` in **Status**, excluding phase-complete rows).
 
 ---
 
@@ -31,9 +31,9 @@ Update whenever you tick a topic (so you or an AI can resume exactly here).
 
 | Field | Value |
 | --- | --- |
-| **Current module** | `1.6.2` Constructors |
+| **Current module** | `1.6.3` Classes |
 | **Next module** | `1.6.3` Classes |
-| **Last completed module** | `1.6.1` Prototype Chain |
+| **Last completed module** | `1.6.2` Constructors |
 
 ---
 
@@ -41,28 +41,28 @@ Update whenever you tick a topic (so you or an AI can resume exactly here).
 
 1. Study the topic elsewhere (same chat as your lesson helps the agent write the summary).
 2. Tick **Status** for that row (`[ ]` → `[x]`). On **GitHub.com**, commit to save clicks; local previews may not be interactive.
-3. Say **commit and push** (or **commit**): the project agent rule fills **Summary**, [Learning position](#learning-position), and **Progress** from new ticks before the git commit—if this thread has enough to summarize.
+3. Say **commit and push** (or **commit**): the project agent rule writes **Summary** (from this chat when it has a specific point, otherwise a short reminder of the topic), plus [Learning position](#learning-position) and **Progress**, before the git commit.
 4. Or edit **Summary** yourself (**Roadmap** is pre-filled where useful).
 
 ---
 
 ## 1 — JavaScript & TypeScript runtime
 
-| Status | Topic | Summary | Roadmap |
-| :---: | --- | --- | --- |
-| [x] | `1.1` Execution Contexts | Contexts hold env + `this` per invocation. | — |
-| [x] | `1.2` Scope & Lexical Scope | Scope follows source structure (`let`/`const`, TDZ). | — |
-| [x] | `1.3` Closures | Inner functions keep bindings from outer scopes. | — |
-| [x] | `1.4` Objects & References | Mutation does not change which object a reference points to. | — |
-| [x] | `1.5.1` Call Stack | Synchronous calls stack frames on the call stack. | — |
-| [x] | `1.5.2` Event Loop | Single-threaded model; async work resumes via the event loop. | — |
-| [x] | `1.5.3` Microtasks vs Macrotasks | Microtasks (e.g. promises) run before the next macrotask. | — |
-| [x] | `1.5.4` `this` Keyword | `this` comes from the call site; arrow functions use lexical `this`. | — |
-| [x] | `1.6.1` Prototype Chain | Property lookup walks the prototype chain. | — |
-| [ ] | `1.6.2` Constructors | — | — |
-| [ ] | `1.6.3` Classes | — | — |
-| [ ] | `1.6.4` Inheritance | — | — |
-| [ ] | Phase complete | All leaf topics above checked. | — |
+| Status | Topic                            | Summary                                                              | Roadmap |
+| :----: | -------------------------------- | -------------------------------------------------------------------- | ------- |
+| [x]    | `1.1` Execution Contexts         | Contexts hold env + `this` per invocation.                           | —       |
+| [x]    | `1.2` Scope & Lexical Scope      | Scope follows source structure (`let`/`const`, TDZ).                 | —       |
+| [x]    | `1.3` Closures                   | Inner functions keep bindings from outer scopes.                     | —       |
+| [x]    | `1.4` Objects & References       | Mutation does not change which object a reference points to.         | —       |
+| [x]    | `1.5.1` Call Stack               | Synchronous calls stack frames on the call stack.                    | —       |
+| [x]    | `1.5.2` Event Loop               | Single-threaded model; async work resumes via the event loop.        | —       |
+| [x]    | `1.5.3` Microtasks vs Macrotasks | Microtasks (e.g. promises) run before the next macrotask.            | —       |
+| [x]    | `1.5.4` `this` Keyword           | `this` comes from the call site; arrow functions use lexical `this`. | —       |
+| [x]    | `1.6.1` Prototype Chain          | Property lookup walks the prototype chain.                           | —       |
+| [x]    | `1.6.2` Constructors             | `new` runs a constructor, which sets up the instance and its prototype. | —       |
+| [ ]    | `1.6.3` Classes                  | —                                                                    | —       |
+| [ ]    | `1.6.4` Inheritance              | —                                                                    | —       |
+| [ ]    | Phase complete                   | All leaf topics above checked.                                       | —       |
 
 ---
 
