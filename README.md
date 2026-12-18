@@ -25,7 +25,7 @@ Work on **one portfolio application** across all phases. Finish a phase’s **Bu
 
 - Tick items as you complete them and **commit** progress to Git.
 - Tick **Phase complete** only when every required **Build** and **Evidence** item in that phase is done.
-- Out of scope: specialist algorithms, a second cloud, and Kubernetes until a real workload needs a cluster.
+- Out of scope: specialist algorithms, a second cloud, Kubernetes until a real workload needs a cluster, and warehouse or Spark data engineering unless a role requires it.
 - **Phase 6** is where **n8n** becomes the primary orchestration tool (webhooks, retries, human approval, integration with APIM and Service Bus). Phases 1–5 focus on the application, Azure, delivery, and AI.
 
 **Enterprise iPaaS (optional):** The Phase 6 patterns (idempotency, queues, API gateway, observability) transfer directly to products such as **Boomi**. You do not need Boomi to complete this roadmap unless an employer requires it.
@@ -100,7 +100,14 @@ Do not treat LangGraph or Kubernetes as the first milestone; finish the Phase 1�
 
 ### Data engineering boundary
 
-Learn **data for the application**: schemas, migrations, indexing for RAG, transactional outbox, events. **Warehouse / Spark-first data engineering** is out of scope unless a role explicitly requires it.
+Learn **data for the application**: schemas, migrations, indexing for RAG, transactional outbox, events. The four reads below are literacy, in study order. **Warehouse / Spark-first data engineering** is out of scope unless a role explicitly requires it.
+
+| Order | Concept | Where to study |
+| --- | --- | --- |
+| 1 | **Composition** — what a record is made of, and which store fits | Phase 1, curriculum `3.1`. [Understand data store models](https://learn.microsoft.com/en-us/azure/architecture/data-guide/technology-choices/understand-data-store-models) |
+| 2 | **Quality** — constraints and validation; reject bad input | Phase 1, curriculum `3.13`. [PostgreSQL constraints](https://www.postgresql.org/docs/current/ddl-constraints.html) |
+| 3 | **Scale** — OLTP versus warehouse, lake, batch, and stream | Phase 1 sizing, applied in Phase 2, curriculum `3.15`. [OLTP](https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/online-transaction-processing) · [Big data architectures](https://learn.microsoft.com/en-us/azure/architecture/data-guide/big-data/) |
+| 4 | **Document preparation** — clean and chunk text before embeddings | Phase 5, before RAG, curriculum `9.3`. [Chunk documents](https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents) |
 
 ---
 
@@ -167,6 +174,15 @@ REST, validation, pagination, idempotency. The contract is what **n8n** (Phase 6
 - **Trade-off:** Versioning, validation, and duplicate detection add work.
 - **Learn more:** [Web API design best practices](https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design)
 
+##### Data composition
+
+What a record is made of (entities, attributes, relationships) and which store fits: relational, document, key-value, search, or file.
+
+- **Why:** The schema and later RAG both start from the shape of the data.
+- **When:** Before the first migration.
+- **Trade-off:** One store is the system of record; add another only with a written reason.
+- **Learn more:** [Understand data store models](https://learn.microsoft.com/en-us/azure/architecture/data-guide/technology-choices/understand-data-store-models)
+
 ##### Data and migrations
 
 Schema, transactions, indexes, and store choice. **Migrations** version the schema the same way Git versions code.
@@ -175,6 +191,15 @@ Schema, transactions, indexes, and store choice. **Migrations** version the sche
 - **When:** Relational for relational data; other stores only with a written reason.
 - **Trade-off:** Migrations must be backward-compatible or coordinated with deploys.
 - **Learn more:** [Understand data store models](https://learn.microsoft.com/en-us/azure/architecture/data-guide/technology-choices/understand-data-store-models)
+
+##### Data quality
+
+Types, nulls, and **constraints** in the database, and validation on the request. Reject incomplete or contradictory input when it arrives.
+
+- **Why:** Bad rows become bad retrieval and bad answers later.
+- **When:** With the schema, on every write path.
+- **Trade-off:** Strict constraints block some imports; fix the input, or record a deliberate exception.
+- **Learn more:** [PostgreSQL constraints](https://www.postgresql.org/docs/current/ddl-constraints.html)
 
 ##### Authentication and authorization
 
@@ -238,6 +263,15 @@ Estimate RPS, storage, and bandwidth before adding cache, queue, or scale-out.
 - **Trade-off:** Estimates go stale; avoid false precision.
 - **Learn more:** [Latency versus throughput](https://github.com/donnemartin/system-design-primer#latency-vs-throughput)
 
+##### When data outgrows the app database
+
+The app database is the transactional store (**OLTP**): small records, enforced schema, current state. A **warehouse**, **lake**, or stream processor is a different system, for history, aggregates, or unbounded events. **Batch** processes data at rest; a **stream** processes it as it arrives.
+
+- **Why:** So you can name when volume needs another system, and leave that system unbuilt here.
+- **When:** While sizing storage and throughput, before Phase 2 adds components.
+- **Trade-off:** A second store adds lag and another system to operate.
+- **Learn more:** [Online transaction processing (OLTP)](https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/online-transaction-processing) · [Big data architectures](https://learn.microsoft.com/en-us/azure/architecture/data-guide/big-data/)
+
 ##### Architecture decision record (ADR)
 
 Short note: context, choice, consequences. First ADR: why this stays one deployable application.
@@ -256,6 +290,7 @@ Short note: context, choice, consequences. First ADR: why this stays one deploya
 - [ ] Local setup scripts (shell)
 - [ ] Python API with modular structure and dependency injection at boundaries
 - [ ] Database schema with **versioned migrations**
+- [ ] **Constraints** and request validation that reject bad or incomplete writes
 - [ ] **Authentication** on protected routes; document who may call what
 - [ ] **Unit**, **integration**, and **API contract** tests for main behaviour
 - [ ] **Lint, format, and type-check** in the repo (document how to run)
@@ -296,9 +331,9 @@ Find the slow path in the Phase 1 app and fix what measurement points at. Add ca
 
 ##### Bottlenecks
 
-Profile before new components. Slowness may be query, chatty IO, or per-request work.
+Profile before new components. Slowness may be query, chatty IO, or per-request work. Stay on the transactional store. A warehouse or stream processor belongs here only when the profile shows the OLTP database is the wrong tool.
 
-- **Learn more:** [Performance versus scalability](https://github.com/donnemartin/system-design-primer#performance-vs-scalability)
+- **Learn more:** [Performance versus scalability](https://github.com/donnemartin/system-design-primer#performance-vs-scalability) · [Big data architectures](https://learn.microsoft.com/en-us/azure/architecture/data-guide/big-data/)
 
 ##### Queries and connections
 
@@ -533,6 +568,15 @@ LangGraph for visible steps and state; restrict tools to minimum required operat
 
 - **Learn more:** [LangGraph overview](https://docs.langchain.com/oss/python/langgraph/overview)
 
+##### Document preparation
+
+Clean source text before you embed it. Drop empty and duplicate documents, keep source and permission metadata, then chunk so each piece fits the model and still means something.
+
+- **Why:** Retrieval quality follows what you indexed.
+- **When:** Before the first embedding or index build.
+- **Trade-off:** Heavy cleaning drops context; oversized chunks dilute search.
+- **Learn more:** [Chunk documents for RAG](https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents)
+
 ##### Retrieval-augmented generation
 
 Fetch relevant text into the prompt; handle indexing and refresh.
@@ -580,6 +624,7 @@ Azure OpenAI for this system; document quota and cost.
 #### Build
 
 - [ ] Terraform: Azure OpenAI + search (or PGVector path documented)
+- [ ] **Document preparation** before indexing: drop empties and duplicates, keep source and permission metadata, chunk to the model limit
 - [ ] Retrieval path into LangGraph agent
 - [ ] Model calls via **managed identity** (no API keys in app settings)
 - [ ] **10–20 labelled questions** with expected sources or answer traits and pass/fail thresholds
@@ -754,7 +799,7 @@ This plan targets **[AI Software Systems Engineer](#career-target-ai-software-sy
 - **Integration or Solutions Engineer** (APIM, events, n8n)
 - **Application-focused Forward Deployed Engineer** — same delivery pattern without a separate travel-heavy track
 
-**Out of scope unless you pivot:** ML infrastructure roles (training/serving at GPU scale), pure **Boomi-only** iPaaS admin.
+**Out of scope unless you pivot:** ML infrastructure roles (training/serving at GPU scale), warehouse or Spark data engineering, pure **Boomi-only** iPaaS admin.
 
 ### Interview artefacts (optional)
 

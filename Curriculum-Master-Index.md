@@ -87,18 +87,21 @@ Update whenever you tick a topic (so you or an AI can resume exactly here).
 
 | Status | Topic | Summary | Roadmap |
 | :---: | --- | --- | --- |
-| [ ] | `3.1` SQL Fundamentals | — | — |
-| [ ] | `3.2` SELECT Statements | — | — |
-| [ ] | `3.3` Filtering & Sorting | — | — |
-| [ ] | `3.4` Joins | — | — |
-| [ ] | `3.5` Aggregations | — | — |
-| [ ] | `3.6` Subqueries | — | — |
-| [ ] | `3.7` Indexes | — | [Phase 2 — Performance](README.md#phase-2-performance) |
-| [ ] | `3.8` Transactions | — | — |
-| [ ] | `3.9` Isolation Levels | — | — |
-| [ ] | `3.10` Query Optimisation | — | [Phase 2 — Performance](README.md#phase-2-performance) |
-| [ ] | `3.11` Database Design | — | [Phase 1 — Application architecture](README.md#phase-1-application-architecture) |
-| [ ] | `3.12` Concurrency & Locking | — | — |
+| [ ] | `3.1` Data Composition | — | [Phase 1 — Application architecture](README.md#phase-1-application-architecture) |
+| [ ] | `3.2` SQL Fundamentals | — | — |
+| [ ] | `3.3` SELECT Statements | — | — |
+| [ ] | `3.4` Filtering & Sorting | — | — |
+| [ ] | `3.5` Joins | — | — |
+| [ ] | `3.6` Aggregations | — | — |
+| [ ] | `3.7` Subqueries | — | — |
+| [ ] | `3.8` Indexes | — | [Phase 2 — Performance](README.md#phase-2-performance) |
+| [ ] | `3.9` Transactions | — | — |
+| [ ] | `3.10` Isolation Levels | — | — |
+| [ ] | `3.11` Query Optimisation | — | [Phase 2 — Performance](README.md#phase-2-performance) |
+| [ ] | `3.12` Database Design | — | [Phase 1 — Application architecture](README.md#phase-1-application-architecture) |
+| [ ] | `3.13` Data Quality | — | [Phase 1 — Application architecture](README.md#phase-1-application-architecture) |
+| [ ] | `3.14` Concurrency & Locking | — | — |
+| [ ] | `3.15` Data at Scale | — | [Phase 1 — Application architecture](README.md#phase-1-application-architecture) |
 | [ ] | Phase complete | All leaf topics above checked. | — |
 
 ---
@@ -194,13 +197,14 @@ Update whenever you tick a topic (so you or an AI can resume exactly here).
 | :---: | --- | --- | --- |
 | [ ] | `9.1` LLM Fundamentals | — | [Phase 5 — AI](README.md#phase-5-ai) |
 | [ ] | `9.2` Prompt Engineering | — | [Phase 5 — AI](README.md#phase-5-ai) |
-| [ ] | `9.3` Embeddings | — | [Phase 5 — AI](README.md#phase-5-ai) |
-| [ ] | `9.4` Vector Search | — | [Phase 5 — AI](README.md#phase-5-ai) |
-| [ ] | `9.5` RAG | — | [Phase 5 — AI](README.md#phase-5-ai) |
-| [ ] | `9.6` Agent Design | — | [Phase 5 — AI](README.md#phase-5-ai) |
-| [ ] | `9.7` Evaluation | — | [Phase 5 — AI](README.md#phase-5-ai) |
-| [ ] | `9.8` AI Safety | — | [Phase 5 — AI](README.md#phase-5-ai) |
-| [ ] | `9.9` MCP | — | [Phase 5 — AI](README.md#phase-5-ai) |
+| [ ] | `9.3` Document Preparation | — | [Phase 5 — AI](README.md#phase-5-ai) |
+| [ ] | `9.4` Embeddings | — | [Phase 5 — AI](README.md#phase-5-ai) |
+| [ ] | `9.5` Vector Search | — | [Phase 5 — AI](README.md#phase-5-ai) |
+| [ ] | `9.6` RAG | — | [Phase 5 — AI](README.md#phase-5-ai) |
+| [ ] | `9.7` Agent Design | — | [Phase 5 — AI](README.md#phase-5-ai) |
+| [ ] | `9.8` Evaluation | — | [Phase 5 — AI](README.md#phase-5-ai) |
+| [ ] | `9.9` AI Safety | — | [Phase 5 — AI](README.md#phase-5-ai) |
+| [ ] | `9.10` MCP | — | [Phase 5 — AI](README.md#phase-5-ai) |
 | [ ] | Phase complete | All leaf topics above checked. | — |
 
 ---
