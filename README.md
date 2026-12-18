@@ -109,6 +109,8 @@ Learn **data for the application**: schemas, migrations, indexing for RAG, trans
 | 3 | **Scale** — OLTP versus warehouse, lake, batch, and stream | Phase 1 sizing, applied in Phase 2, curriculum `3.15`. [OLTP](https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/online-transaction-processing) · [Big data architectures](https://learn.microsoft.com/en-us/azure/architecture/data-guide/big-data/) |
 | 4 | **Document preparation** — clean and chunk text before embeddings | Phase 5, before RAG, curriculum `9.3`. [Chunk documents](https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents) |
 
+For analytical depth — statistics, bias, metrics, and how to read a result — use [curriculum phase 11](Curriculum-Master-Index.md#11--data-literacy--analytical-thinking) alongside the build. It does not add a roadmap phase or a data-engineering course.
+
 ---
 
 ## Current status

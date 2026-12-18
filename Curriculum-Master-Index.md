@@ -22,6 +22,7 @@ Knowledge companion to the [AI Software Systems Engineer Roadmap](README.md). St
 - [8 — Cloud & Azure](#8--cloud--azure)
 - [9 — AI engineering](#9--ai-engineering)
 - [10 — Professional engineering](#10--professional-engineering)
+- [11 — Data literacy & analytical thinking](#11--data-literacy--analytical-thinking)
 
 ---
 
@@ -218,4 +219,32 @@ Update whenever you tick a topic (so you or an AI can resume exactly here).
 | [ ] | `10.3` CI/CD | — | [Phase 4 — Delivery](README.md#phase-4-delivery) |
 | [ ] | `10.4` Observability | — | [Phase 4 — Delivery](README.md#phase-4-delivery) |
 | [ ] | `10.5` Monitoring & Incident Response | — | — |
+| [ ] | Phase complete | All leaf topics above checked. | — |
+
+---
+
+## 11 — Data literacy & analytical thinking
+
+Understand how data is collected, structured, validated, analysed, interpreted, and communicated. The goal is to reason critically about data, spot weak conclusions, and decide from evidence. This phase complements `3.1` Data Composition, `3.13` Data Quality, `3.15` Data at Scale, and `9.3` Document Preparation — it focuses on understanding and reasoning about data, not only processing it. You can study these topics alongside earlier phases without changing [Learning position](#learning-position).
+
+| Status | Topic | Summary | Roadmap |
+| :---: | --- | --- | --- |
+| [ ] | `11.1` Data Literacy Fundamentals | — | — |
+| [ ] | `11.2` Types of Data | — | — |
+| [ ] | `11.3` Data Sources & Collection | — | — |
+| [ ] | `11.4` Data Structures & Formats | — | [Phase 1 — Application architecture](README.md#phase-1-application-architecture) |
+| [ ] | `11.5` Data Quality & Validation | — | [Phase 1 — Application architecture](README.md#phase-1-application-architecture) |
+| [ ] | `11.6` Data Cleaning & Preparation | — | [Phase 5 — AI](README.md#phase-5-ai) |
+| [ ] | `11.7` Descriptive Statistics | — | — |
+| [ ] | `11.8` Probability Fundamentals | — | — |
+| [ ] | `11.9` Statistical Reasoning | — | — |
+| [ ] | `11.10` Data Exploration & Analysis | — | — |
+| [ ] | `11.11` Data Visualisation | — | — |
+| [ ] | `11.12` Metrics, KPIs & Measurement | — | [Phase 4 — Delivery](README.md#phase-4-delivery) |
+| [ ] | `11.13` Correlation vs Causation | — | — |
+| [ ] | `11.14` Bias & Misleading Data | — | [Phase 5 — AI](README.md#phase-5-ai) |
+| [ ] | `11.15` Data Interpretation & Decision-Making | — | — |
+| [ ] | `11.16` Data Storytelling & Communication | — | — |
+| [ ] | `11.17` Data Governance & Privacy | — | [Phase 1 — Application architecture](README.md#phase-1-application-architecture) |
+| [ ] | `11.18` Data Literacy for AI Systems | — | [Phase 5 — AI](README.md#phase-5-ai) |
 | [ ] | Phase complete | All leaf topics above checked. | — |
