@@ -1,0 +1,33 @@
+---
+description: Apply curriculum retention assessments; sync tracker from Master Index without changing completion ticks
+alwaysApply: true
+---
+
+# Curriculum retention (v1)
+
+Files: `CURRICULUM_RETENTION.md`, `CURRICULUM_REVIEW_LOG.md`, `Curriculum-Master-Index.md` (read-only for completion status).
+
+## Invariants
+
+- **Never** change Master Index `[x]` / `[ ]`, summaries, learning position, or progress because of retention.
+- **Never** change README roadmap phase checkboxes because of retention.
+- **Append only** to `CURRICULUM_REVIEW_LOG.md` (no edits to past log sections).
+- Valid `topic_id` values: completed **leaf** topics in `Curriculum-Master-Index.md` only (not `Phase complete`, not unchecked rows).
+
+## When the user or Copilot submits a retention assessment
+
+1. Parse JSON per `## Structured assessment` in `CURRICULUM_RETENTION.md`.
+2. Validate each `topic_id` against completed leaves in the Master Index.
+3. Prefer applying updates via `py scripts/curriculum_retention.py assess` (stdin or file; `python3` on Linux/macOS). If running a script is not possible, follow the same rules manually:
+   - Score dimensions 0–2; total and classification only when all three are present.
+   - Intervals and consecutive-strong rules from `CURRICULUM_RETENTION.md`.
+   - Incomplete: mastery `incomplete`, total `—`, next review +1 day, consecutive strong unchanged.
+4. Regenerate **Due for review** (topics `not_assessed`, null next review, or next review ≤ today).
+
+## On commit / push when Master Index gains new completions
+
+If `Curriculum-Master-Index.md` has new `[x]` leaf topics not listed in `CURRICULUM_RETENTION.md` tracker, run `py scripts/curriculum_retention.py sync` (or add rows manually with `not_assessed`, last/next review `—`, consecutive strong `0`) **before** `git add`. Do not modify Master Index structure or workflow.
+
+## Copilot handoff
+
+Copilot should output assessment JSON only; an agent or `curriculum_retention.py assess` updates the markdown files and appends the log.

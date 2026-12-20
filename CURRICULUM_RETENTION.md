@@ -1,0 +1,152 @@
+# Curriculum Retention Tracker (v1)
+
+Persistent knowledge-retention companion to [Curriculum-Master-Index.md](Curriculum-Master-Index.md). Tracks **recall** of completed leaf topics only. **Never** changes Master Index completion status (`[x]` / `[ ]`) or the [AI Software Systems Engineer Roadmap](README.md) checkboxes.
+
+**Tracked topics:** 10 (completed leaf topics from Master Index)
+
+**Master Index file:** `Curriculum-Master-Index.md` (this repo uses kebab-case on disk; topic IDs are identical).
+
+---
+
+## Assessment model
+
+Each review scores three dimensions (0–2 each):
+
+| Dimension | 0 | 1 | 2 |
+| --- | --- | --- | --- |
+| **Recall** | Cannot retrieve core facts | Partial / hesitant | Clear, accurate recall |
+| **Technical reasoning** | Cannot explain why | Gaps or hand-waving | Sound causal explanation |
+| **Practical application** | Cannot apply | Applies with heavy prompting | Applies correctly in a realistic scenario |
+
+**Total:** 0–6 only when **all three** dimensions are scored in the same review. Do not infer a total from a subset.
+
+| Total | Classification | Mastery label |
+| ---: | --- | --- |
+| 0–2 | Needs reinforcement | `needs_reinforcement` |
+| 3–4 | Developing | `developing` |
+| 5–6 | Strong | `strong` |
+
+**Initial state** for each completed topic: `not_assessed`, last review `—`, next review `—`, consecutive strong `0`, all dimension scores `—`.
+
+`not_assessed` and any topic with no next review date (or next review on or before today) is **eligible for revision**.
+
+---
+
+## Review intervals
+
+Intervals start from the **review date** (`reviewed_at`), using the classification from that review:
+
+| Classification | Next review |
+| --- | --- |
+| Needs reinforcement | Next lesson; schedule **1 day** after `reviewed_at` |
+| Developing | **3 days** after `reviewed_at` |
+| Strong (1st consecutive strong) | **7 days** |
+| Strong (2nd consecutive strong) | **14 days** |
+| Strong (3rd consecutive strong) | **30 days** |
+| Strong (4th or later consecutive strong) | **60 days** |
+
+**Consecutive strong** increments only on a **complete** review classified `strong` (total 5–6). Any complete review that is `needs_reinforcement` or `developing` resets consecutive strong to `0`.
+
+**Incomplete review** (one or two dimensions only): append to [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md), update scored dimensions in the tracker, set mastery to `incomplete`, leave **total** as `—`, schedule next review **1 day** after `reviewed_at`, and do **not** change consecutive strong.
+
+---
+
+## How to update
+
+1. After a lesson or spaced review, record scores in the structured JSON format below (Microsoft Copilot, Cursor, or manual commit).
+2. Validate each `topic_id` against completed leaf rows in the Master Index.
+3. Append one log block per review to `CURRICULUM_REVIEW_LOG.md` (never edit or delete prior entries).
+4. Update this file’s **Tracker** and **Due for review** sections.
+5. Commit through the normal Git workflow. Retention performance does **not** untick or retick curriculum topics.
+
+**CLI (optional):** from repo root,
+
+```bash
+py scripts/curriculum_retention.py sync
+py scripts/curriculum_retention.py assess path/to/assessment.json
+```
+
+On Linux/macOS, use `python3` instead of `py`.
+
+`sync` adds rows for newly completed Master Index topics without removing existing tracker rows.
+
+---
+
+## Tracker
+
+| Topic ID | Topic | Mastery | Last review | Next review | Consecutive strong | Recall | Technical reasoning | Practical application | Total |
+| :--- | --- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| `1.1` | Execution Contexts | not_assessed | — | — | 0 | — | — | — | — |
+| `1.2` | Scope & Lexical Scope | not_assessed | — | — | 0 | — | — | — | — |
+| `1.3` | Closures | not_assessed | — | — | 0 | — | — | — | — |
+| `1.4` | Objects & References | not_assessed | — | — | 0 | — | — | — | — |
+| `1.5.1` | Call Stack | not_assessed | — | — | 0 | — | — | — | — |
+| `1.5.2` | Event Loop | not_assessed | — | — | 0 | — | — | — | — |
+| `1.5.3` | Microtasks vs Macrotasks | not_assessed | — | — | 0 | — | — | — | — |
+| `1.5.4` | `this` Keyword | not_assessed | — | — | 0 | — | — | — | — |
+| `1.6.1` | Prototype Chain | not_assessed | — | — | 0 | — | — | — | — |
+| `1.6.2` | Constructors | not_assessed | — | — | 0 | — | — | — | — |
+
+---
+
+## Due for review
+
+| Topic ID | Topic | Mastery | Next review |
+| :--- | --- | :--- | :--- |
+| `1.1` | Execution Contexts | not_assessed | — |
+| `1.2` | Scope & Lexical Scope | not_assessed | — |
+| `1.3` | Closures | not_assessed | — |
+| `1.4` | Objects & References | not_assessed | — |
+| `1.5.1` | Call Stack | not_assessed | — |
+| `1.5.2` | Event Loop | not_assessed | — |
+| `1.5.3` | Microtasks vs Macrotasks | not_assessed | — |
+| `1.5.4` | `this` Keyword | not_assessed | — |
+| `1.6.1` | Prototype Chain | not_assessed | — |
+| `1.6.2` | Constructors | not_assessed | — |
+
+
+---
+
+## Structured assessment (Copilot / agents)
+
+Reject updates when `topic_id` is missing, unknown, or not a **completed** leaf in the Master Index. Each dimension must be an integer 0–2 when present.
+
+```json
+{
+  "assessments": [
+    {
+      "topic_id": "1.6.2",
+      "reviewed_at": "2026-12-20",
+      "recall": 2,
+      "technical_reasoning": 1,
+      "practical_application": 2,
+      "source": "copilot",
+      "notes": "Explained `new` and prototype binding; stumbled on `Object.create` edge case."
+    }
+  ]
+}
+```
+
+Omit a dimension key (or set it to `null`) only for intentional **partial** reviews. Example partial payload:
+
+```json
+{
+  "assessments": [
+    {
+      "topic_id": "1.3",
+      "reviewed_at": "2026-12-20",
+      "recall": 1,
+      "technical_reasoning": 2,
+      "source": "copilot"
+    }
+  ]
+}
+```
+
+After a valid update: append to the review log, recalculate **next review**, refresh **Due for review**, and leave Master Index `[x]` rows unchanged.
+
+---
+
+## Review log
+
+Historical reviews: [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md) (append-only).
