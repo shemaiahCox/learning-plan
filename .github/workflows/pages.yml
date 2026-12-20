@@ -1,0 +1,59 @@
+name: Publish curriculum site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Curriculum-Master-Index.md"
+      - "CURRICULUM_*.md"
+      - "pages/**"
+      - "scripts/build_curriculum_site.py"
+      - "requirements-pages.txt"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: python -m pip install -r requirements-pages.txt
+
+      - name: Build HTML site
+        run: python scripts/build_curriculum_site.py --output pages_build
+
+      - name: Run site tests
+        run: python -m unittest discover -s scripts -p "test_*.py" -v
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages_build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4

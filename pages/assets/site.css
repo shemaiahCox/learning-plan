@@ -1,0 +1,94 @@
+:root {
+  color-scheme: light dark;
+  --text: #1a1a1a;
+  --muted: #555;
+  --border: #ccc;
+  --bg: #fff;
+  --link: #0969da;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #e6edf3;
+    --muted: #9ba3af;
+    --border: #3d444d;
+    --bg: #0d1117;
+    --link: #58a6ff;
+  }
+}
+
+body {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+  margin: 0;
+  padding: 0 1rem 3rem;
+  max-width: 52rem;
+  margin-inline: auto;
+}
+
+a {
+  color: var(--link);
+}
+
+.site-header {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.5rem;
+  padding: 1rem 0 0.5rem;
+}
+
+.site-brand {
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+}
+
+.site-nav {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  font-size: 0.95rem;
+}
+
+.doc-body h1 {
+  font-size: 1.75rem;
+  margin-top: 0;
+}
+
+.doc-body table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1rem 0;
+  font-size: 0.92rem;
+}
+
+.doc-body th,
+.doc-body td {
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.doc-body th {
+  background: color-mix(in srgb, var(--border) 35%, transparent);
+}
+
+.doc-body code {
+  font-size: 0.9em;
+}
+
+.site-footer {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.doc-list li {
+  margin-bottom: 1rem;
+}
