@@ -24,6 +24,15 @@ When the user asks to **commit** and/or **push**, and `Curriculum-Master-Index.m
 
 Set `**Progress:** N topics completed` where N = count of `[x]` in **Status** across all phase tables, **excluding** Phase complete rows.
 
+## Retention session (after CMI edits)
+
+When `Curriculum-Master-Index.md` was reconciled in this commit flow, before `git add`:
+
+1. Run `py scripts/curriculum_retention.py sync` (adds new completed topics to the retention tracker only).
+2. Run `py scripts/curriculum_retention.py session` (regenerates `CURRICULUM_SESSION_STATE.md`).
+
+Do not change learning position except per the rules above. Do not modify retention scores unless the user supplied an assessment.
+
 ## Order
 
-Edit `Curriculum-Master-Index.md` → stage with other changes → commit. One commit may include CMI + other files.
+Edit `Curriculum-Master-Index.md` → sync/session if CMI changed → stage with other changes → commit. One commit may include CMI + retention session files.

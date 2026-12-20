@@ -63,6 +63,7 @@ Intervals start from the **review date** (`reviewed_at`), using the classificati
 
 ```bash
 py scripts/curriculum_retention.py sync
+py scripts/curriculum_retention.py session
 py scripts/curriculum_retention.py assess path/to/assessment.json
 ```
 

@@ -1,33 +1,34 @@
 ---
-description: Apply curriculum retention assessments; sync tracker from Master Index without changing completion ticks
+description: Retention assessments, session state sync (Option B v2), Master Index read-only for scores
 alwaysApply: true
 ---
 
-# Curriculum retention (v1)
+# Curriculum retention (Option B v2)
 
-Files: `CURRICULUM_RETENTION.md`, `CURRICULUM_REVIEW_LOG.md`, `Curriculum-Master-Index.md` (read-only for completion status).
+Files: `CURRICULUM_RETENTION.md`, `CURRICULUM_REVIEW_LOG.md`, `CURRICULUM_SESSION_STATE.md`, `CURRICULUM_TUTOR_PROTOCOL.md`, `Curriculum-Master-Index.md` (read-only for completion status).
 
 ## Invariants
 
 - **Never** change Master Index `[x]` / `[ ]`, summaries, learning position, or progress because of retention.
 - **Never** change README roadmap phase checkboxes because of retention.
-- **Append only** to `CURRICULUM_REVIEW_LOG.md` (no edits to past log sections).
-- Valid `topic_id` values: completed **leaf** topics in `Curriculum-Master-Index.md` only (not `Phase complete`, not unchecked rows).
+- **Append only** to `CURRICULUM_REVIEW_LOG.md` (no edits or deletes in past log sections).
+- **Never** fabricate assessment scores, dates, or mastery; **never** overwrite historical log entries.
+- Valid `topic_id` values for `assess`: completed **leaf** topics in `Curriculum-Master-Index.md` only.
 
-## When the user or Copilot submits a retention assessment
+## Session state
+
+- Keep `CURRICULUM_SESSION_STATE.md` synchronised with Master Index + retention tracker.
+- Regenerate after retention changes: `py scripts/curriculum_retention.py session` (read-only for sources).
+- After `sync` or `assess`, the script regenerates session state automatically.
+- After Master Index **completion** changes (new `[x]` ticks), run `py scripts/curriculum_retention.py sync` then ensure session state is current before commit.
+
+## Assessments
 
 1. Parse JSON per `## Structured assessment` in `CURRICULUM_RETENTION.md`.
-2. Validate each `topic_id` against completed leaves in the Master Index.
-3. Prefer applying updates via `py scripts/curriculum_retention.py assess` (stdin or file; `python3` on Linux/macOS). If running a script is not possible, follow the same rules manually:
-   - Score dimensions 0–2; total and classification only when all three are present.
-   - Intervals and consecutive-strong rules from `CURRICULUM_RETENTION.md`.
-   - Incomplete: mastery `incomplete`, total `—`, next review +1 day, consecutive strong unchanged.
-4. Regenerate **Due for review** (topics `not_assessed`, null next review, or next review ≤ today).
+2. **Validate** each `topic_id` against completed leaves in the Master Index before applying.
+3. Prefer `py scripts/curriculum_retention.py assess` (stdin or file; `python3` on Linux/macOS).
+4. Manual fallback: same scoring rules as `CURRICULUM_RETENTION.md`; incomplete reviews omit total/classification.
 
-## On commit / push when Master Index gains new completions
+## Copilot
 
-If `Curriculum-Master-Index.md` has new `[x]` leaf topics not listed in `CURRICULUM_RETENTION.md` tracker, run `py scripts/curriculum_retention.py sync` (or add rows manually with `not_assessed`, last/next review `—`, consecutive strong `0`) **before** `git add`. Do not modify Master Index structure or workflow.
-
-## Copilot handoff
-
-Copilot should output assessment JSON only; an agent or `curriculum_retention.py assess` updates the markdown files and appends the log.
+Copilot follows [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md) and raw GitHub URLs there. Copilot outputs assessment JSON; `assess` updates tracker + log + session state.
