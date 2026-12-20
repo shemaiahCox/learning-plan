@@ -11,6 +11,49 @@ from pathlib import Path
 import curriculum_retention as cr
 
 REPO = Path(__file__).resolve().parent.parent
+COPILOT_SECTION = "Instructions for Microsoft Copilot — Option B"
+COPILOT_MARKERS = (
+    COPILOT_SECTION,
+    "The retention tracker is authoritative for revision history",
+    "Curriculum Master Index remains authoritative for topic completion",
+    "scripts/curriculum_retention.py assess",
+    "Select **2–3 historical revision topics**",
+    "Never invent assessment results",
+)
+
+
+def retention_text() -> str:
+    return (REPO / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8")
+
+
+class CopilotInstructionsTests(unittest.TestCase):
+    def test_copilot_section_present(self) -> None:
+        text = retention_text()
+        for marker in COPILOT_MARKERS:
+            self.assertIn(marker, text)
+
+    def test_copilot_section_before_tracker(self) -> None:
+        text = retention_text()
+        copilot_at = text.index(COPILOT_SECTION)
+        tracker_at = text.index("## Tracker")
+        self.assertLess(copilot_at, tracker_at)
+
+    def test_copilot_preserved_after_sync(self) -> None:
+        before = retention_text()
+        cr.cmd_sync()
+        after = retention_text()
+        for marker in COPILOT_MARKERS:
+            self.assertIn(marker, after)
+        self.assertEqual(len(cr.parse_tracker()), 10)
+
+    def test_copilot_preserved_when_tracker_sections_regenerated(self) -> None:
+        prefix_before = retention_text().split("## Assessment model", 1)[0]
+        states = cr.parse_tracker()
+        order = sorted(states.keys(), key=cr.topic_sort_key)
+        cr.write_retention(states, order)
+        cr.cmd_session()
+        prefix_after = retention_text().split("## Assessment model", 1)[0]
+        self.assertEqual(prefix_before, prefix_after)
 
 
 class SessionGenerationTests(unittest.TestCase):
