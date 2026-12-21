@@ -1,10 +1,11 @@
 # Copilot learning context
 
 > **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.
-> This file is a paste-ready snapshot for Microsoft 365 Copilot. Authoritative sources remain the Master Index, lesson continuation state, retention tracker, and review log.
+> This file is the full audit snapshot for Microsoft 365 Copilot. Authoritative sources remain the Master Index, lesson continuation state, retention tracker, and review log.
+> Everyday paste: `COPILOT_SESSION_CONTEXT.md`.
 
 **Generated at:** 2026-12-21 23:24:47 UTC  
-**Source fingerprint:** `898c104afede749abf7a252223d4d62950b71d530b963aabc430830f01a417b8`  
+**Source fingerprint:** `0b22f4f17d43d8bd07b6707569d9669527ed122a3c1e754bb63eb3871d43c745`  
 **Retention protocol version:** Option B v2
 
 ### Source files

@@ -46,6 +46,7 @@ def _patch_repo(tmp: Path):
         "SESSION_STATE": tmp / "CURRICULUM_SESSION_STATE.md",
         "PROTOCOL": tmp / "CURRICULUM_TUTOR_PROTOCOL.md",
         "OUTPUT": tmp / "COPILOT_LEARNING_CONTEXT.md",
+        "SESSION_OUTPUT": tmp / "COPILOT_SESSION_CONTEXT.md",
     }
     patches = [patch.object(cr, key, value) for key, value in mapping_cr.items()]
     patches.extend(patch.object(gcc, key, value) for key, value in mapping_gcc.items())

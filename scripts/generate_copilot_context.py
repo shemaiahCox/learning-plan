@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import re
 import sys
 from dataclasses import dataclass, field
@@ -25,6 +26,12 @@ REVIEW_LOG = REPO_ROOT / "CURRICULUM_REVIEW_LOG.md"
 SESSION_STATE = REPO_ROOT / "CURRICULUM_SESSION_STATE.md"
 PROTOCOL = REPO_ROOT / "CURRICULUM_TUTOR_PROTOCOL.md"
 OUTPUT = REPO_ROOT / "COPILOT_LEARNING_CONTEXT.md"
+SESSION_OUTPUT = REPO_ROOT / "COPILOT_SESSION_CONTEXT.md"
+DUE_NOT_ASSESSED_CAP = 12
+OTHER_DUE_CAP = 8
+UPCOMING_CAP = 5
+RECENT_ASSESSMENT_LIMIT = 5
+ORIENTATION_LEAF_COUNT = 3
 
 DIMENSIONS = ("recall", "technical_reasoning", "practical_application")
 PHASE_HEADING_RE = re.compile(r"^## (\d+) — (.+)$")
@@ -935,7 +942,21 @@ def _safe_date(value: str) -> date | None:
         return None
 
 
-def build_context() -> str:
+@dataclass
+class LoadedCurriculum:
+    index: MasterIndex
+    states: dict[str, cr.TopicState]
+    log_entries: list[ReviewLogEntry]
+    lesson: cr.LessonState
+    generated_at: str
+    as_of: date
+    fingerprint: str
+    notices: list[str]
+    lesson_section: str
+
+
+def load_curriculum() -> LoadedCurriculum:
+    """Load authoritative curriculum state once for both generated contexts."""
     for path in source_files():
         _read_required(path)
 
@@ -1000,7 +1021,6 @@ def build_context() -> str:
             + ", ".join(f"`{tid}`" for tid in extra_in_tracker)
             + "."
         )
-    session_last = None
     session_match = re.search(
         r"\*\*Last completed module\*\*\s*\|\s*(.+?)\s*\|", session_text
     )
@@ -1018,6 +1038,33 @@ def build_context() -> str:
             "Section 2 remains the completion position. Resume from Exact Lesson Continuation State."
         )
 
+    return LoadedCurriculum(
+        index=index,
+        states=states,
+        log_entries=log_entries,
+        lesson=lesson,
+        generated_at=generated_at,
+        as_of=as_of,
+        fingerprint=fingerprint,
+        notices=notices,
+        lesson_section=lesson_section,
+    )
+
+
+def build_context() -> str:
+    return _render_full_context(load_curriculum())
+
+
+def _render_full_context(data: LoadedCurriculum) -> str:
+    index = data.index
+    states = data.states
+    log_entries = data.log_entries
+    generated_at = data.generated_at
+    as_of = data.as_of
+    fingerprint = data.fingerprint
+    lesson_section = data.lesson_section
+    notices = data.notices
+
     notice_block = ""
     if notices:
         notice_block = (
@@ -1031,7 +1078,8 @@ def build_context() -> str:
             "# Copilot learning context",
             "",
             "> **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.",
-            "> This file is a paste-ready snapshot for Microsoft 365 Copilot. Authoritative sources remain the Master Index, lesson continuation state, retention tracker, and review log.",
+            "> This file is the full audit snapshot for Microsoft 365 Copilot. Authoritative sources remain the Master Index, lesson continuation state, retention tracker, and review log.",
+            "> Everyday paste: `COPILOT_SESSION_CONTEXT.md`.",
             "",
             f"**Generated at:** {generated_at}  ",
             f"**Source fingerprint:** `{fingerprint}`  ",
@@ -1081,57 +1129,545 @@ def build_context() -> str:
     return body if body.endswith("\n") else body + "\n"
 
 
+def _cap_topics(
+    topics: list[cr.TopicState],
+    cap: int | None,
+) -> tuple[list[cr.TopicState], int]:
+    if cap is None or len(topics) <= cap:
+        return topics, 0
+    return topics[:cap], len(topics) - cap
+
+
+def retention_priority_groups(
+    states: dict[str, cr.TopicState],
+    as_of: date,
+) -> list[tuple[str, list[cr.TopicState], int]]:
+    """Return priority groups as (heading, shown topics, omitted count).
+
+    Overdue and weak topics are never capped. Later groups are capped in
+    topic order, or by review date for upcoming reviews.
+    """
+    due, overdue, _reinforcement, _not_assessed = cr.partition_revision_buckets(states, as_of)
+
+    def by_mastery(mastery: str) -> list[cr.TopicState]:
+        items = [state for state in states.values() if state.mastery == mastery]
+        items.sort(key=lambda state: cr.topic_sort_key(state.topic_id))
+        return items
+
+    overdue_ids = {state.topic_id for state in overdue}
+    weak_mastery = {"needs_reinforcement", "incomplete", "developing"}
+    due_not_assessed = [state for state in due if state.mastery == "not_assessed"]
+    other_due = [
+        state
+        for state in due
+        if state.topic_id not in overdue_ids and state.mastery not in weak_mastery | {"not_assessed"}
+    ]
+    excluded = overdue_ids | {state.topic_id for state in due} | {
+        state.topic_id for state in states.values() if state.mastery in weak_mastery
+    }
+    upcoming = []
+    for state in states.values():
+        if state.topic_id in excluded or not state.next_review:
+            continue
+        reviewed_on = _safe_date(state.next_review)
+        if reviewed_on is not None and reviewed_on > as_of:
+            upcoming.append(state)
+    upcoming.sort(key=lambda state: (state.next_review or "", cr.topic_sort_key(state.topic_id)))
+
+    groups = (
+        ("1. Overdue reviews", overdue, None),
+        ("2. needs_reinforcement", by_mastery("needs_reinforcement"), None),
+        ("3. incomplete", by_mastery("incomplete"), None),
+        ("4. developing", by_mastery("developing"), None),
+        ("5. Due not_assessed topics", due_not_assessed, DUE_NOT_ASSESSED_CAP),
+        ("6. Other due topics", other_due, OTHER_DUE_CAP),
+        ("7. Upcoming reviews", upcoming, UPCOMING_CAP),
+    )
+    result: list[tuple[str, list[cr.TopicState], int]] = []
+    for heading, topics, cap in groups:
+        shown, omitted = _cap_topics(topics, cap)
+        result.append((heading, shown, omitted))
+    return result
+
+
+def _latest_review_notes(entries: list[ReviewLogEntry], topic_id: str) -> str | None:
+    notes = None
+    for entry in entries:
+        if entry.topic_id == topic_id and entry.fields.get("notes"):
+            notes = entry.fields["notes"]
+    return notes
+
+
+def _assessment_relevance(entry: ReviewLogEntry, index: int) -> tuple[int, int]:
+    fields = entry.fields
+    score = 0
+    classification = fields.get("classification", "")
+    if classification in {"needs_reinforcement", "incomplete"}:
+        score += 3
+    elif classification == "developing":
+        score += 2
+    for dim in DIMENSIONS:
+        raw = fields.get(dim)
+        if raw is not None and str(raw).isdigit() and int(raw) <= 1:
+            score += 2
+            break
+    if fields.get("notes"):
+        score += 1
+    return score, index
+
+
+def select_recent_assessments(
+    entries: list[ReviewLogEntry],
+    limit: int = RECENT_ASSESSMENT_LIMIT,
+) -> list[ReviewLogEntry]:
+    """Choose up to `limit` reviews, keeping the newest and preferring weak evidence."""
+    if not entries or limit <= 0:
+        return []
+    chosen = {len(entries) - 1}
+    ranked = sorted(
+        range(len(entries)),
+        key=lambda index: _assessment_relevance(entries[index], index),
+        reverse=True,
+    )
+    for index in ranked:
+        if len(chosen) >= limit:
+            break
+        chosen.add(index)
+    return [entries[index] for index in sorted(chosen, reverse=True)]
+
+
+def _topic_retention_line(state: cr.TopicState, notes: str | None) -> str:
+    scores: list[str] = []
+    if state.recall is not None:
+        scores.append(f"recall {state.recall}")
+    if state.technical_reasoning is not None:
+        scores.append(f"technical reasoning {state.technical_reasoning}")
+    if state.practical_application is not None:
+        scores.append(f"practical application {state.practical_application}")
+    score_text = ", ".join(scores) if scores else "no dimension scores"
+    evidence = f" Evidence: {notes}" if notes else ""
+    return (
+        f"- `{state.topic_id}` {state.name} — `{state.mastery}` — "
+        f"last review {md_cell(state.last_review)} — "
+        f"next review {md_cell(state.next_review)} — {score_text}.{evidence}"
+    )
+
+
+def format_retention_priorities(
+    states: dict[str, cr.TopicState],
+    entries: list[ReviewLogEntry],
+    as_of: date,
+) -> str:
+    lines = [
+        "## Retention priorities",
+        "",
+        "Use this order when choosing 2–3 historical questions from **completed** leaves. "
+        "Include an unrelated topic when the list allows. "
+        "High-priority groups are complete. Capped groups report how many topics were omitted.",
+        "",
+        f"**As of:** {as_of.isoformat()}",
+        "",
+    ]
+    for heading, shown, omitted in retention_priority_groups(states, as_of):
+        lines.append(f"### {heading}")
+        lines.append("")
+        if not shown:
+            lines.append("_None._")
+        else:
+            for state in shown:
+                lines.append(_topic_retention_line(state, _latest_review_notes(entries, state.topic_id)))
+        if omitted:
+            lines.append("")
+            lines.append(
+                f"_Omitted {omitted} further topics in this group, after the ones above, "
+                "in the same sort order._"
+            )
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def format_recent_assessments(entries: list[ReviewLogEntry]) -> str:
+    selected = select_recent_assessments(entries)
+    lines = [
+        "## Recent assessment evidence",
+        "",
+        "A short selection from the review log. This is not the full append-only history.",
+        "",
+    ]
+    if not selected:
+        lines.append("_No reviews recorded yet._")
+        lines.append("")
+        return "\n".join(lines)
+    for entry in selected:
+        fields = entry.fields
+        detail_parts = []
+        for key in (
+            "recall",
+            "technical_reasoning",
+            "practical_application",
+            "total",
+            "classification",
+            "notes",
+        ):
+            value = fields.get(key)
+            if value:
+                detail_parts.append(f"{key}={value}")
+        detail = "; ".join(detail_parts)
+        suffix = f" — {detail}" if detail else ""
+        lines.append(f"- {entry.reviewed_at} — `{entry.topic_id}` {entry.name}{suffix}")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def lesson_continuation_payload(lesson: cr.LessonState) -> dict[str, Any]:
+    return {
+        "current_module_id": lesson.current_module_id,
+        "current_module_title": lesson.current_module_title,
+        "last_lesson_id": lesson.last_lesson_id,
+        "last_lesson_title": lesson.last_lesson_title,
+        "last_lesson_status": lesson.last_lesson_status,
+        "next_lesson_id": lesson.next_lesson_id,
+        "next_lesson_title": lesson.next_lesson_title,
+        "next_lesson_status": lesson.next_lesson_status,
+        "last_session_date": lesson.last_session_date,
+    }
+
+
+def orientation_leaves(index: MasterIndex, current_id: str | None) -> list[MasterTopic]:
+    if not current_id:
+        return []
+    leaves = index.leaves
+    for index_pos, topic in enumerate(leaves):
+        if topic.topic_id == current_id:
+            return leaves[index_pos + 1 : index_pos + 1 + ORIENTATION_LEAF_COUNT]
+    return []
+
+
+def _session_operating_instructions() -> str:
+    return """## Operating instructions
+
+You are tutoring Shemaiah with **Option B v2**. This paste is the session context.
+It is a snapshot. Do not invent scores, dates, completion ticks, lesson IDs, or history.
+`COPILOT_LEARNING_CONTEXT.md` is the full audit snapshot. Use this file when it contains the position, lesson, completed leaves, retention priorities, and handoff schema below.
+
+Repository: https://github.com/shemaiahCox/learning-plan
+
+### Teach
+
+- Teach interactively, one concept at a time.
+- Explain concepts, syntax, and underlying reasoning.
+- Wait for Shemaiah's answers before progressing or revealing solutions.
+- Correct misconceptions before continuing.
+- Begin with a brief, skippable refresher tied to the current or last-completed module.
+- Ask 2–3 historical retention questions from completed leaves before new material.
+- Prioritise overdue topics, then `needs_reinforcement`, `incomplete`, and `developing`, then due `not_assessed` topics.
+- Include an unrelated historical topic when the priority list allows.
+- Score recall, technical reasoning, and practical application separately, only when that dimension was tested.
+- Generate the Git agent handoff automatically when the session has assessment evidence.
+- Never invent progress, scores, lesson IDs, or lesson titles.
+
+### Continue my curriculum
+
+When Shemaiah pastes this document and says `Continue my curriculum`:
+
+1. Identify the current Master Index leaf below.
+2. Read the exact lesson continuation state.
+3. Resume from the recorded next lesson when `next_lesson_id` and `next_lesson_title` are present.
+4. If the next lesson is `not_determined`, explain the last lesson and determine the next appropriate lesson from the Master Index leaves in this document or by asking Shemaiah. Do not invent a lesson ID or title.
+5. Provide a brief, skippable refresher.
+6. Ask 2–3 historical review questions from completed topics, using the retention priority order.
+7. Teach interactively.
+8. Assess only demonstrated understanding.
+9. Generate the completion, retention, and lesson-progress handoff automatically.
+
+`Continue Module [ID]` starts that leaf. When the ID is the current module, resume at the recorded next lesson.
+
+A completed sublesson does not complete the parent Master Index leaf.
+"""
+
+
+def _session_handoff() -> str:
+    return r'''## End-of-session handoff
+
+When assessment evidence is sufficient, generate the Git agent handoff automatically.
+Completion, retention, and lesson progress are separate. A completed sublesson does not set `mark_complete` to true.
+
+Produce all of the following:
+
+1. Session summary.
+2. Completion decision for the current **leaf** (`complete` or `not complete`).
+3. Supporting assessment evidence from observed answers only.
+4. Master Index update instructions. Tick the leaf only when that leaf's understanding was demonstrated. Otherwise leave `[ ]` unchanged.
+5. Completion JSON.
+6. Retention assessment JSON for leaves that are already complete. If none were scored, use `"assessments": []`.
+7. Lesson progress JSON for the lesson just taught.
+8. Copy-ready Cursor agent instructions containing those JSON blocks and the commands below.
+
+A newly completed leaf may be assessed only after its checkbox is `[x]` and `sync` has run. Put that review in `pending_after_sync` with the same item fields as `assessments`. Do not put it in the primary `assessments` array until the leaf is already complete.
+
+### Completion JSON schema
+
+Illustrative schema, not an actual completion decision. `mark_complete` is true only when the whole leaf was demonstrated. Then `summary` is one short reminder sentence. When `mark_complete` is false, `summary` is null.
+
+```json
+{
+  "completion": {
+    "topic_id": "CURRENT_LEAF_ID",
+    "mark_complete": false,
+    "summary": null,
+    "evidence": "Observed assessment evidence"
+  }
+}
+```
+
+### Retention JSON schema
+
+Illustrative schema, not an actual assessment. `topic_id` must be a completed leaf listed above. Scores are integers 0–2. Omit any dimension that was not tested. Do not invent scores or evidence.
+
+```json
+{
+  "assessments": [
+    {
+      "topic_id": "EXISTING_COMPLETED_LEAF_ID",
+      "reviewed_at": "YYYY-MM-DD",
+      "recall": 2,
+      "technical_reasoning": 1,
+      "practical_application": 2,
+      "source": "copilot",
+      "notes": "Observed assessment evidence"
+    }
+  ]
+}
+```
+
+### Lesson progress JSON schema
+
+Illustrative schema, not the stored lesson position. Read the exact lesson continuation section for the current values. Use null and `not_determined` when the next lesson is unknown. Do not invent a lesson ID or title.
+
+```json
+{
+  "lesson_progress": {
+    "module_id": "CURRENT_LEAF_ID",
+    "last_lesson_id": "CURRENT_LEAF_ID.SUBLESSON",
+    "last_lesson_title": "Actual lesson title",
+    "last_lesson_status": "completed",
+    "next_lesson_id": null,
+    "next_lesson_title": null,
+    "next_lesson_status": "not_determined",
+    "last_session_date": "YYYY-MM-DD"
+  }
+}
+```
+
+### Cursor commands
+
+On Linux/macOS, use `python3` instead of `py`. Do not pass `lesson_progress` to `assess`. Do not rewrite historical assessment records. Commit or push only when Shemaiah asks.
+
+```bash
+py scripts/curriculum_retention.py lesson --check <file>
+py scripts/curriculum_retention.py lesson <file>
+py scripts/curriculum_retention.py sync
+py scripts/curriculum_retention.py assess <file>
+py scripts/generate_copilot_context.py
+```
+
+`generate_copilot_context.py` regenerates `COPILOT_LEARNING_CONTEXT.md` and `COPILOT_SESSION_CONTEXT.md`.
+
+Cursor then reads the authoritative repository files, validates completion and lesson progress, updates the Master Index only when the completion decision justifies it, stores lesson progress, syncs, applies eligible assessments, validates both generated contexts, and reports the changed files and assessment records.
+'''
+
+
+def build_session_context() -> str:
+    return _render_session_context(load_curriculum())
+
+
+def _render_session_context(data: LoadedCurriculum) -> str:
+    index = data.index
+    lesson = data.lesson
+    current_id = extract_module_id(index.current_module)
+    current_leaf = find_leaf(index, current_id)
+    current_title = current_leaf.name if current_leaf else "—"
+    current_status = "completed" if current_leaf and current_leaf.completed else "not complete"
+    progress = index.progress if index.progress is not None else len(index.completed_leaves)
+    parent_complete = "yes" if lesson.current_module_id in index.completed_leaf_ids else "no"
+    lesson_json = json.dumps(lesson_continuation_payload(lesson), indent=2)
+    prereq = _learning_position_section(index).split("### Relevant prerequisites", 1)[-1].strip()
+
+    notice_block = ""
+    if data.notices:
+        notice_block = (
+            "## Generation notices\n\n"
+            + "\n".join(f"- {item}" for item in data.notices)
+            + "\n\n---\n\n"
+        )
+
+    completed_lines = [
+        f"- `{topic.topic_id}` {topic.name}" for topic in index.completed_leaves
+    ]
+    if current_leaf and not current_leaf.completed:
+        current_incomplete = (
+            f"- `{current_leaf.topic_id}` {current_leaf.name} — not complete. "
+            "This leaf is not eligible for `assess` until the Master Index row is `[x]` and `sync` has run."
+        )
+    elif current_leaf:
+        current_incomplete = f"- `{current_leaf.topic_id}` {current_leaf.name} — completed."
+    else:
+        current_incomplete = "- —"
+    following = orientation_leaves(index, current_id)
+    if following:
+        orientation = "\n".join(f"- `{topic.topic_id}` {topic.name}" for topic in following)
+    else:
+        orientation = "_No further Master Index leaves._"
+
+    parts = [
+        "# Copilot session context",
+        "",
+        "> **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.",
+        "> Preferred paste for a new Microsoft 365 Copilot conversation. The full audit snapshot remains `COPILOT_LEARNING_CONTEXT.md`.",
+        "",
+        f"**Generated at:** {data.generated_at}  ",
+        f"**Source fingerprint:** `{data.fingerprint}`  ",
+        "**Retention protocol version:** Option B v2",
+        "",
+        "---",
+        "",
+        notice_block + _session_operating_instructions().rstrip(),
+        "",
+        "---",
+        "",
+        "## Current learning position",
+        "",
+        "Derived from `Curriculum-Master-Index.md`.",
+        "",
+        "| Field | Value |",
+        "| --- | --- |",
+        f"| **Current Master Index leaf** | `{current_id or '—'}` {current_title} |",
+        f"| **Leaf completion** | {current_status} |",
+        f"| **Last completed leaf** | {index.last_completed} |",
+        f"| **Completed leaves** | {progress} |",
+        "",
+        "### Relevant prerequisites",
+        "",
+        prereq,
+        "",
+        "---",
+        "",
+        "## Exact lesson continuation",
+        "",
+        "Stored record from `CURRICULUM_LESSON_STATE.json`. Do not invent a next lesson. "
+        "When the next lesson is unknown, `next_lesson_id` and `next_lesson_title` are null and "
+        "`next_lesson_status` is `not_determined`.",
+        "",
+        "```json",
+        lesson_json,
+        "```",
+        "",
+        f"**Parent module complete:** {parent_complete}",
+        "",
+        "---",
+        "",
+        "## Completed leaves",
+        "",
+        "Only these completed leaves may appear in the primary retention `assessments` array:",
+        "",
+        "\n".join(completed_lines) if completed_lines else "_None._",
+        "",
+        "## Current incomplete leaf",
+        "",
+        current_incomplete,
+        "",
+        "## Next Master Index leaves",
+        "",
+        "The next leaves in Master Index order, for orientation. These are not sublesson IDs.",
+        "",
+        orientation,
+        "",
+        "---",
+        "",
+        format_retention_priorities(data.states, data.log_entries, data.as_of).rstrip(),
+        "",
+        "---",
+        "",
+        format_recent_assessments(data.log_entries).rstrip(),
+        "",
+        "---",
+        "",
+        _session_handoff().rstrip(),
+        "",
+    ]
+    body = "\n".join(parts)
+    return body if body.endswith("\n") else body + "\n"
+
+
+def _check_generated(path: Path, text: str) -> int:
+    if not path.is_file():
+        print(f"Missing generated file: {path}", file=sys.stderr)
+        return 1
+    existing = path.read_text(encoding="utf-8")
+    if existing != text:
+        print(f"{path.name} is stale; regenerate it.", file=sys.stderr)
+        return 1
+    print(f"{path.name} is up to date ({len(text.splitlines())} lines).")
+    return 0
+
+
 def write_context(path: Path | None = None) -> Path:
+    """Write the full audit context and the compact session context."""
+    data = load_curriculum()
     output = path or OUTPUT
-    text = build_context()
-    output.write_text(text, encoding="utf-8")
+    output.write_text(_render_full_context(data), encoding="utf-8")
+    session_path = SESSION_OUTPUT
+    if path is not None and path.resolve() != OUTPUT.resolve():
+        session_path = path.with_name(SESSION_OUTPUT.name)
+    session_path.write_text(_render_session_context(data), encoding="utf-8")
     return output
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Generate COPILOT_LEARNING_CONTEXT.md from curriculum sources"
+        description="Generate the full and compact Copilot context files"
     )
     parser.add_argument(
         "-o",
         "--output",
         type=Path,
         default=OUTPUT,
-        help="Output Markdown path (default: COPILOT_LEARNING_CONTEXT.md)",
+        help="Full context Markdown path (default: COPILOT_LEARNING_CONTEXT.md)",
     )
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Exit 1 if the output file is missing or differs from a fresh generation",
+        help="Exit 1 if either generated file is missing or differs from a fresh generation",
     )
     args = parser.parse_args()
     try:
-        text = build_context()
+        data = load_curriculum()
+        full_text = _render_full_context(data)
+        session_text = _render_session_context(data)
     except ContextGenerationError as exc:
         print(str(exc), file=sys.stderr)
         return 1
 
     output = args.output.resolve()
+    session_path = SESSION_OUTPUT.resolve()
+    if output != OUTPUT.resolve():
+        session_path = output.with_name(SESSION_OUTPUT.name)
     if args.check:
-        if not output.is_file():
-            print(f"Missing generated file: {output}", file=sys.stderr)
-            return 1
-        existing = output.read_text(encoding="utf-8")
-        if existing != text:
-            print(f"{output.name} is stale; regenerate it.", file=sys.stderr)
-            return 1
-        print(f"{output.name} is up to date ({len(text.splitlines())} lines).")
-        return 0
+        full_status = _check_generated(output, full_text)
+        session_status = _check_generated(session_path, session_text)
+        return 1 if full_status or session_status else 0
 
-    output.write_text(text, encoding="utf-8")
-    line_count = len(text.splitlines())
-    byte_count = len(text.encode("utf-8"))
-    print(f"Wrote {output}")
-    print(f"Size: {line_count} lines, {byte_count} bytes")
-    if byte_count > 100_000:
+    output.write_text(full_text, encoding="utf-8")
+    session_path.write_text(session_text, encoding="utf-8")
+    for written, text in ((output, full_text), (session_path, session_text)):
+        line_count = len(text.splitlines())
+        byte_count = len(text.encode("utf-8"))
+        print(f"Wrote {written}")
+        print(f"Size: {line_count} lines, {byte_count} bytes")
+    if len(full_text.encode("utf-8")) > 100_000:
         print(
-            "Note: context is large for a single paste. "
-            "A lossless alternative is to keep this full snapshot and also publish it on GitHub Pages with a Copy button."
+            "Note: the full context is large for a single paste. "
+            "Use COPILOT_SESSION_CONTEXT.md for an everyday lesson."
         )
     return 0
 

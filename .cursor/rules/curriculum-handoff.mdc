@@ -17,6 +17,6 @@ When the user pastes a Copilot curriculum handoff (session summary, completion d
 8. Apply retention JSON only with `py scripts/curriculum_retention.py assess`. The payload must be a list or `{ "assessments": [ ... ] }` using `topic_id`, `reviewed_at`, and integer scores 0–2. Omit untested dimensions. Skip `assess` when `assessments` is empty. Do not pass `lesson_progress` to `assess`.
 9. Assess a newly completed leaf only after the checkbox is `[x]` and `sync` has run.
 10. Do not hand-edit tracker scores or historical review-log entries.
-11. Confirm `py scripts/generate_copilot_context.py --check` succeeds, or regenerate with `py scripts/generate_copilot_context.py`.
+11. Confirm `py scripts/generate_copilot_context.py --check` succeeds, or regenerate with `py scripts/generate_copilot_context.py`. That command refreshes both `COPILOT_SESSION_CONTEXT.md` and `COPILOT_LEARNING_CONTEXT.md`.
 12. Report files and records changed, including the lesson continuation fields. If validation fails, stop and report the problem.
 13. Commit only when the user asked to commit or push, and only after successful validation.

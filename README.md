@@ -36,7 +36,7 @@ Phases finish on **evidence**, not calendar weeks.
 
 **Parallel track:** [Curriculum-Master-Index.md](Curriculum-Master-Index.md) records what you’ve learned, short summaries, and what’s next. Follow roadmap phases in order; study curriculum topics when you have time. Nothing in the curriculum blocks roadmap checkboxes.
 
-**Copilot lessons:** paste [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md) (or use **Copy Copilot Context** on [GitHub Pages](https://shemaiahcox.github.io/learning-plan/)) and say **Continue my curriculum** to resume the exact lesson. After the lesson, paste Copilot’s Git agent handoff into Cursor. Details: [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md#quick-start).
+**Copilot lessons:** paste [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) and say **Continue my curriculum** to resume the exact lesson. [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md) remains the full snapshot. After the lesson, paste Copilot’s Git agent handoff into Cursor. Details: [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md#quick-start).
 
 ---
 

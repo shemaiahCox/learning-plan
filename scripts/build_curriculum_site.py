@@ -23,13 +23,20 @@ GITHUB_REPO = "https://github.com/shemaiahCox/learning-plan"
 SITE_BASE = "https://shemaiahcox.github.io/learning-plan"
 
 CONTEXT_MD = "COPILOT_LEARNING_CONTEXT.md"
+SESSION_CONTEXT_MD = "COPILOT_SESSION_CONTEXT.md"
 
 PAGES: list[dict[str, str]] = [
+    {
+        "slug": "session-context",
+        "source": SESSION_CONTEXT_MD,
+        "title": "Copilot session context",
+        "description": "Compact Option B paste for an everyday Microsoft 365 Copilot lesson.",
+    },
     {
         "slug": "copilot",
         "source": CONTEXT_MD,
         "title": "Copilot learning context",
-        "description": "Single paste-ready Option B context and end-of-session handoff protocol.",
+        "description": "Full Option B snapshot: curriculum, retention, history, and handoff protocol.",
     },
     {
         "slug": "session",
@@ -79,9 +86,9 @@ def github_source_url(filename: str) -> str:
     return f"{GITHUB_REPO}/blob/main/{filename}"
 
 
-def copy_toolbar(depth: int) -> str:
+def copy_toolbar(depth: int, markdown_name: str = SESSION_CONTEXT_MD) -> str:
     root = "../" * depth if depth else ""
-    md_href = f"{root}{CONTEXT_MD}"
+    md_href = f"{root}{markdown_name}"
     return f"""<div class="copy-panel">
       <p>Paste this generated context into Microsoft 365 Copilot at the start of a lesson.</p>
       <p>
@@ -101,6 +108,7 @@ def wrap_page(
     generated_at: datetime,
     depth: int,
     include_copy: bool = False,
+    copy_markdown: str = SESSION_CONTEXT_MD,
 ) -> str:
     root = "../" * depth if depth else ""
     assets = f"{root}assets/site.css"
@@ -111,7 +119,7 @@ def wrap_page(
         f'<li><a href="{root}{p["slug"]}/">{html.escape(p["title"])}</a></li>'
         for p in PAGES
     )
-    toolbar = copy_toolbar(depth) if include_copy else ""
+    toolbar = copy_toolbar(depth, copy_markdown) if include_copy else ""
     script = (
         f'  <script src="{root}assets/copy-context.js" defer></script>\n'
         if include_copy
@@ -167,7 +175,7 @@ def build_homepage(generated_at: datetime) -> str:
     <h1>Software Engineering Curriculum (Knowledge Access)</h1>
     <p>Public HTML mirror for Microsoft 365 Copilot and other tutors. Content is converted from Markdown; it is not summarised.</p>
     <h2>Start a lesson</h2>
-    <p>Open the learning page, copy the unified context, paste it into Copilot, complete the lesson, then paste the Git agent handoff into Cursor.</p>
+    <p>Copy the compact session context, paste it into Copilot, say Continue my curriculum, then paste the Git agent handoff into Cursor. The full learning context remains available for audit.</p>
     <h2>Documents</h2>
     <ul class="doc-list">
 {links}
@@ -196,10 +204,14 @@ def build(output_dir: Path) -> None:
     js_src = REPO_ROOT / "pages" / "assets" / "copy-context.js"
     (assets_dir / "copy-context.js").write_text(js_src.read_text(encoding="utf-8"), encoding="utf-8")
 
-    context_src = REPO_ROOT / CONTEXT_MD
-    if not context_src.is_file():
-        raise FileNotFoundError(context_src)
-    (output_dir / CONTEXT_MD).write_text(context_src.read_text(encoding="utf-8"), encoding="utf-8")
+    for markdown_name in (CONTEXT_MD, SESSION_CONTEXT_MD):
+        context_src = REPO_ROOT / markdown_name
+        if not context_src.is_file():
+            raise FileNotFoundError(context_src)
+        (output_dir / markdown_name).write_text(
+            context_src.read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
 
     for page in PAGES:
         src_path = REPO_ROOT / page["source"]
@@ -219,7 +231,8 @@ def build(output_dir: Path) -> None:
             source_file=page["source"],
             generated_at=generated_at,
             depth=1,
-            include_copy=page["slug"] == "copilot",
+            include_copy=page["slug"] in {"copilot", "session-context"},
+            copy_markdown=page["source"],
         )
         (page_dir / "index.html").write_text(html_doc, encoding="utf-8")
 
