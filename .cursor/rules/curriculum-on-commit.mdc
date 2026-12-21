@@ -12,7 +12,7 @@ When the user asks to **commit** and/or **push**, and `Curriculum-Master-Index.m
 1. From `git diff` (and the file if needed), find leaf rows where **Status** changed `[ ]` → `[x]`, or **Status** is `[x]` but **Summary** is `—` or empty.
 2. Skip rows whose **Topic** is `Phase complete` for summaries and for **last completed** (unless only that row was ticked).
 3. For each newly completed leaf topic, set **Summary** to one short sentence matching existing phase-1 style (a reminder, not a lesson).
-4. **Summary source:** write it yourself. Use lesson notes or user bullets in this conversation when they add a specific point. Otherwise write an accurate reminder of that topic. Do not ask, and do not leave `—` on a newly completed leaf.
+4. **Summary source:** if this conversation contains a Copilot `completion.summary` for that leaf, use it unchanged. Otherwise write it yourself from lesson notes or an accurate reminder of the topic. Do not ask, and do not leave `—` on a newly completed leaf.
 
 ## Learning position (table after `## Learning position`)
 

@@ -4,7 +4,7 @@
 > This file is a paste-ready snapshot for Microsoft 365 Copilot. Authoritative sources remain the Master Index, retention tracker, and review log.
 
 **Generated at:** 2026-12-21 18:36:27 UTC  
-**Source fingerprint:** `386d7fb78c7f74e4768c0029e7a3f3135f9c4fb860769453f774eb9f78a1d92e`  
+**Source fingerprint:** `805f351437387e36b5112de387a771e25bdf77737128db72af3b90ae7f33dde4`  
 **Retention protocol version:** Option B v2
 
 ### Source files
@@ -398,6 +398,33 @@ Score each tested dimension separately:
 
 Only assign scores to dimensions actually tested. Omit untested dimensions. Do not invent scores.
 
+### Completion JSON schema
+
+Completion is separate from retention. Emit a `completion` object. Copilot is the teacher,
+so Copilot writes the Master Index summary when the leaf is complete.
+
+```json
+{
+  "completion": {
+    "topic_id": "CURRENT_LEAF_ID",
+    "mark_complete": true,
+    "summary": "One short reminder sentence from this lesson, not a full explanation.",
+    "evidence": "Actual observed assessment evidence."
+  }
+}
+```
+
+This is an illustrative schema example, not a real completion decision.
+
+Rules:
+
+- `topic_id` must be the current **leaf**.
+- Set `mark_complete` to `true` only when understanding was demonstrated.
+- When `mark_complete` is `true`, `summary` is required: one short sentence in the same style as existing Master Index reminders (for example `new` runs a constructor, which sets up the instance and its prototype.).
+- Write the summary from what was actually taught and assessed. Do not invent a summary for a topic that was not completed.
+- When `mark_complete` is `false`, set `summary` to `null` and leave the existing Master Index summary unchanged.
+- Do not put `summary` inside the retention `assessments` array. `scripts/curriculum_retention.py assess` does not use that field.
+
 ### Retention JSON schema
 
 The retention JSON **must** use the existing `scripts/curriculum_retention.py assess` schema:
@@ -442,11 +469,13 @@ Produce all of the following:
 
 **C. Supporting evidence** — observed answers only.
 
-**D. Required Master Index updates** — tick the current **leaf** only when completion was demonstrated. Otherwise explicitly say to leave `[ ]` unchanged. Include a one-sentence summary reminder if ticking.
+**D. Required Master Index updates** — tick the current **leaf** only when completion was demonstrated. Otherwise explicitly say to leave `[ ]` unchanged.
 
-**E. Retention assessment JSON** — primary `assessments` payload for already-completed leaves. Optional second block `pending_after_sync` for a newly completed current leaf.
+**E. Completion JSON** — `completion` object with `topic_id`, `mark_complete`, `summary`, and `evidence`. Copilot writes `summary` when the leaf is complete.
 
-**F. Copy-ready Git agent instructions** — a prompt Shemaiah can paste into Cursor, including the JSON.
+**F. Retention assessment JSON** — primary `assessments` payload for already-completed leaves. Optional second block `pending_after_sync` for a newly completed current leaf.
+
+**G. Copy-ready Git agent instructions** — a prompt Shemaiah can paste into Cursor, including both JSON blocks.
 
 ### Copy-ready Git agent prompt template
 
@@ -462,7 +491,10 @@ Completion decision:
 - Leaf topic: [ID and title]
 - Decision: [complete / not complete]
 - Evidence: [observed evidence]
-- Master Index update: [tick this leaf and write a one-sentence summary / leave completion unchanged]
+- Master Index update: [tick this leaf and use the Copilot summary / leave completion unchanged]
+
+Completion JSON:
+[completion payload with topic_id, mark_complete, summary, and evidence]
 
 Retention JSON for already-completed leaves:
 [primary assessments payload using the assessments schema]
@@ -473,7 +505,7 @@ Pending assessment after completion + sync (omit if none):
 Then:
 1. Validate topic IDs against Master Index leaves.
 2. Update the Master Index only if completion was demonstrated for a leaf.
-3. If the Master Index changed, reconcile summary, learning position, and progress.
+3. If ticking a leaf, write the Copilot `completion.summary` into that row. Then reconcile learning position and progress.
 4. Run: py scripts/curriculum_retention.py sync
 5. If the primary assessments array is non-empty, run: py scripts/curriculum_retention.py assess <file>
 6. If a newly completed leaf has pending scores, run assess for that payload only after sync.
@@ -496,13 +528,14 @@ When Cursor receives a handoff:
 3. Validate the completion decision and evidence.
 4. Confirm that any completion target is a leaf, not a parent grouping or `Phase complete` row.
 5. Update the Master Index only where justified by demonstrated understanding.
-6. Preserve existing completion states and hierarchy. Do not renumber modules.
-7. Run `py scripts/curriculum_retention.py sync`.
-8. Run `py scripts/curriculum_retention.py assess` using the supplied JSON when the `assessments` array is non-empty. On Linux/macOS use `python3` instead of `py`.
-9. Validate the generated tracker, review log, and session state.
-10. Run `py scripts/generate_copilot_context.py` (also happens automatically after `sync`, `assess`, and `session`).
-11. Report all changes.
-12. Commit only after successful validation, and only when the learner asked to commit or push.
+6. When ticking a leaf, use Copilot's `completion.summary` as the Master Index reminder. Cursor writes a fallback summary only if that field is missing.
+7. Preserve existing completion states and hierarchy. Do not renumber modules.
+8. Run `py scripts/curriculum_retention.py sync`.
+9. Run `py scripts/curriculum_retention.py assess` using the supplied JSON when the `assessments` array is non-empty. On Linux/macOS use `python3` instead of `py`.
+10. Validate the generated tracker, review log, and session state.
+11. Run `py scripts/generate_copilot_context.py` (also happens automatically after `sync`, `assess`, and `session`).
+12. Report all changes.
+13. Commit only after successful validation, and only when the learner asked to commit or push.
 
 Use the actual command-line interface supported by `scripts/curriculum_retention.py`:
 

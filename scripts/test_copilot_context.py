@@ -101,6 +101,9 @@ class HierarchyAndPositionTests(unittest.TestCase):
         self.assertIn("10 leaf topics completed", text)
         self.assertIn("Continue Module [ID]", text)
         self.assertIn("use the supplied learning context and follow the Option B protocol", text)
+        self.assertIn("### Completion JSON schema", text)
+        self.assertIn('"mark_complete": true', text)
+        self.assertIn("completion.summary", text)
 
     def test_parent_groupings_are_not_assessable_leaves(self) -> None:
         index = gcc.parse_master_index()
@@ -244,6 +247,60 @@ class AssessmentSchemaTests(unittest.TestCase):
             payload, self.index.completed_leaf_ids, self.index.leaf_ids
         )
         self.assertTrue(any("not a completed leaf" in err for err in errors))
+
+    def test_completion_summary_required_when_marking_complete(self) -> None:
+        errors = gcc.validate_completion_payload(
+            {
+                "completion": {
+                    "topic_id": "1.6.3",
+                    "mark_complete": True,
+                    "summary": "Classes bundle instance state with methods on a shared prototype.",
+                    "evidence": "Defined a class and explained instance vs prototype methods.",
+                }
+            },
+            self.index.leaf_ids,
+        )
+        self.assertEqual(errors, [])
+
+    def test_completion_summary_rejected_when_missing(self) -> None:
+        errors = gcc.validate_completion_payload(
+            {
+                "completion": {
+                    "topic_id": "1.6.3",
+                    "mark_complete": True,
+                    "evidence": "Answered class questions.",
+                }
+            },
+            self.index.leaf_ids,
+        )
+        self.assertTrue(any("completion.summary" in err for err in errors))
+
+    def test_incomplete_completion_must_not_invent_summary(self) -> None:
+        errors = gcc.validate_completion_payload(
+            {
+                "completion": {
+                    "topic_id": "1.6.3",
+                    "mark_complete": False,
+                    "summary": None,
+                    "evidence": "Could not explain extends.",
+                }
+            },
+            self.index.leaf_ids,
+        )
+        self.assertEqual(errors, [])
+
+    def test_parent_grouping_cannot_be_completed(self) -> None:
+        errors = gcc.validate_completion_payload(
+            {
+                "completion": {
+                    "topic_id": "1.6",
+                    "mark_complete": True,
+                    "summary": "Should be rejected.",
+                }
+            },
+            self.index.leaf_ids,
+        )
+        self.assertTrue(any("not a Master Index leaf" in err for err in errors))
 
 
 class GenerationSafetyTests(_PatchedRepoTest):

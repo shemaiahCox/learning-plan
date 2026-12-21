@@ -11,7 +11,7 @@ Preferred workflow: one paste into Copilot, one handoff back into Cursor.
 1. Open [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md), or the [GitHub Pages copy](https://shemaiahcox.github.io/learning-plan/) and use **Copy Copilot Context**.
 2. Paste the full document into Microsoft 365 Copilot.
 3. Say: `Continue Module [ID]` (for example `Continue Module 1.6.3`). The pasted context already tells Copilot to use that document and follow the Option B protocol.
-4. Complete the lesson. Copilot assesses understanding and emits a Git agent handoff automatically.
+4. Complete the lesson. Copilot assesses understanding and emits a Git agent handoff automatically, including a `completion.summary` sentence when the leaf is complete.
 5. Paste that handoff into Cursor. Cursor validates topic IDs, updates the Master Index only when a leaf is complete, then runs `sync` and `assess`.
 6. Cursor regenerates this context. Copy the new file for the next session.
 
