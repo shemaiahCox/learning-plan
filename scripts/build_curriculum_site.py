@@ -22,7 +22,15 @@ DEFAULT_OUT = REPO_ROOT / "pages_build"
 GITHUB_REPO = "https://github.com/shemaiahCox/learning-plan"
 SITE_BASE = "https://shemaiahcox.github.io/learning-plan"
 
+CONTEXT_MD = "COPILOT_LEARNING_CONTEXT.md"
+
 PAGES: list[dict[str, str]] = [
+    {
+        "slug": "copilot",
+        "source": CONTEXT_MD,
+        "title": "Copilot learning context",
+        "description": "Single paste-ready Option B context and end-of-session handoff protocol.",
+    },
     {
         "slug": "session",
         "source": "CURRICULUM_SESSION_STATE.md",
@@ -71,6 +79,19 @@ def github_source_url(filename: str) -> str:
     return f"{GITHUB_REPO}/blob/main/{filename}"
 
 
+def copy_toolbar(depth: int) -> str:
+    root = "../" * depth if depth else ""
+    md_href = f"{root}{CONTEXT_MD}"
+    return f"""<div class="copy-panel">
+      <p>Paste this generated context into Microsoft 365 Copilot at the start of a lesson.</p>
+      <p>
+        <button type="button" class="copy-context" data-context-url="{html.escape(md_href)}">Copy Copilot Context</button>
+        <a href="{html.escape(md_href)}">Open Markdown</a>
+      </p>
+      <p class="copy-status" role="status" aria-live="polite"></p>
+    </div>"""
+
+
 def wrap_page(
     *,
     body_html: str,
@@ -79,6 +100,7 @@ def wrap_page(
     source_file: str,
     generated_at: datetime,
     depth: int,
+    include_copy: bool = False,
 ) -> str:
     root = "../" * depth if depth else ""
     assets = f"{root}assets/site.css"
@@ -88,6 +110,12 @@ def wrap_page(
     nav_items = "".join(
         f'<li><a href="{root}{p["slug"]}/">{html.escape(p["title"])}</a></li>'
         for p in PAGES
+    )
+    toolbar = copy_toolbar(depth) if include_copy else ""
+    script = (
+        f'  <script src="{root}assets/copy-context.js" defer></script>\n'
+        if include_copy
+        else ""
     )
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -110,6 +138,7 @@ def wrap_page(
     </nav>
   </header>
   <main id="content" class="doc-body">
+    {toolbar}
     {body_html}
   </main>
   <footer class="site-footer">
@@ -118,7 +147,7 @@ def wrap_page(
     <p><strong>Page generated:</strong> <time datetime="{gen_iso}">{gen}</time></p>
     <p>Read-only GitHub Pages mirror. The git repository is the source of truth.</p>
   </footer>
-</body>
+{script}</body>
 </html>
 """
 
@@ -137,6 +166,8 @@ def build_homepage(generated_at: datetime) -> str:
     body = f"""
     <h1>Software Engineering Curriculum (Knowledge Access)</h1>
     <p>Public HTML mirror for Microsoft 365 Copilot and other tutors. Content is converted from Markdown; it is not summarised.</p>
+    <h2>Start a lesson</h2>
+    <p>Open the learning page, copy the unified context, paste it into Copilot, complete the lesson, then paste the Git agent handoff into Cursor.</p>
     <h2>Documents</h2>
     <ul class="doc-list">
 {links}
@@ -148,10 +179,11 @@ def build_homepage(generated_at: datetime) -> str:
     return wrap_page(
         body_html=body,
         page_title="Curriculum knowledge access",
-        description="Homepage linking session, retention, protocol, and master index.",
+        description="Homepage linking Copilot context, session, retention, protocol, and master index.",
         source_file="(homepage)",
         generated_at=generated_at,
         depth=0,
+        include_copy=True,
     )
 
 
@@ -161,6 +193,13 @@ def build(output_dir: Path) -> None:
     assets_dir.mkdir(parents=True, exist_ok=True)
     css_src = REPO_ROOT / "pages" / "assets" / "site.css"
     (assets_dir / "site.css").write_text(css_src.read_text(encoding="utf-8"), encoding="utf-8")
+    js_src = REPO_ROOT / "pages" / "assets" / "copy-context.js"
+    (assets_dir / "copy-context.js").write_text(js_src.read_text(encoding="utf-8"), encoding="utf-8")
+
+    context_src = REPO_ROOT / CONTEXT_MD
+    if not context_src.is_file():
+        raise FileNotFoundError(context_src)
+    (output_dir / CONTEXT_MD).write_text(context_src.read_text(encoding="utf-8"), encoding="utf-8")
 
     for page in PAGES:
         src_path = REPO_ROOT / page["source"]
@@ -180,6 +219,7 @@ def build(output_dir: Path) -> None:
             source_file=page["source"],
             generated_at=generated_at,
             depth=1,
+            include_copy=page["slug"] == "copilot",
         )
         (page_dir / "index.html").write_text(html_doc, encoding="utf-8")
 

@@ -92,3 +92,34 @@ a {
 .doc-list li {
   margin-bottom: 1rem;
 }
+
+.copy-panel {
+  border: 1px solid var(--border);
+  padding: 0.85rem 1rem;
+  margin: 0 0 1.25rem;
+}
+
+.copy-panel p {
+  margin: 0.35rem 0;
+}
+
+.copy-context {
+  font: inherit;
+  cursor: pointer;
+  padding: 0.4rem 0.8rem;
+  margin-right: 0.75rem;
+}
+
+.copy-status {
+  color: var(--muted);
+  min-height: 1.2em;
+}
+
+.copy-fallback {
+  display: block;
+  width: 100%;
+  min-height: 8rem;
+  margin-top: 0.5rem;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.85rem;
+}

@@ -14,6 +14,8 @@ Use this file alone to start a new tutoring conversation when raw URLs or sessio
 
 **Authority:** The retention tracker is authoritative for revision history. The Curriculum Master Index remains authoritative for topic completion and learning position.
 
+**Preferred paste:** copy [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md) into Microsoft 365 Copilot. That generated snapshot includes this protocol, learning position, hierarchy, retention state, and the end-of-session handoff. Regenerate it with `py scripts/generate_copilot_context.py`.
+
 ### When Shemaiah asks to continue a software engineering curriculum module
 
 - Follow the Option B retention protocol.
@@ -100,6 +102,7 @@ Intervals start from the **review date** (`reviewed_at`), using the classificati
 py scripts/curriculum_retention.py sync
 py scripts/curriculum_retention.py session
 py scripts/curriculum_retention.py assess path/to/assessment.json
+py scripts/generate_copilot_context.py
 ```
 
 On Linux/macOS, use `python3` instead of `py`.

@@ -339,6 +339,14 @@ Mastery `not_assessed` (retention not yet measured).
 def write_session_state(generated_at: datetime | None = None) -> None:
     when = generated_at or datetime.now(timezone.utc).replace(microsecond=0)
     SESSION_STATE.write_text(build_session_state_markdown(when), encoding="utf-8")
+    _regenerate_copilot_context()
+
+
+def _regenerate_copilot_context() -> None:
+    """Refresh the paste-ready Copilot snapshot after session state is written."""
+    import generate_copilot_context as gcc
+
+    gcc.write_context()
 
 
 def cmd_session() -> int:

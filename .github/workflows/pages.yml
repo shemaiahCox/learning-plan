@@ -6,8 +6,11 @@ on:
     paths:
       - "Curriculum-Master-Index.md"
       - "CURRICULUM_*.md"
+      - "COPILOT_LEARNING_CONTEXT.md"
       - "pages/**"
       - "scripts/build_curriculum_site.py"
+      - "scripts/generate_copilot_context.py"
+      - "scripts/curriculum_retention.py"
       - "requirements-pages.txt"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -35,6 +38,9 @@ jobs:
 
       - name: Install build dependencies
         run: python -m pip install -r requirements-pages.txt
+
+      - name: Check generated Copilot context
+        run: python scripts/generate_copilot_context.py --check
 
       - name: Build HTML site
         run: python scripts/build_curriculum_site.py --output pages_build

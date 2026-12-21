@@ -89,6 +89,22 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         finally:
             shutil.rmtree(out, ignore_errors=True)
 
+    def test_copilot_context_page_and_markdown_exist(self) -> None:
+        html = (self.tmp / "copilot" / "index.html").read_text(encoding="utf-8")
+        md = (self.tmp / "COPILOT_LEARNING_CONTEXT.md").read_text(encoding="utf-8")
+        self.assertIn("Copy Copilot Context", html)
+        self.assertIn("copy-context.js", html)
+        self.assertIn("Section 5: End-of-session handoff protocol", html)
+        self.assertIn("<code>1.6.3</code>", html)
+        self.assertIn("Section 6: Git agent execution rules", html)
+        self.assertIn("Option B v2", md)
+        self.assertTrue((self.tmp / "assets" / "copy-context.js").is_file())
+
+    def test_homepage_has_copy_button(self) -> None:
+        html = (self.tmp / "index.html").read_text(encoding="utf-8")
+        self.assertIn("Copy Copilot Context", html)
+        self.assertIn("copilot/", html)
+
 
 if __name__ == "__main__":
     unittest.main()

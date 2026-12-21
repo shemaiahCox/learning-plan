@@ -1,0 +1,21 @@
+---
+description: Apply a Copilot end-of-session curriculum handoff without breaking retention or Master Index rules
+alwaysApply: true
+---
+
+# Copilot session handoff
+
+When the user pastes a Copilot curriculum handoff (session summary, completion decision, retention JSON, Git agent instructions):
+
+1. Read the latest `Curriculum-Master-Index.md`, `CURRICULUM_RETENTION.md`, `CURRICULUM_REVIEW_LOG.md`, `CURRICULUM_SESSION_STATE.md`, and `COPILOT_LEARNING_CONTEXT.md`.
+2. Validate every `topic_id` against Master Index **leaves**. Parent groupings (`1.6`) and `Phase complete` rows are not leaves.
+3. Treat completion and retention as separate operations.
+4. Tick a Master Index leaf only when the handoff shows demonstrated understanding for that leaf. Never mark an incomplete module complete. Never change README roadmap checkboxes.
+5. If the Master Index changed, reconcile summary, learning position, and progress per the commit rule.
+6. Run `py scripts/curriculum_retention.py sync`.
+7. Apply retention JSON only with `py scripts/curriculum_retention.py assess`. The payload must be a list or `{ "assessments": [ ... ] }` using `topic_id`, `reviewed_at`, and integer scores 0–2. Omit untested dimensions. Skip `assess` when `assessments` is empty.
+8. Assess a newly completed leaf only after the checkbox is `[x]` and `sync` has run.
+9. Do not hand-edit tracker scores or historical review-log entries.
+10. Confirm `py scripts/generate_copilot_context.py --check` succeeds, or regenerate with `py scripts/generate_copilot_context.py`.
+11. Report files and records changed. If validation fails, stop and report the problem.
+12. Commit only when the user asked to commit or push, and only after successful validation.
