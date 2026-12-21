@@ -102,12 +102,13 @@ Intervals start from the **review date** (`reviewed_at`), using the classificati
 py scripts/curriculum_retention.py sync
 py scripts/curriculum_retention.py session
 py scripts/curriculum_retention.py assess path/to/assessment.json
+py scripts/curriculum_retention.py lesson path/to/lesson_progress.json
 py scripts/generate_copilot_context.py
 ```
 
 On Linux/macOS, use `python3` instead of `py`.
 
-`sync` adds rows for newly completed Master Index topics without removing existing tracker rows.
+`sync` adds rows for newly completed Master Index topics without removing existing tracker rows. `lesson` stores exact lesson continuation in [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json). It does not change Master Index ticks, tracker scores, or this review history.
 
 ---
 
@@ -117,11 +118,11 @@ On Linux/macOS, use `python3` instead of `py`.
 | :--- | --- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | `1.1` | Execution Contexts | not_assessed | — | — | 0 | — | — | — | — |
 | `1.2` | Scope & Lexical Scope | not_assessed | — | — | 0 | — | — | — | — |
-| `1.3` | Closures | not_assessed | — | — | 0 | — | — | — | — |
-| `1.4` | Objects & References | not_assessed | — | — | 0 | — | — | — | — |
+| `1.3` | Closures | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 2 | 6 |
+| `1.4` | Objects & References | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 2 | 6 |
 | `1.5.1` | Call Stack | not_assessed | — | — | 0 | — | — | — | — |
-| `1.5.2` | Event Loop | not_assessed | — | — | 0 | — | — | — | — |
-| `1.5.3` | Microtasks vs Macrotasks | not_assessed | — | — | 0 | — | — | — | — |
+| `1.5.2` | Event Loop | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 1 | 5 |
+| `1.5.3` | Microtasks vs Macrotasks | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 1 | 5 |
 | `1.5.4` | `this` Keyword | not_assessed | — | — | 0 | — | — | — | — |
 | `1.6.1` | Prototype Chain | not_assessed | — | — | 0 | — | — | — | — |
 | `1.6.2` | Constructors | not_assessed | — | — | 0 | — | — | — | — |
@@ -134,11 +135,7 @@ On Linux/macOS, use `python3` instead of `py`.
 | :--- | --- | :--- | :--- |
 | `1.1` | Execution Contexts | not_assessed | — |
 | `1.2` | Scope & Lexical Scope | not_assessed | — |
-| `1.3` | Closures | not_assessed | — |
-| `1.4` | Objects & References | not_assessed | — |
 | `1.5.1` | Call Stack | not_assessed | — |
-| `1.5.2` | Event Loop | not_assessed | — |
-| `1.5.3` | Microtasks vs Macrotasks | not_assessed | — |
 | `1.5.4` | `this` Keyword | not_assessed | — |
 | `1.6.1` | Prototype Chain | not_assessed | — |
 | `1.6.2` | Constructors | not_assessed | — |

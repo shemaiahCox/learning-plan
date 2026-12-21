@@ -41,7 +41,7 @@ SESSION_GENERATED_RE = re.compile(
 PROGRESS_RE = re.compile(r"\*\*Progress:\*\*\s*(\d+)\s*topics completed")
 
 def source_files() -> tuple[Path, ...]:
-    return (MASTER, RETENTION, REVIEW_LOG, SESSION_STATE, PROTOCOL)
+    return (MASTER, RETENTION, REVIEW_LOG, SESSION_STATE, PROTOCOL, cr.LESSON_STATE)
 
 
 class ContextGenerationError(RuntimeError):
@@ -414,10 +414,12 @@ Repository: https://github.com/shemaiahCox/learning-plan
 ### Authority
 
 - **Curriculum Master Index** (`Curriculum-Master-Index.md`) is authoritative for topic IDs, completion `[x]` / `[ ]`, summaries, learning position, and progress.
+- **Lesson continuation** (`CURRICULUM_LESSON_STATE.json`) is authoritative for the exact lesson inside the current leaf. It does not change leaf completion.
 - **Retention tracker** (`CURRICULUM_RETENTION.md`) is authoritative for current mastery and review dates.
 - **Review log** (`CURRICULUM_REVIEW_LOG.md`) is append-only assessment history.
 - This generated file is **not** authoritative. If it conflicts with those sources, say so and follow the sources.
 - Never use README roadmap phase checkboxes as curriculum completion state.
+- Completing a sublesson does not mark the parent Master Index leaf complete.
 
 ### Teaching protocol
 
@@ -434,6 +436,7 @@ Repository: https://github.com/shemaiahCox/learning-plan
 - Do not repeat whole completed sections unless asked or retention is weak.
 - Do not fabricate assessment results.
 - Do not automatically mark lessons complete.
+- Do not invent lesson IDs or lesson titles. The next lesson comes from Exact Lesson Continuation State, from the Master Index, or from a title Shemaiah confirms.
 
 ### Start of session
 
@@ -441,9 +444,28 @@ When Shemaiah says `Continue Module [ID]`, or otherwise names a module to contin
 
 1. Use this supplied learning context. Follow the Option B protocol.
 2. Confirm the requested module ID and title from Section 2 or Section 3.
-3. Offer the skippable refresher.
-4. Ask the historical review questions first.
-5. Then teach the requested module.
+3. If that module is the current module in Exact Lesson Continuation State, resume at the recorded next lesson.
+4. Offer the skippable refresher.
+5. Ask the historical review questions first.
+6. Then teach the requested module.
+
+### Continue my curriculum
+
+When Shemaiah says `Continue my curriculum`:
+
+a. Read this supplied learning context.
+b. Identify the current Master Index module in Section 2.
+c. Read **Exact Lesson Continuation State**.
+d. Resume from the recorded next lesson when that section names a next lesson ID and title.
+e. If the next lesson is not determined, explain the last completed lesson and determine the next appropriate lesson from the real curriculum structure or from what Shemaiah confirms. Do not invent a lesson ID or title.
+f. Follow Option B v2:
+   - Brief skippable refresher
+   - 2–3 historical retention questions from completed leaves
+   - Interactive teaching
+   - Score recall, technical reasoning, and practical application only for dimensions actually tested
+   - Emit the Git agent handoff automatically, including `lesson_progress`
+
+A completed sublesson does not complete the parent Master Index leaf.
 
 If this paste is incomplete, say what is missing. Do not invent a substitute curriculum.
 """
@@ -534,6 +556,38 @@ Rules:
 - Preserve existing assessment history.
 - If no eligible topic was actually scored, emit `"assessments": []` and say that `assess` should be skipped.
 
+### Lesson progress JSON schema
+
+Lesson progress is separate from Master Index completion, retention assessments, and review history. Emit a `lesson_progress` object for the lesson just taught. Completing a sublesson does not set `mark_complete` to true.
+
+```json
+{
+  "lesson_progress": {
+    "module_id": "CURRENT_LEAF_ID",
+    "last_lesson_id": "CURRENT_LEAF_ID.SUBLESSON",
+    "last_lesson_title": "Title of the lesson actually taught",
+    "last_lesson_status": "completed",
+    "next_lesson_id": null,
+    "next_lesson_title": null,
+    "next_lesson_status": "not_determined",
+    "last_session_date": "YYYY-MM-DD"
+  }
+}
+```
+
+This is an illustrative schema example, not the learner's current position. Read **Exact Lesson Continuation State** for the stored position. Use the lesson actually taught in this session.
+
+Rules:
+
+- `module_id` must be the current Master Index **leaf**. Parent groupings are not modules.
+- `last_lesson_id` is that leaf, or a finer lesson ID under it (for example a further numeric segment). `last_lesson_title` is the title of the lesson that was taught.
+- `last_lesson_status` is `completed` or `in_progress`.
+- When the next lesson is known from the curriculum structure or from Shemaiah, set `next_lesson_id`, `next_lesson_title`, and `next_lesson_status` (`not_started` or `in_progress`).
+- When the next lesson is not known, set `next_lesson_id` to `null`, `next_lesson_title` to `null`, and `next_lesson_status` to `not_determined`.
+- Do not invent a lesson ID or title. Do not copy the placeholders above into a real handoff.
+- Do not put lesson progress fields inside `assessments` or `completion`.
+- `py scripts/curriculum_retention.py lesson` stores this object. It does not tick the Master Index and it does not score retention.
+
 ### Required handoff output
 
 Produce all of the following:
@@ -544,13 +598,15 @@ Produce all of the following:
 
 **C. Supporting evidence** — observed answers only.
 
-**D. Required Master Index updates** — tick the current **leaf** only when completion was demonstrated. Otherwise explicitly say to leave `[ ]` unchanged.
+**D. Required Master Index updates** — tick the current **leaf** only when completion was demonstrated. Otherwise explicitly say to leave `[ ]` unchanged. A completed sublesson leaves the parent leaf unchanged.
 
 **E. Completion JSON** — `completion` object with `topic_id`, `mark_complete`, `summary`, and `evidence`. Copilot writes `summary` when the leaf is complete.
 
 **F. Retention assessment JSON** — primary `assessments` payload for already-completed leaves. Optional second block `pending_after_sync` for a newly completed current leaf.
 
-**G. Copy-ready Git agent instructions** — a prompt Shemaiah can paste into Cursor, including both JSON blocks.
+**G. Lesson progress JSON** — `lesson_progress` for the lesson just taught. This does not change completion or retention.
+
+**H. Copy-ready Git agent instructions** — a prompt Shemaiah can paste into Cursor, including the JSON blocks.
 
 ### Copy-ready Git agent prompt template
 
@@ -560,7 +616,7 @@ Insert the JSON payloads as fenced `json` blocks in the pasted Cursor prompt.
 ````
 Apply this curriculum session handoff in https://github.com/shemaiahCox/learning-plan.
 
-Read the latest Curriculum-Master-Index.md, CURRICULUM_RETENTION.md, CURRICULUM_REVIEW_LOG.md, CURRICULUM_SESSION_STATE.md, and COPILOT_LEARNING_CONTEXT.md.
+Read the latest Curriculum-Master-Index.md, CURRICULUM_RETENTION.md, CURRICULUM_REVIEW_LOG.md, CURRICULUM_SESSION_STATE.md, CURRICULUM_LESSON_STATE.json, and COPILOT_LEARNING_CONTEXT.md.
 
 Completion decision:
 - Leaf topic: [ID and title]
@@ -571,6 +627,9 @@ Completion decision:
 Completion JSON:
 [completion payload with topic_id, mark_complete, summary, and evidence]
 
+Lesson progress JSON:
+[lesson_progress payload. Use null and not_determined when the next lesson is unknown. Do not invent a lesson ID or title.]
+
 Retention JSON for already-completed leaves:
 [primary assessments payload using the assessments schema]
 
@@ -579,17 +638,20 @@ Pending assessment after completion + sync (omit if none):
 
 Then:
 1. Validate topic IDs against Master Index leaves.
-2. Update the Master Index only if completion was demonstrated for a leaf.
-3. If ticking a leaf, write the Copilot `completion.summary` into that row. Then reconcile learning position and progress.
-4. Run: py scripts/curriculum_retention.py sync
-5. If the primary assessments array is non-empty, run: py scripts/curriculum_retention.py assess <file>
-6. If a newly completed leaf has pending scores, run assess for that payload only after sync.
-7. Run: py scripts/generate_copilot_context.py
-8. Validate tracker, review log, session state, and regenerated context.
-9. Report every file and record that changed.
-10. Commit only if I ask to commit or push.
+2. Validate lesson_progress. module_id must be a leaf. A sublesson ID stays under that leaf.
+3. Update the Master Index only if completion was demonstrated for that leaf. A completed sublesson leaves the parent `[ ]` unchanged.
+4. If ticking a leaf, write the Copilot `completion.summary` into that row. Then reconcile learning position and progress.
+5. Save lesson_progress to a file and run: py scripts/curriculum_retention.py lesson --check <file>
+6. If the check succeeds, run: py scripts/curriculum_retention.py lesson <file>
+7. Run: py scripts/curriculum_retention.py sync
+8. If the primary assessments array is non-empty, run: py scripts/curriculum_retention.py assess <file>
+9. If a newly completed leaf has pending scores, run assess for that payload only after sync.
+10. Run: py scripts/generate_copilot_context.py
+11. Validate tracker, review log, lesson state, session state, and regenerated context.
+12. Report every file and record that changed.
+13. Commit only if I ask to commit or push.
 
-Never mark an incomplete module as complete. Never rewrite historical review records. Never edit tracker scores by hand.
+Never mark an incomplete module as complete. Never treat a completed sublesson as completion of the parent leaf. Never invent the next lesson. Never rewrite historical review records. Never edit tracker scores by hand. Never pass lesson_progress to assess.
 ````
 '''
 
@@ -599,19 +661,21 @@ def _git_agent_rules() -> str:
 
 When Cursor receives a handoff:
 
-1. Read the latest authoritative repository files.
+1. Read the latest authoritative repository files, including `CURRICULUM_LESSON_STATE.json`.
 2. Validate the requested topic IDs against Master Index **leaves**.
 3. Validate the completion decision and evidence.
 4. Confirm that any completion target is a leaf, not a parent grouping or `Phase complete` row.
-5. Update the Master Index only where justified by demonstrated understanding.
-6. When ticking a leaf, use Copilot's `completion.summary` as the Master Index reminder. Cursor writes a fallback summary only if that field is missing.
-7. Preserve existing completion states and hierarchy. Do not renumber modules.
-8. Run `py scripts/curriculum_retention.py sync`.
-9. Run `py scripts/curriculum_retention.py assess` using the supplied JSON when the `assessments` array is non-empty. On Linux/macOS use `python3` instead of `py`.
-10. Validate the generated tracker, review log, and session state.
-11. Run `py scripts/generate_copilot_context.py` (also happens automatically after `sync`, `assess`, and `session`).
-12. Report all changes.
-13. Commit only after successful validation, and only when the learner asked to commit or push.
+5. Validate `lesson_progress` before writing. `module_id` must be a leaf. `last_lesson_id` is that leaf or a sublesson under it. When `next_lesson_id` is null, `next_lesson_title` is null and `next_lesson_status` is `not_determined`. Do not invent the next lesson.
+6. Update the Master Index only where the completion assessment shows the **leaf** is complete. A completed sublesson does not tick the parent leaf.
+7. When ticking a leaf, use Copilot's `completion.summary` as the Master Index reminder. Cursor writes a fallback summary only if that field is missing.
+8. Preserve existing completion states and hierarchy. Do not renumber modules.
+9. Store lesson continuation with `py scripts/curriculum_retention.py lesson --check <file>` and then `py scripts/curriculum_retention.py lesson <file>`. Skip this when the handoff has no `lesson_progress`. The lesson command does not change completion, scores, or review history.
+10. Run `py scripts/curriculum_retention.py sync`.
+11. Run `py scripts/curriculum_retention.py assess` using the supplied JSON when the `assessments` array is non-empty. On Linux/macOS use `python3` instead of `py`. Do not pass `lesson_progress` to `assess`.
+12. Validate the generated tracker, review log, lesson state, and session state.
+13. Run `py scripts/generate_copilot_context.py` (also happens automatically after `lesson`, `sync`, `assess`, and `session`).
+14. Report all changes.
+15. Commit only after successful validation, and only when the learner asked to commit or push.
 
 Use the actual command-line interface supported by `scripts/curriculum_retention.py`:
 
@@ -619,14 +683,15 @@ Use the actual command-line interface supported by `scripts/curriculum_retention
 py scripts/curriculum_retention.py sync
 py scripts/curriculum_retention.py session
 py scripts/curriculum_retention.py assess path/to/assessment.json
+py scripts/curriculum_retention.py lesson path/to/lesson_progress.json
 py scripts/generate_copilot_context.py
 ```
 
-Do not guess command arguments. `assess` reads a JSON file path, or stdin if no file is given.
+Do not guess command arguments. `assess` and `lesson` read a JSON file path, or stdin if no file is given. `lesson --check` validates and does not write.
 
 If a validation fails, stop and report the problem. Do not apply a partial silent update.
 
-Retention `assess` accepts only completed leaves. Order is: Master Index tick (if justified) → `sync` → `assess`.
+Retention `assess` accepts only completed leaves. Order is: validate completion and lesson_progress → Master Index tick (if justified) → `lesson` → `sync` → `assess`.
 """
 
 
@@ -899,6 +964,23 @@ def build_context() -> str:
     generated_at = parse_session_generated_at(session_text)
     as_of = generation_date(generated_at)
     fingerprint = source_fingerprint()
+    try:
+        lesson = cr.load_lesson_state()
+    except cr.LessonStateError as exc:
+        raise ContextGenerationError(str(exc)) from exc
+    lesson_leaf = find_leaf(index, lesson.current_module_id)
+    if lesson_leaf is None:
+        raise ContextGenerationError(
+            f"Lesson state module `{lesson.current_module_id}` is not a Master Index leaf."
+        )
+    if lesson.current_module_title != lesson_leaf.name:
+        raise ContextGenerationError(
+            "Lesson state module title does not match the Master Index leaf name."
+        )
+    lesson_section = cr.format_exact_lesson_section(
+        lesson,
+        lesson.current_module_id in index.completed_leaf_ids,
+    )
 
     completed_ids = index.completed_leaf_ids
     tracker_ids = set(states)
@@ -929,6 +1011,12 @@ def build_context() -> str:
                 "Session state learning position does not match the Master Index. "
                 "Master Index values in Section 2 are authoritative."
             )
+    current_id = extract_module_id(index.current_module)
+    if current_id and current_id != lesson.current_module_id:
+        notices.append(
+            "Exact lesson continuation module differs from the Master Index current module. "
+            "Section 2 remains the completion position. Resume from Exact Lesson Continuation State."
+        )
 
     notice_block = ""
     if notices:
@@ -943,7 +1031,7 @@ def build_context() -> str:
             "# Copilot learning context",
             "",
             "> **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.",
-            "> This file is a paste-ready snapshot for Microsoft 365 Copilot. Authoritative sources remain the Master Index, retention tracker, and review log.",
+            "> This file is a paste-ready snapshot for Microsoft 365 Copilot. Authoritative sources remain the Master Index, lesson continuation state, retention tracker, and review log.",
             "",
             f"**Generated at:** {generated_at}  ",
             f"**Source fingerprint:** `{fingerprint}`  ",
@@ -957,6 +1045,7 @@ def build_context() -> str:
             "| `CURRICULUM_RETENTION.md` | Current scores and review dates |",
             "| `CURRICULUM_REVIEW_LOG.md` | Append-only assessment history |",
             "| `CURRICULUM_SESSION_STATE.md` | Generated session snapshot and timestamp |",
+            "| `CURRICULUM_LESSON_STATE.json` | Exact lesson continuation inside the current leaf |",
             "| `CURRICULUM_TUTOR_PROTOCOL.md` | Option B teaching workflow |",
             "",
             "---",
@@ -966,6 +1055,10 @@ def build_context() -> str:
             "---",
             "",
             _learning_position_section(index).rstrip(),
+            "",
+            "---",
+            "",
+            lesson_section.rstrip(),
             "",
             "---",
             "",

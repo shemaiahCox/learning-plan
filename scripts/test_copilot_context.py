@@ -20,6 +20,7 @@ SOURCE_NAMES = (
     "CURRICULUM_REVIEW_LOG.md",
     "CURRICULUM_SESSION_STATE.md",
     "CURRICULUM_TUTOR_PROTOCOL.md",
+    "CURRICULUM_LESSON_STATE.json",
 )
 
 
@@ -35,6 +36,7 @@ def _patch_repo(tmp: Path):
         "RETENTION": tmp / "CURRICULUM_RETENTION.md",
         "REVIEW_LOG": tmp / "CURRICULUM_REVIEW_LOG.md",
         "SESSION_STATE": tmp / "CURRICULUM_SESSION_STATE.md",
+        "LESSON_STATE": tmp / "CURRICULUM_LESSON_STATE.json",
     }
     mapping_gcc = {
         "REPO_ROOT": tmp,
@@ -100,10 +102,20 @@ class HierarchyAndPositionTests(unittest.TestCase):
         self.assertIn(position["Next module"], text)
         self.assertIn("10 leaf topics completed", text)
         self.assertIn("Continue Module [ID]", text)
+        self.assertIn("Continue my curriculum", text)
+        self.assertIn("## Exact Lesson Continuation State", text)
         self.assertIn("use the supplied learning context and follow the Option B protocol", text)
         self.assertIn("### Completion JSON schema", text)
+        self.assertIn("### Lesson progress JSON schema", text)
         self.assertIn('"mark_complete": true', text)
         self.assertIn("completion.summary", text)
+        self.assertIn("curriculum_retention.py lesson", text)
+        lesson = json.loads((REPO / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
+        self.assertIn(f"`{lesson['last_lesson_id']}` {lesson['last_lesson_title']}", text)
+        self.assertIn("**Parent module complete** | no", text)
+        protocol = (REPO / "CURRICULUM_TUTOR_PROTOCOL.md").read_text(encoding="utf-8")
+        self.assertIn("Continue my curriculum", protocol)
+        self.assertIn("lesson_progress", protocol)
 
     def test_parent_groupings_are_not_assessable_leaves(self) -> None:
         index = gcc.parse_master_index()
@@ -142,8 +154,9 @@ class RetentionContextTests(unittest.TestCase):
 
     def test_does_not_invent_scores_or_history(self) -> None:
         text = gcc.build_context()
-        self.assertIn("_No reviews recorded yet._", text)
+        self.assertIn("2026-12-21 — `1.3` Closures", text)
         self.assertIn("| `1.1` | Execution Contexts | not_assessed | — | — | 0 | — | — | — | — |", text)
+        self.assertNotIn("`9.9.9`", text)
 
 
 class AssessmentSchemaTests(unittest.TestCase):
@@ -324,13 +337,14 @@ class GenerationSafetyTests(_PatchedRepoTest):
 
     def test_historical_review_log_is_preserved(self) -> None:
         log_path = self.tmp / "CURRICULUM_REVIEW_LOG.md"
-        original = (
-            log_path.read_text(encoding="utf-8").replace(
-                "_No reviews recorded yet._",
-                "## 2026-12-01 — `1.1` Execution Contexts\n\n"
-                "| Field | Value |\n| --- | --- |\n| recall | 2 |\n| notes | historical |\n",
-            )
+        historical = (
+            "## 2026-12-01 — `1.1` Execution Contexts\n\n"
+            "| Field | Value |\n| --- | --- |\n| recall | 2 |\n| notes | historical |\n\n---\n\n"
         )
+        existing = log_path.read_text(encoding="utf-8")
+        marker = "\n---\n"
+        head, separator, tail = existing.partition(marker)
+        original = head + separator + "\n" + historical + tail.lstrip("\n")
         log_path.write_text(original, encoding="utf-8")
         gcc.write_context()
         self.assertEqual(log_path.read_text(encoding="utf-8"), original)
@@ -431,9 +445,158 @@ class GenerationSafetyTests(_PatchedRepoTest):
 
 
 class LiveRepoUnchangedByReadOnlyGenerationTests(unittest.TestCase):
-    def test_live_review_log_still_has_no_fabricated_reviews(self) -> None:
+    def test_live_review_log_matches_recorded_reviews(self) -> None:
         log = (REPO / "CURRICULUM_REVIEW_LOG.md").read_text(encoding="utf-8")
-        self.assertIn("_No reviews recorded yet._", log)
+        self.assertIn("## 2026-12-21 — `1.3` Closures", log)
+        self.assertIn("## 2026-12-21 — `1.4` Objects & References", log)
+        self.assertIn("## 2026-12-21 — `1.5.2` Event Loop", log)
+        self.assertIn("## 2026-12-21 — `1.5.3` Microtasks vs Macrotasks", log)
+        self.assertNotIn("_No reviews recorded yet._", log)
+        self.assertNotIn("`9.9.9`", log)
+
+
+def _lesson_payload(**overrides: object) -> dict:
+    progress = {
+        "module_id": "1.6.3",
+        "last_lesson_id": "1.6.3.6",
+        "last_lesson_title": "Class Inheritance Using extends",
+        "last_lesson_status": "completed",
+        "next_lesson_id": None,
+        "next_lesson_title": None,
+        "next_lesson_status": "not_determined",
+        "last_session_date": "2026-12-21",
+    }
+    progress.update(overrides)
+    return {"lesson_progress": progress}
+
+
+class LessonProgressValidationTests(unittest.TestCase):
+    def test_known_sublesson_with_unknown_next_is_valid(self) -> None:
+        errors = cr.validate_lesson_progress(_lesson_payload(), cr.parse_master_leaves())
+        self.assertEqual(errors, [])
+
+    def test_parent_grouping_is_rejected(self) -> None:
+        errors = cr.validate_lesson_progress(
+            _lesson_payload(module_id="1.6"),
+            cr.parse_master_leaves(),
+        )
+        self.assertTrue(any("Master Index leaf" in err for err in errors))
+
+    def test_invented_next_lesson_is_rejected(self) -> None:
+        errors = cr.validate_lesson_progress(
+            _lesson_payload(
+                next_lesson_id="2.2.2",
+                next_lesson_title="Invented title",
+                next_lesson_status="not_started",
+            ),
+            cr.parse_master_leaves(),
+        )
+        self.assertTrue(errors)
+
+    def test_known_leaf_title_must_match_master_index(self) -> None:
+        errors = cr.validate_lesson_progress(
+            _lesson_payload(
+                next_lesson_id="1.6.4",
+                next_lesson_title="Not the real title",
+                next_lesson_status="not_started",
+            ),
+            cr.parse_master_leaves(),
+        )
+        self.assertTrue(any("Inheritance" in err for err in errors))
+
+    def test_explicit_next_master_leaf_is_accepted(self) -> None:
+        errors = cr.validate_lesson_progress(
+            _lesson_payload(
+                next_lesson_id="1.6.4",
+                next_lesson_title="Inheritance",
+                next_lesson_status="not_started",
+            ),
+            cr.parse_master_leaves(),
+        )
+        self.assertEqual(errors, [])
+
+    def test_formatter_does_not_hardcode_lesson_progress(self) -> None:
+        source = Path(cr.__file__).read_text(encoding="utf-8")
+        formatter = source.split("def format_exact_lesson_section", 1)[1].split("\ndef ", 1)[0]
+        self.assertNotIn("1.6.3.6", formatter)
+        self.assertNotIn("Class Inheritance", formatter)
+        generator = Path(gcc.__file__).read_text(encoding="utf-8")
+        self.assertNotIn("1.6.3.6", generator)
+        self.assertNotIn("Class Inheritance Using extends", generator)
+
+
+class LessonCommandTests(_PatchedRepoTest):
+    def test_context_follows_lesson_state_file(self) -> None:
+        path = self.tmp / "CURRICULUM_LESSON_STATE.json"
+        state = json.loads(path.read_text(encoding="utf-8"))
+        state["last_lesson_id"] = "1.6.3.4"
+        state["last_lesson_title"] = "Supplied Lesson Title"
+        state["last_lesson_status"] = "in_progress"
+        state["next_lesson_id"] = None
+        state["next_lesson_title"] = None
+        state["next_lesson_status"] = "not_determined"
+        path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+        text = gcc.build_context()
+        self.assertIn("`1.6.3.4` Supplied Lesson Title", text)
+        self.assertNotIn("1.6.3.6", text)
+        self.assertIn("**Parent module complete** | no", text)
+        master = (self.tmp / "Curriculum-Master-Index.md").read_text(encoding="utf-8")
+        self.assertIn("`1.6.3` Classes", master)
+        self.assertIn("[ ]", master)
+
+    def test_invalid_lesson_progress_does_not_write(self) -> None:
+        before = {
+            name: (self.tmp / name).read_text(encoding="utf-8")
+            for name in (
+                "CURRICULUM_LESSON_STATE.json",
+                "Curriculum-Master-Index.md",
+                "CURRICULUM_REVIEW_LOG.md",
+                "CURRICULUM_RETENTION.md",
+            )
+        }
+        bad = self.tmp / "bad-lesson.json"
+        bad.write_text(
+            json.dumps(_lesson_payload(module_id="1.6")),
+            encoding="utf-8",
+        )
+        self.assertEqual(cr.cmd_lesson(bad, check_only=True), 1)
+        self.assertEqual(cr.cmd_lesson(bad), 1)
+        for name, text in before.items():
+            self.assertEqual((self.tmp / name).read_text(encoding="utf-8"), text)
+
+    def test_lesson_command_does_not_complete_parent_leaf(self) -> None:
+        payload_path = self.tmp / "lesson-progress.json"
+        payload_path.write_text(
+            json.dumps(
+                _lesson_payload(
+                    next_lesson_id="1.6.3.7",
+                    next_lesson_title="Supplied Next Lesson",
+                    next_lesson_status="not_started",
+                )
+            ),
+            encoding="utf-8",
+        )
+        master_before = (self.tmp / "Curriculum-Master-Index.md").read_text(encoding="utf-8")
+        log_before = (self.tmp / "CURRICULUM_REVIEW_LOG.md").read_text(encoding="utf-8")
+        retention_before = (self.tmp / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8")
+        self.assertEqual(cr.cmd_lesson(payload_path, check_only=True), 0)
+        self.assertEqual(cr.cmd_lesson(payload_path), 0)
+        master_after = (self.tmp / "Curriculum-Master-Index.md").read_text(encoding="utf-8")
+        self.assertEqual(master_before, master_after)
+        self.assertEqual(log_before, (self.tmp / "CURRICULUM_REVIEW_LOG.md").read_text(encoding="utf-8"))
+        self.assertEqual(
+            retention_before,
+            (self.tmp / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8"),
+        )
+        stored = json.loads((self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
+        self.assertEqual(stored["current_module_id"], "1.6.3")
+        self.assertEqual(stored["current_module_title"], "Classes")
+        self.assertEqual(stored["next_lesson_id"], "1.6.3.7")
+        self.assertEqual(stored["next_lesson_title"], "Supplied Next Lesson")
+        self.assertNotIn("1.6.3", cr.parse_master_completed())
+        generated = (self.tmp / "COPILOT_LEARNING_CONTEXT.md").read_text(encoding="utf-8")
+        self.assertIn("`1.6.3.7` Supplied Next Lesson (not_started)", generated)
+        self.assertIn("**Parent module complete** | no", generated)
 
 
 if __name__ == "__main__":

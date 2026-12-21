@@ -1,10 +1,10 @@
 # Copilot learning context
 
 > **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.
-> This file is a paste-ready snapshot for Microsoft 365 Copilot. Authoritative sources remain the Master Index, retention tracker, and review log.
+> This file is a paste-ready snapshot for Microsoft 365 Copilot. Authoritative sources remain the Master Index, lesson continuation state, retention tracker, and review log.
 
-**Generated at:** 2026-12-21 18:36:27 UTC  
-**Source fingerprint:** `805f351437387e36b5112de387a771e25bdf77737128db72af3b90ae7f33dde4`  
+**Generated at:** 2026-12-21 23:24:47 UTC  
+**Source fingerprint:** `898c104afede749abf7a252223d4d62950b71d530b963aabc430830f01a417b8`  
 **Retention protocol version:** Option B v2
 
 ### Source files
@@ -15,6 +15,7 @@
 | `CURRICULUM_RETENTION.md` | Current scores and review dates |
 | `CURRICULUM_REVIEW_LOG.md` | Append-only assessment history |
 | `CURRICULUM_SESSION_STATE.md` | Generated session snapshot and timestamp |
+| `CURRICULUM_LESSON_STATE.json` | Exact lesson continuation inside the current leaf |
 | `CURRICULUM_TUTOR_PROTOCOL.md` | Option B teaching workflow |
 
 ---
@@ -35,10 +36,12 @@ Repository: https://github.com/shemaiahCox/learning-plan
 ### Authority
 
 - **Curriculum Master Index** (`Curriculum-Master-Index.md`) is authoritative for topic IDs, completion `[x]` / `[ ]`, summaries, learning position, and progress.
+- **Lesson continuation** (`CURRICULUM_LESSON_STATE.json`) is authoritative for the exact lesson inside the current leaf. It does not change leaf completion.
 - **Retention tracker** (`CURRICULUM_RETENTION.md`) is authoritative for current mastery and review dates.
 - **Review log** (`CURRICULUM_REVIEW_LOG.md`) is append-only assessment history.
 - This generated file is **not** authoritative. If it conflicts with those sources, say so and follow the sources.
 - Never use README roadmap phase checkboxes as curriculum completion state.
+- Completing a sublesson does not mark the parent Master Index leaf complete.
 
 ### Teaching protocol
 
@@ -55,6 +58,7 @@ Repository: https://github.com/shemaiahCox/learning-plan
 - Do not repeat whole completed sections unless asked or retention is weak.
 - Do not fabricate assessment results.
 - Do not automatically mark lessons complete.
+- Do not invent lesson IDs or lesson titles. The next lesson comes from Exact Lesson Continuation State, from the Master Index, or from a title Shemaiah confirms.
 
 ### Start of session
 
@@ -62,9 +66,28 @@ When Shemaiah says `Continue Module [ID]`, or otherwise names a module to contin
 
 1. Use this supplied learning context. Follow the Option B protocol.
 2. Confirm the requested module ID and title from Section 2 or Section 3.
-3. Offer the skippable refresher.
-4. Ask the historical review questions first.
-5. Then teach the requested module.
+3. If that module is the current module in Exact Lesson Continuation State, resume at the recorded next lesson.
+4. Offer the skippable refresher.
+5. Ask the historical review questions first.
+6. Then teach the requested module.
+
+### Continue my curriculum
+
+When Shemaiah says `Continue my curriculum`:
+
+a. Read this supplied learning context.
+b. Identify the current Master Index module in Section 2.
+c. Read **Exact Lesson Continuation State**.
+d. Resume from the recorded next lesson when that section names a next lesson ID and title.
+e. If the next lesson is not determined, explain the last completed lesson and determine the next appropriate lesson from the real curriculum structure or from what Shemaiah confirms. Do not invent a lesson ID or title.
+f. Follow Option B v2:
+   - Brief skippable refresher
+   - 2–3 historical retention questions from completed leaves
+   - Interactive teaching
+   - Score recall, technical reasoning, and practical application only for dimensions actually tested
+   - Emit the Git agent handoff automatically, including `lesson_progress`
+
+A completed sublesson does not complete the parent Master Index leaf.
 
 If this paste is incomplete, say what is missing. Do not invent a substitute curriculum.
 
@@ -89,6 +112,21 @@ Derived from `Curriculum-Master-Index.md`.
 - Previous leaf in Master Index order: `1.6.2` Constructors
 - Parent grouping: `1.6` is a grouping ID, not an assessable leaf.
 - The Master Index does not list a separate prerequisite graph; use file order and the last completed module.
+
+---
+
+## Exact Lesson Continuation State
+
+Generated from `CURRICULUM_LESSON_STATE.json`. Lesson position is separate from Master Index completion and retention scores. A completed lesson does not mark the parent module complete.
+
+| Field | Value |
+| --- | --- |
+| **Current Master Index module** | `1.6.3` Classes |
+| **Parent module complete** | no |
+| **Last completed lesson** | `1.6.3.6` Class Inheritance Using extends |
+| **Last lesson status** | completed |
+| **Next lesson** | not determined |
+| **Last learning session** | 2026-12-21 |
 
 ---
 
@@ -312,11 +350,11 @@ Only these IDs may appear in the primary retention `assessments` array:
 | :--- | --- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | `1.1` | Execution Contexts | not_assessed | — | — | 0 | — | — | — | — |
 | `1.2` | Scope & Lexical Scope | not_assessed | — | — | 0 | — | — | — | — |
-| `1.3` | Closures | not_assessed | — | — | 0 | — | — | — | — |
-| `1.4` | Objects & References | not_assessed | — | — | 0 | — | — | — | — |
+| `1.3` | Closures | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 2 | 6 |
+| `1.4` | Objects & References | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 2 | 6 |
 | `1.5.1` | Call Stack | not_assessed | — | — | 0 | — | — | — | — |
-| `1.5.2` | Event Loop | not_assessed | — | — | 0 | — | — | — | — |
-| `1.5.3` | Microtasks vs Macrotasks | not_assessed | — | — | 0 | — | — | — | — |
+| `1.5.2` | Event Loop | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 1 | 5 |
+| `1.5.3` | Microtasks vs Macrotasks | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 1 | 5 |
 | `1.5.4` | `this` Keyword | not_assessed | — | — | 0 | — | — | — | — |
 | `1.6.1` | Prototype Chain | not_assessed | — | — | 0 | — | — | — | — |
 | `1.6.2` | Constructors | not_assessed | — | — | 0 | — | — | — | — |
@@ -333,35 +371,33 @@ _None._
 
 - `1.1` Execution Contexts — `not_assessed` — next review —
 - `1.2` Scope & Lexical Scope — `not_assessed` — next review —
-- `1.3` Closures — `not_assessed` — next review —
-- `1.4` Objects & References — `not_assessed` — next review —
 - `1.5.1` Call Stack — `not_assessed` — next review —
-- `1.5.2` Event Loop — `not_assessed` — next review —
-- `1.5.3` Microtasks vs Macrotasks — `not_assessed` — next review —
 - `1.5.4` `this` Keyword — `not_assessed` — next review —
 - `1.6.1` Prototype Chain — `not_assessed` — next review —
 - `1.6.2` Constructors — `not_assessed` — next review —
 
 ### Upcoming review dates
 
-_None scheduled after the session-state date._
+- `1.3` Closures — 2026-12-28 (`strong`)
+- `1.4` Objects & References — 2026-12-28 (`strong`)
+- `1.5.2` Event Loop — 2026-12-28 (`strong`)
+- `1.5.3` Microtasks vs Macrotasks — 2026-12-28 (`strong`)
 
 ### Not yet assessed
 
 - `1.1` Execution Contexts
 - `1.2` Scope & Lexical Scope
-- `1.3` Closures
-- `1.4` Objects & References
 - `1.5.1` Call Stack
-- `1.5.2` Event Loop
-- `1.5.3` Microtasks vs Macrotasks
 - `1.5.4` `this` Keyword
 - `1.6.1` Prototype Chain
 - `1.6.2` Constructors
 
 ### Recent assessment history
 
-_No reviews recorded yet._
+- 2026-12-21 — `1.3` Closures — recall=2, technical_reasoning=2, practical_application=2, total=6, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-28, source=copilot, notes=Correctly predicted independent closure counter outputs and explained lexical environments and retained bindings.
+- 2026-12-21 — `1.4` Objects & References — recall=2, technical_reasoning=2, practical_application=2, total=6, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-28, source=copilot, notes=Correctly predicted object reference equality and mutation behaviour, explaining shared references and distinct object identities.
+- 2026-12-21 — `1.5.2` Event Loop — recall=2, technical_reasoning=2, practical_application=1, total=5, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-28, source=copilot, notes=Initially confused timer callbacks with microtasks. After correction, accurately predicted execution order and explained microtask processing before subsequent tasks.
+- 2026-12-21 — `1.5.3` Microtasks vs Macrotasks — recall=2, technical_reasoning=2, practical_application=1, total=5, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-28, source=copilot, notes=Correctly distinguished Promise microtasks from timer tasks after reinforcement. Explained that newly queued microtasks are drained before the next task.
 
 ### Not eligible for retention assess yet
 
@@ -459,6 +495,38 @@ Rules:
 - Preserve existing assessment history.
 - If no eligible topic was actually scored, emit `"assessments": []` and say that `assess` should be skipped.
 
+### Lesson progress JSON schema
+
+Lesson progress is separate from Master Index completion, retention assessments, and review history. Emit a `lesson_progress` object for the lesson just taught. Completing a sublesson does not set `mark_complete` to true.
+
+```json
+{
+  "lesson_progress": {
+    "module_id": "CURRENT_LEAF_ID",
+    "last_lesson_id": "CURRENT_LEAF_ID.SUBLESSON",
+    "last_lesson_title": "Title of the lesson actually taught",
+    "last_lesson_status": "completed",
+    "next_lesson_id": null,
+    "next_lesson_title": null,
+    "next_lesson_status": "not_determined",
+    "last_session_date": "YYYY-MM-DD"
+  }
+}
+```
+
+This is an illustrative schema example, not the learner's current position. Read **Exact Lesson Continuation State** for the stored position. Use the lesson actually taught in this session.
+
+Rules:
+
+- `module_id` must be the current Master Index **leaf**. Parent groupings are not modules.
+- `last_lesson_id` is that leaf, or a finer lesson ID under it (for example a further numeric segment). `last_lesson_title` is the title of the lesson that was taught.
+- `last_lesson_status` is `completed` or `in_progress`.
+- When the next lesson is known from the curriculum structure or from Shemaiah, set `next_lesson_id`, `next_lesson_title`, and `next_lesson_status` (`not_started` or `in_progress`).
+- When the next lesson is not known, set `next_lesson_id` to `null`, `next_lesson_title` to `null`, and `next_lesson_status` to `not_determined`.
+- Do not invent a lesson ID or title. Do not copy the placeholders above into a real handoff.
+- Do not put lesson progress fields inside `assessments` or `completion`.
+- `py scripts/curriculum_retention.py lesson` stores this object. It does not tick the Master Index and it does not score retention.
+
 ### Required handoff output
 
 Produce all of the following:
@@ -469,13 +537,15 @@ Produce all of the following:
 
 **C. Supporting evidence** — observed answers only.
 
-**D. Required Master Index updates** — tick the current **leaf** only when completion was demonstrated. Otherwise explicitly say to leave `[ ]` unchanged.
+**D. Required Master Index updates** — tick the current **leaf** only when completion was demonstrated. Otherwise explicitly say to leave `[ ]` unchanged. A completed sublesson leaves the parent leaf unchanged.
 
 **E. Completion JSON** — `completion` object with `topic_id`, `mark_complete`, `summary`, and `evidence`. Copilot writes `summary` when the leaf is complete.
 
 **F. Retention assessment JSON** — primary `assessments` payload for already-completed leaves. Optional second block `pending_after_sync` for a newly completed current leaf.
 
-**G. Copy-ready Git agent instructions** — a prompt Shemaiah can paste into Cursor, including both JSON blocks.
+**G. Lesson progress JSON** — `lesson_progress` for the lesson just taught. This does not change completion or retention.
+
+**H. Copy-ready Git agent instructions** — a prompt Shemaiah can paste into Cursor, including the JSON blocks.
 
 ### Copy-ready Git agent prompt template
 
@@ -485,7 +555,7 @@ Insert the JSON payloads as fenced `json` blocks in the pasted Cursor prompt.
 ````
 Apply this curriculum session handoff in https://github.com/shemaiahCox/learning-plan.
 
-Read the latest Curriculum-Master-Index.md, CURRICULUM_RETENTION.md, CURRICULUM_REVIEW_LOG.md, CURRICULUM_SESSION_STATE.md, and COPILOT_LEARNING_CONTEXT.md.
+Read the latest Curriculum-Master-Index.md, CURRICULUM_RETENTION.md, CURRICULUM_REVIEW_LOG.md, CURRICULUM_SESSION_STATE.md, CURRICULUM_LESSON_STATE.json, and COPILOT_LEARNING_CONTEXT.md.
 
 Completion decision:
 - Leaf topic: [ID and title]
@@ -496,6 +566,9 @@ Completion decision:
 Completion JSON:
 [completion payload with topic_id, mark_complete, summary, and evidence]
 
+Lesson progress JSON:
+[lesson_progress payload. Use null and not_determined when the next lesson is unknown. Do not invent a lesson ID or title.]
+
 Retention JSON for already-completed leaves:
 [primary assessments payload using the assessments schema]
 
@@ -504,17 +577,20 @@ Pending assessment after completion + sync (omit if none):
 
 Then:
 1. Validate topic IDs against Master Index leaves.
-2. Update the Master Index only if completion was demonstrated for a leaf.
-3. If ticking a leaf, write the Copilot `completion.summary` into that row. Then reconcile learning position and progress.
-4. Run: py scripts/curriculum_retention.py sync
-5. If the primary assessments array is non-empty, run: py scripts/curriculum_retention.py assess <file>
-6. If a newly completed leaf has pending scores, run assess for that payload only after sync.
-7. Run: py scripts/generate_copilot_context.py
-8. Validate tracker, review log, session state, and regenerated context.
-9. Report every file and record that changed.
-10. Commit only if I ask to commit or push.
+2. Validate lesson_progress. module_id must be a leaf. A sublesson ID stays under that leaf.
+3. Update the Master Index only if completion was demonstrated for that leaf. A completed sublesson leaves the parent `[ ]` unchanged.
+4. If ticking a leaf, write the Copilot `completion.summary` into that row. Then reconcile learning position and progress.
+5. Save lesson_progress to a file and run: py scripts/curriculum_retention.py lesson --check <file>
+6. If the check succeeds, run: py scripts/curriculum_retention.py lesson <file>
+7. Run: py scripts/curriculum_retention.py sync
+8. If the primary assessments array is non-empty, run: py scripts/curriculum_retention.py assess <file>
+9. If a newly completed leaf has pending scores, run assess for that payload only after sync.
+10. Run: py scripts/generate_copilot_context.py
+11. Validate tracker, review log, lesson state, session state, and regenerated context.
+12. Report every file and record that changed.
+13. Commit only if I ask to commit or push.
 
-Never mark an incomplete module as complete. Never rewrite historical review records. Never edit tracker scores by hand.
+Never mark an incomplete module as complete. Never treat a completed sublesson as completion of the parent leaf. Never invent the next lesson. Never rewrite historical review records. Never edit tracker scores by hand. Never pass lesson_progress to assess.
 ````
 
 ---
@@ -523,19 +599,21 @@ Never mark an incomplete module as complete. Never rewrite historical review rec
 
 When Cursor receives a handoff:
 
-1. Read the latest authoritative repository files.
+1. Read the latest authoritative repository files, including `CURRICULUM_LESSON_STATE.json`.
 2. Validate the requested topic IDs against Master Index **leaves**.
 3. Validate the completion decision and evidence.
 4. Confirm that any completion target is a leaf, not a parent grouping or `Phase complete` row.
-5. Update the Master Index only where justified by demonstrated understanding.
-6. When ticking a leaf, use Copilot's `completion.summary` as the Master Index reminder. Cursor writes a fallback summary only if that field is missing.
-7. Preserve existing completion states and hierarchy. Do not renumber modules.
-8. Run `py scripts/curriculum_retention.py sync`.
-9. Run `py scripts/curriculum_retention.py assess` using the supplied JSON when the `assessments` array is non-empty. On Linux/macOS use `python3` instead of `py`.
-10. Validate the generated tracker, review log, and session state.
-11. Run `py scripts/generate_copilot_context.py` (also happens automatically after `sync`, `assess`, and `session`).
-12. Report all changes.
-13. Commit only after successful validation, and only when the learner asked to commit or push.
+5. Validate `lesson_progress` before writing. `module_id` must be a leaf. `last_lesson_id` is that leaf or a sublesson under it. When `next_lesson_id` is null, `next_lesson_title` is null and `next_lesson_status` is `not_determined`. Do not invent the next lesson.
+6. Update the Master Index only where the completion assessment shows the **leaf** is complete. A completed sublesson does not tick the parent leaf.
+7. When ticking a leaf, use Copilot's `completion.summary` as the Master Index reminder. Cursor writes a fallback summary only if that field is missing.
+8. Preserve existing completion states and hierarchy. Do not renumber modules.
+9. Store lesson continuation with `py scripts/curriculum_retention.py lesson --check <file>` and then `py scripts/curriculum_retention.py lesson <file>`. Skip this when the handoff has no `lesson_progress`. The lesson command does not change completion, scores, or review history.
+10. Run `py scripts/curriculum_retention.py sync`.
+11. Run `py scripts/curriculum_retention.py assess` using the supplied JSON when the `assessments` array is non-empty. On Linux/macOS use `python3` instead of `py`. Do not pass `lesson_progress` to `assess`.
+12. Validate the generated tracker, review log, lesson state, and session state.
+13. Run `py scripts/generate_copilot_context.py` (also happens automatically after `lesson`, `sync`, `assess`, and `session`).
+14. Report all changes.
+15. Commit only after successful validation, and only when the learner asked to commit or push.
 
 Use the actual command-line interface supported by `scripts/curriculum_retention.py`:
 
@@ -543,11 +621,12 @@ Use the actual command-line interface supported by `scripts/curriculum_retention
 py scripts/curriculum_retention.py sync
 py scripts/curriculum_retention.py session
 py scripts/curriculum_retention.py assess path/to/assessment.json
+py scripts/curriculum_retention.py lesson path/to/lesson_progress.json
 py scripts/generate_copilot_context.py
 ```
 
-Do not guess command arguments. `assess` reads a JSON file path, or stdin if no file is given.
+Do not guess command arguments. `assess` and `lesson` read a JSON file path, or stdin if no file is given. `lesson --check` validates and does not write.
 
 If a validation fails, stop and report the problem. Do not apply a partial silent update.
 
-Retention `assess` accepts only completed leaves. Order is: Master Index tick (if justified) → `sync` → `assess`.
+Retention `assess` accepts only completed leaves. Order is: validate completion and lesson_progress → Master Index tick (if justified) → `lesson` → `sync` → `assess`.

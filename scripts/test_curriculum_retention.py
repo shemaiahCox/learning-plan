@@ -62,15 +62,22 @@ class SessionGenerationTests(unittest.TestCase):
         body = cr.build_session_state_markdown(fixed)
         completed = cr.parse_master_completed()
         self.assertEqual(len(completed), 10)
-        for tid in completed:
-            self.assertIn(f"`{tid}`", body)
+        self.assertIn("**Total completed leaf topics** | 10", body)
+        self.assertIn("## Exact Lesson Continuation State", body)
+        due, _, _, not_assessed = cr.partition_revision_buckets(cr.parse_tracker(), fixed.date())
+        for state in due + not_assessed:
+            self.assertIn(f"`{state.topic_id}`", body)
 
     def test_unassessed_eligible_for_due_bucket(self) -> None:
         states = cr.parse_tracker()
         due, overdue, _, not_assessed = cr.partition_revision_buckets(states, date(2099, 1, 1))
-        self.assertEqual(len(not_assessed), 10)
-        self.assertEqual(len(due), 10)
-        self.assertEqual(len(overdue), 0)
+        unassessed_count = sum(1 for state in states.values() if state.mastery == "not_assessed")
+        self.assertEqual(len(not_assessed), unassessed_count)
+        self.assertGreater(unassessed_count, 0)
+        self.assertEqual(len(due), len(states))
+        self.assertEqual(len(overdue), len(states) - unassessed_count)
+        for state in not_assessed:
+            self.assertIn(state, due)
 
     def test_session_deterministic_except_timestamp(self) -> None:
         fixed = datetime(2026, 1, 1, 0, 0, 0, tzinfo=timezone.utc)
@@ -87,13 +94,15 @@ class SessionGenerationTests(unittest.TestCase):
             [strip_generated(x) for x in b.splitlines()],
         )
 
-    def test_no_fabricated_last_assessment_when_empty(self) -> None:
+    def test_last_assessment_date_comes_from_tracker(self) -> None:
         states = cr.parse_tracker()
-        self.assertIsNone(cr.last_assessment_date(states))
+        expected = cr.last_assessment_date(states)
+        self.assertEqual(expected, "2026-12-21")
         body = cr.build_session_state_markdown(
             datetime(2026, 1, 1, tzinfo=timezone.utc)
         )
-        self.assertIn("**Last assessment date** | —", body)
+        self.assertIn(f"**Last assessment date** | {expected}", body)
+        self.assertIn("## Exact Lesson Continuation State", body)
 
     def test_master_index_filename_case(self) -> None:
         self.assertTrue((REPO / "Curriculum-Master-Index.md").is_file())

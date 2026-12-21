@@ -17,10 +17,29 @@ MASTER = REPO_ROOT / "Curriculum-Master-Index.md"
 RETENTION = REPO_ROOT / "CURRICULUM_RETENTION.md"
 REVIEW_LOG = REPO_ROOT / "CURRICULUM_REVIEW_LOG.md"
 SESSION_STATE = REPO_ROOT / "CURRICULUM_SESSION_STATE.md"
+LESSON_STATE = REPO_ROOT / "CURRICULUM_LESSON_STATE.json"
 RETENTION_PROTOCOL_VERSION = "Option B v2"
+LESSON_ID_RE = re.compile(r"^\d+(?:\.\d+)+$")
+STORED_LESSON_KEYS = (
+    "current_module_id",
+    "current_module_title",
+    "last_lesson_id",
+    "last_lesson_title",
+    "last_lesson_status",
+    "next_lesson_id",
+    "next_lesson_title",
+    "next_lesson_status",
+    "last_session_date",
+)
+LAST_LESSON_STATUSES = frozenset({"completed", "in_progress"})
+KNOWN_NEXT_LESSON_STATUSES = frozenset({"not_started", "in_progress"})
 
 ROW_RE = re.compile(
     r"^\|\s*\[x\]\s*\|\s*`([^`]+)`\s+([^|]+)\|",
+    re.MULTILINE,
+)
+ALL_LEAF_RE = re.compile(
+    r"^\|\s*\[[ xX]\]\s*\|\s*`([^`]+)`\s+([^|]+)\|",
     re.MULTILINE,
 )
 TRACKER_TABLE_START = "## Tracker"
@@ -58,6 +77,320 @@ def parse_master_completed() -> dict[str, str]:
             continue
         topics[tid.strip()] = name.strip()
     return topics
+
+
+def parse_master_leaves() -> dict[str, str]:
+    """Return every Master Index leaf id and title, completed or not."""
+    text = MASTER.read_text(encoding="utf-8")
+    topics: dict[str, str] = {}
+    for tid, name in ALL_LEAF_RE.findall(text):
+        cleaned = name.strip()
+        if cleaned.lower() == "phase complete":
+            continue
+        topics[tid.strip()] = cleaned
+    return topics
+
+
+class LessonStateError(RuntimeError):
+    """Raised when lesson continuation state is missing or invalid."""
+
+
+@dataclass
+class LessonState:
+    current_module_id: str
+    current_module_title: str
+    last_lesson_id: str
+    last_lesson_title: str
+    last_lesson_status: str
+    next_lesson_id: str | None
+    next_lesson_title: str | None
+    next_lesson_status: str
+    last_session_date: str
+
+
+def _lesson_under_module(lesson_id: str, module_id: str) -> bool:
+    return lesson_id == module_id or lesson_id.startswith(module_id + ".")
+
+
+def _progress_object(payload: Any) -> tuple[dict[str, Any] | None, list[str]]:
+    if not isinstance(payload, dict):
+        return None, ["Lesson payload must be a JSON object."]
+    if "lesson_progress" in payload:
+        progress = payload["lesson_progress"]
+        if not isinstance(progress, dict):
+            return None, ["lesson_progress must be an object."]
+        return progress, []
+    if "module_id" in payload:
+        return payload, []
+    return None, ["lesson_progress object is required."]
+
+
+def _valid_iso_date(value: Any) -> bool:
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
+def _check_lesson_id(
+    lesson_id: Any,
+    field: str,
+    module_id: str | None,
+    leaves: dict[str, str],
+) -> list[str]:
+    if not isinstance(lesson_id, str) or not LESSON_ID_RE.match(lesson_id):
+        return [
+            f"{field} must be a hierarchical lesson ID: a Master Index leaf, "
+            "or a sublesson under the current module."
+        ]
+    if module_id and not (_lesson_under_module(lesson_id, module_id) or lesson_id in leaves):
+        return [
+            f"{field} `{lesson_id}` is neither under module `{module_id}` "
+            "nor a Master Index leaf. Supply only a real curriculum ID."
+        ]
+    return []
+
+
+def _check_lesson_title(
+    title: Any,
+    field: str,
+    lesson_id: str | None,
+    leaves: dict[str, str],
+) -> list[str]:
+    if not isinstance(title, str) or not title.strip() or "\n" in title or "|" in title:
+        return [f"{field} must be a non-empty single-line title supplied with the lesson."]
+    cleaned = title.strip()
+    if cleaned in {"—", "-", "null"} or len(cleaned) > 200:
+        return [f"{field} must be the lesson title supplied with the lesson."]
+    if isinstance(lesson_id, str) and lesson_id in leaves and cleaned != leaves[lesson_id]:
+        return [
+            f"{field} for Master Index leaf `{lesson_id}` must be `{leaves[lesson_id]}`."
+        ]
+    return []
+
+
+def validate_lesson_progress(
+    payload: Any,
+    leaves: dict[str, str] | None = None,
+) -> list[str]:
+    """Return validation errors for a lesson_progress payload. Empty means valid.
+
+    This does not read or write completion ticks, retention scores, or the review log.
+    It does not fill in a next lesson when the payload leaves that unknown.
+    """
+    catalog = parse_master_leaves() if leaves is None else leaves
+    progress, errors = _progress_object(payload)
+    if progress is None:
+        return errors
+
+    module_id = progress.get("module_id")
+    if not isinstance(module_id, str) or module_id not in catalog:
+        errors.append(
+            "lesson_progress.module_id must be a Master Index leaf. "
+            "Parent groupings and Phase complete rows are not modules."
+        )
+        module_id = None
+
+    last_id = progress.get("last_lesson_id")
+    errors.extend(_check_lesson_id(last_id, "last_lesson_id", module_id, catalog))
+    if isinstance(last_id, str):
+        errors.extend(
+            _check_lesson_title(progress.get("last_lesson_title"), "last_lesson_title", last_id, catalog)
+        )
+    else:
+        errors.extend(
+            _check_lesson_title(progress.get("last_lesson_title"), "last_lesson_title", None, catalog)
+        )
+
+    last_status = progress.get("last_lesson_status")
+    if last_status not in LAST_LESSON_STATUSES:
+        errors.append("last_lesson_status must be completed or in_progress.")
+
+    if "next_lesson_id" not in progress:
+        errors.append(
+            "next_lesson_id is required. Use null when the next lesson is not determined."
+        )
+        next_id = None
+    else:
+        next_id = progress.get("next_lesson_id")
+
+    if next_id is None:
+        if progress.get("next_lesson_title") is not None:
+            errors.append("next_lesson_title must be null when next_lesson_id is null.")
+        if progress.get("next_lesson_status") != "not_determined":
+            errors.append(
+                "next_lesson_status must be not_determined when next_lesson_id is null."
+            )
+    elif next_id is not None and "next_lesson_id" in progress:
+        errors.extend(_check_lesson_id(next_id, "next_lesson_id", module_id, catalog))
+        if progress.get("next_lesson_status") not in KNOWN_NEXT_LESSON_STATUSES:
+            errors.append(
+                "next_lesson_status must be not_started or in_progress when a next lesson is named."
+            )
+        errors.extend(
+            _check_lesson_title(
+                progress.get("next_lesson_title"),
+                "next_lesson_title",
+                next_id if isinstance(next_id, str) else None,
+                catalog,
+            )
+        )
+
+    if not _valid_iso_date(progress.get("last_session_date")):
+        errors.append("last_session_date must be YYYY-MM-DD.")
+    return errors
+
+
+def lesson_record_from_progress(
+    progress: dict[str, Any],
+    leaves: dict[str, str],
+) -> dict[str, Any]:
+    module_id = progress["module_id"]
+    next_title = progress["next_lesson_title"]
+    return {
+        "current_module_id": module_id,
+        "current_module_title": leaves[module_id],
+        "last_lesson_id": progress["last_lesson_id"],
+        "last_lesson_title": progress["last_lesson_title"].strip(),
+        "last_lesson_status": progress["last_lesson_status"],
+        "next_lesson_id": progress["next_lesson_id"],
+        "next_lesson_title": None if next_title is None else next_title.strip(),
+        "next_lesson_status": progress["next_lesson_status"],
+        "last_session_date": progress["last_session_date"],
+    }
+
+
+def validate_stored_lesson_state(
+    data: Any,
+    leaves: dict[str, str] | None = None,
+) -> list[str]:
+    catalog = parse_master_leaves() if leaves is None else leaves
+    if not isinstance(data, dict):
+        return ["Lesson state must be a JSON object."]
+    errors: list[str] = []
+    missing = [key for key in STORED_LESSON_KEYS if key not in data]
+    extra = [key for key in data if key not in STORED_LESSON_KEYS]
+    if missing:
+        errors.append("Lesson state is missing: " + ", ".join(missing) + ".")
+    if extra:
+        errors.append("Lesson state has unsupported fields: " + ", ".join(extra) + ".")
+    if missing:
+        return errors
+    progress = {
+        "module_id": data.get("current_module_id"),
+        "last_lesson_id": data.get("last_lesson_id"),
+        "last_lesson_title": data.get("last_lesson_title"),
+        "last_lesson_status": data.get("last_lesson_status"),
+        "next_lesson_id": data.get("next_lesson_id"),
+        "next_lesson_title": data.get("next_lesson_title"),
+        "next_lesson_status": data.get("next_lesson_status"),
+        "last_session_date": data.get("last_session_date"),
+    }
+    errors.extend(validate_lesson_progress({"lesson_progress": progress}, catalog))
+    module_id = data.get("current_module_id")
+    title = data.get("current_module_title")
+    if isinstance(module_id, str) and module_id in catalog and title != catalog[module_id]:
+        errors.append(
+            f"current_module_title must match the Master Index leaf name `{catalog[module_id]}`."
+        )
+    elif not isinstance(title, str) or not title.strip():
+        errors.append("current_module_title must match the Master Index leaf name.")
+    return errors
+
+
+def load_lesson_state() -> LessonState:
+    if not LESSON_STATE.is_file():
+        raise LessonStateError(f"Required lesson state file is missing: {LESSON_STATE.name}")
+    try:
+        data = json.loads(LESSON_STATE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise LessonStateError(f"Could not read {LESSON_STATE.name}: {exc}") from exc
+    errors = validate_stored_lesson_state(data)
+    if errors:
+        raise LessonStateError(
+            f"{LESSON_STATE.name} is invalid: " + "; ".join(errors)
+        )
+    return LessonState(
+        current_module_id=data["current_module_id"],
+        current_module_title=data["current_module_title"],
+        last_lesson_id=data["last_lesson_id"],
+        last_lesson_title=data["last_lesson_title"],
+        last_lesson_status=data["last_lesson_status"],
+        next_lesson_id=data["next_lesson_id"],
+        next_lesson_title=data["next_lesson_title"],
+        next_lesson_status=data["next_lesson_status"],
+        last_session_date=data["last_session_date"],
+    )
+
+
+def format_exact_lesson_section(state: LessonState, parent_complete: bool) -> str:
+    """Render lesson continuation from persistent state. No lesson IDs are fixed here."""
+    last_label = (
+        "Last completed lesson" if state.last_lesson_status == "completed" else "Last lesson"
+    )
+    if state.next_lesson_id and state.next_lesson_title:
+        next_value = (
+            f"`{state.next_lesson_id}` {state.next_lesson_title} ({state.next_lesson_status})"
+        )
+    else:
+        next_value = "not determined"
+    parent_value = "yes" if parent_complete else "no"
+    return (
+        "## Exact Lesson Continuation State\n"
+        "\n"
+        "Generated from `CURRICULUM_LESSON_STATE.json`. "
+        "Lesson position is separate from Master Index completion and retention scores. "
+        "A completed lesson does not mark the parent module complete.\n"
+        "\n"
+        "| Field | Value |\n"
+        "| --- | --- |\n"
+        f"| **Current Master Index module** | `{state.current_module_id}` {state.current_module_title} |\n"
+        f"| **Parent module complete** | {parent_value} |\n"
+        f"| **{last_label}** | `{state.last_lesson_id}` {state.last_lesson_title} |\n"
+        f"| **Last lesson status** | {state.last_lesson_status} |\n"
+        f"| **Next lesson** | {next_value} |\n"
+        f"| **Last learning session** | {state.last_session_date} |\n"
+    )
+
+
+def cmd_lesson(path: Path | None, check_only: bool = False) -> int:
+    """Validate lesson_progress and, unless check_only, store it.
+
+    Does not change Master Index completion, retention scores, or the review log.
+    Does not invent a next lesson when the payload leaves it unknown.
+    """
+    try:
+        raw = path.read_text(encoding="utf-8") if path else sys.stdin.read()
+    except OSError as exc:
+        print(f"Could not read lesson payload: {exc}", file=sys.stderr)
+        return 1
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        print(f"Lesson payload is not valid JSON: {exc}", file=sys.stderr)
+        return 1
+    leaves = parse_master_leaves()
+    errors = validate_lesson_progress(payload, leaves)
+    if errors:
+        for err in errors:
+            print(err, file=sys.stderr)
+        return 1
+    if check_only:
+        print("Lesson progress is valid.")
+        return 0
+    progress, _ = _progress_object(payload)
+    assert progress is not None
+    record = lesson_record_from_progress(progress, leaves)
+    LESSON_STATE.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    write_session_state()
+    print(
+        f"Updated {LESSON_STATE.name} for module {record['current_module_id']} "
+        f"lesson {record['last_lesson_id']}."
+    )
+    return 0
 
 
 def classify(total: int) -> str:
@@ -257,6 +590,11 @@ def build_session_state_markdown(generated_at: datetime) -> str:
     last_assess = last_assessment_date(states)
     total_completed = progress if progress is not None else len(completed)
     ts = generated_at.strftime("%Y-%m-%d %H:%M:%S UTC")
+    lesson = load_lesson_state()
+    lesson_md = format_exact_lesson_section(
+        lesson,
+        lesson.current_module_id in completed,
+    ).rstrip()
 
     return f"""# Curriculum session state
 
@@ -277,6 +615,10 @@ Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRIC
 | **Next module** | {position["Next module"]} |
 | **Last completed module** | {position["Last completed module"]} |
 | **Total completed leaf topics** | {total_completed} |
+
+---
+
+{lesson_md}
 
 ---
 
@@ -332,6 +674,7 @@ Mastery `not_assessed` (retention not yet measured).
 | [Curriculum-Master-Index.md](Curriculum-Master-Index.md) | Completion ticks and learning position |
 | [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md) | Active retention tracker and scoring rules |
 | [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md) | Append-only assessment history |
+| [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json) | Exact lesson continuation; does not change Master Index completion |
 | [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md) | Option B tutor workflow for Copilot |
 """
 
@@ -581,6 +924,16 @@ def main() -> int:
     )
     assess_p = sub.add_parser("assess", help="Apply JSON assessment(s); stdin if no file")
     assess_p.add_argument("file", nargs="?", type=Path)
+    lesson_p = sub.add_parser(
+        "lesson",
+        help="Store lesson continuation state without changing completion or scores",
+    )
+    lesson_p.add_argument("file", nargs="?", type=Path)
+    lesson_p.add_argument(
+        "--check",
+        action="store_true",
+        help="Validate lesson_progress and do not write",
+    )
     args = parser.parse_args()
     if args.command == "sync":
         return cmd_sync()
@@ -588,6 +941,8 @@ def main() -> int:
         return cmd_session()
     if args.command == "assess":
         return cmd_assess(args.file)
+    if args.command == "lesson":
+        return cmd_lesson(args.file, check_only=args.check)
     return 1
 
 

@@ -8,4 +8,75 @@ Log format: one `## {reviewed_at} — \`{topic_id}\` {topic name}` section per r
 
 ---
 
-_No reviews recorded yet._
+## 2026-12-21 — `1.3` Closures
+
+
+| Field | Value |
+| --- | --- |
+| recall | 2 |
+| technical_reasoning | 2 |
+| practical_application | 2 |
+| total | 6 |
+| classification | strong |
+| incomplete | False |
+| consecutive_strong_after | 1 |
+| next_review | 2026-12-28 |
+| source | copilot |
+| notes | Correctly predicted independent closure counter outputs and explained lexical environments and retained bindings. |
+
+---
+
+## 2026-12-21 — `1.4` Objects & References
+
+
+| Field | Value |
+| --- | --- |
+| recall | 2 |
+| technical_reasoning | 2 |
+| practical_application | 2 |
+| total | 6 |
+| classification | strong |
+| incomplete | False |
+| consecutive_strong_after | 1 |
+| next_review | 2026-12-28 |
+| source | copilot |
+| notes | Correctly predicted object reference equality and mutation behaviour, explaining shared references and distinct object identities. |
+
+---
+
+## 2026-12-21 — `1.5.2` Event Loop
+
+
+| Field | Value |
+| --- | --- |
+| recall | 2 |
+| technical_reasoning | 2 |
+| practical_application | 1 |
+| total | 5 |
+| classification | strong |
+| incomplete | False |
+| consecutive_strong_after | 1 |
+| next_review | 2026-12-28 |
+| source | copilot |
+| notes | Initially confused timer callbacks with microtasks. After correction, accurately predicted execution order and explained microtask processing before subsequent tasks. |
+
+---
+
+## 2026-12-21 — `1.5.3` Microtasks vs Macrotasks
+
+
+| Field | Value |
+| --- | --- |
+| recall | 2 |
+| technical_reasoning | 2 |
+| practical_application | 1 |
+| total | 5 |
+| classification | strong |
+| incomplete | False |
+| consecutive_strong_after | 1 |
+| next_review | 2026-12-28 |
+| source | copilot |
+| notes | Correctly distinguished Promise microtasks from timer tasks after reinforcement. Explained that newly queued microtasks are drained before the next task. |
+
+---
+

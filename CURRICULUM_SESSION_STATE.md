@@ -5,7 +5,7 @@
 Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md).
 
 **Retention protocol version:** Option B v2  
-**Generated at:** 2026-12-21 18:36:27 UTC
+**Generated at:** 2026-12-21 23:24:47 UTC
 
 ---
 
@@ -20,16 +20,31 @@ Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRIC
 
 ---
 
+## Exact Lesson Continuation State
+
+Generated from `CURRICULUM_LESSON_STATE.json`. Lesson position is separate from Master Index completion and retention scores. A completed lesson does not mark the parent module complete.
+
+| Field | Value |
+| --- | --- |
+| **Current Master Index module** | `1.6.3` Classes |
+| **Parent module complete** | no |
+| **Last completed lesson** | `1.6.3.6` Class Inheritance Using extends |
+| **Last lesson status** | completed |
+| **Next lesson** | not determined |
+| **Last learning session** | 2026-12-21 |
+
+---
+
 ## Retention snapshot
 
 | Metric | Count |
 | --- | ---: |
 | Tracked completed topics | 10 |
-| Due for revision | 10 |
+| Due for revision | 6 |
 | Overdue for revision | 0 |
 | Requiring reinforcement | 0 |
-| Not yet assessed | 10 |
-| **Last assessment date** | — |
+| Not yet assessed | 6 |
+| **Last assessment date** | 2026-12-21 |
 
 ---
 
@@ -41,11 +56,7 @@ Eligible today: `not_assessed`, no next-review date, or next review on or before
 | :--- | --- | :--- | :--- |
 | `1.1` | Execution Contexts | not_assessed | — |
 | `1.2` | Scope & Lexical Scope | not_assessed | — |
-| `1.3` | Closures | not_assessed | — |
-| `1.4` | Objects & References | not_assessed | — |
 | `1.5.1` | Call Stack | not_assessed | — |
-| `1.5.2` | Event Loop | not_assessed | — |
-| `1.5.3` | Microtasks vs Macrotasks | not_assessed | — |
 | `1.5.4` | `this` Keyword | not_assessed | — |
 | `1.6.1` | Prototype Chain | not_assessed | — |
 | `1.6.2` | Constructors | not_assessed | — |
@@ -79,11 +90,7 @@ Mastery `not_assessed` (retention not yet measured).
 | :--- | --- | :--- | :--- |
 | `1.1` | Execution Contexts | not_assessed | — |
 | `1.2` | Scope & Lexical Scope | not_assessed | — |
-| `1.3` | Closures | not_assessed | — |
-| `1.4` | Objects & References | not_assessed | — |
 | `1.5.1` | Call Stack | not_assessed | — |
-| `1.5.2` | Event Loop | not_assessed | — |
-| `1.5.3` | Microtasks vs Macrotasks | not_assessed | — |
 | `1.5.4` | `this` Keyword | not_assessed | — |
 | `1.6.1` | Prototype Chain | not_assessed | — |
 | `1.6.2` | Constructors | not_assessed | — |
@@ -98,4 +105,5 @@ Mastery `not_assessed` (retention not yet measured).
 | [Curriculum-Master-Index.md](Curriculum-Master-Index.md) | Completion ticks and learning position |
 | [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md) | Active retention tracker and scoring rules |
 | [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md) | Append-only assessment history |
+| [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json) | Exact lesson continuation; does not change Master Index completion |
 | [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md) | Option B tutor workflow for Copilot |
