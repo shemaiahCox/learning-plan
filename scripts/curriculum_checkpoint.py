@@ -915,7 +915,7 @@ def apply_checkpoint(payload: dict[str, Any], check_only: bool = False) -> tuple
         notes.append("No assessments to apply.")
 
     cr.write_session_state()
-    notes.append("Regenerated session state, Copilot contexts, dashboard data, and README progress.")
+    notes.append("Regenerated session state, Copilot contexts, dashboard data, resume prompt, and README progress.")
     notes.append("Changed files:")
     for name in (
         "Curriculum-Master-Index.md",
@@ -927,6 +927,7 @@ def apply_checkpoint(payload: dict[str, Any], check_only: bool = False) -> tuple
         "COPILOT_SESSION_CONTEXT.md",
         "COPILOT_LEARNING_CONTEXT.md",
         "LEARNING_PROGRESS.json",
+        "RESUME_PROMPT.md",
         "README.md",
     ):
         notes.append(f"- {name}")

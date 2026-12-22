@@ -2009,7 +2009,7 @@ def main() -> int:
             for message in progress_errors:
                 print(message, file=sys.stderr)
             if not progress_errors:
-                print("LEARNING_PROGRESS.json and README progress are up to date.")
+                print("LEARNING_PROGRESS.json, RESUME_PROMPT.md, and README progress are up to date.")
         return 1 if full_status or session_status or progress_errors else 0
 
     output.write_text(full_text, encoding="utf-8")

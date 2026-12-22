@@ -30,6 +30,22 @@ class LearningProgressTests(fixtures._PatchedRepoTest):
         self.assertEqual(data["last_session_date"], "2026-12-22")
         self.assertNotIn("1.6.3.7", data["next_learning_action"])
         self.assertIn("Leave the official next lesson ID null", data["next_learning_action"])
+        resume = data["resume_context"]
+        self.assertEqual(resume["current_module_id"], "1.6.3")
+        self.assertIsNone(resume["selected_topic_id"])
+        self.assertIsNone(resume["next_lesson_id"])
+        self.assertFalse(resume["next_lesson_selected"])
+        prompt = data["resume_prompt"]
+        self.assertIn("Continue my curriculum.", prompt)
+        self.assertIn("Current module: 1.6.3 Classes.", prompt)
+        self.assertIn("The next lesson is not selected.", prompt)
+        self.assertIn("Do not invent a lesson ID or title.", prompt)
+        self.assertIn("Last completed subtopic: 1.6.3.6 Class Inheritance Using extends.", prompt)
+        self.assertIn("Lesson status: completed.", prompt)
+        self.assertIn("Exact stopping point:", prompt)
+        self.assertNotIn("1.6.3.7", prompt)
+        self.assertNotIn("Static Methods", prompt)
+        self.assertIn("existing Copilot conversation", prompt)
 
     def test_unknown_empty_missing_and_not_applicable_states(self) -> None:
         self.assertEqual(progress.list_display(None, empty_label=progress.NONE_RECORDED), "Not determined")
@@ -165,7 +181,82 @@ class LearningProgressTests(fixtures._PatchedRepoTest):
         self.assertIn("## Quick Start", readme)
         self.assertIn("`1.6.3` Classes", readme)
         self.assertIn("Where am I?", readme)
+        self.assertIn("Copy Resume Prompt", readme)
+        prompt = (self.tmp / "RESUME_PROMPT.md").read_text(encoding="utf-8")
+        self.assertEqual(prompt, payload["resume_prompt"])
+        self.assertIn("Continue my curriculum.", prompt)
         self.assertEqual(progress.check_generated_progress(), [])
+
+    def test_resume_prompt_uses_selected_or_paused_topic_without_inventing_ids(self) -> None:
+        selected = progress.build_resume_prompt(
+            {
+                "current_module_id": "1.6.3",
+                "current_module_title": "Classes",
+                "selected_topic_id": "1.6.3.7",
+                "selected_topic_title": "Static Methods and Static Properties",
+                "lesson_status": "not_started",
+                "learning_status": "In progress",
+                "stop_point": "Stopped after 1.6.3.6 Class Inheritance Using extends.",
+                "paused": False,
+                "next_teaching_action": None,
+                "next_lesson_id": "1.6.3.7",
+                "next_lesson_title": "Static Methods and Static Properties",
+                "next_lesson_selected": True,
+                "leaf_complete": False,
+                "last_completed_lesson_id": "1.6.3.6",
+                "last_completed_lesson_title": "Class Inheritance Using extends",
+            }
+        )
+        self.assertTrue(selected.startswith("Continue Module 1.6.3: Static Methods and Static Properties."))
+        self.assertIn("Selected topic: 1.6.3.7 Static Methods and Static Properties.", selected)
+        self.assertIn("Lesson status: not_started.", selected)
+
+        unknown = progress.build_resume_prompt(
+            {
+                "current_module_id": "1.6.3",
+                "current_module_title": "Classes",
+                "selected_topic_id": None,
+                "selected_topic_title": None,
+                "lesson_status": "completed",
+                "learning_status": "Between subtopics",
+                "stop_point": "Stopped after 1.6.3.6 Class Inheritance Using extends (completed).",
+                "paused": False,
+                "next_teaching_action": None,
+                "next_lesson_id": None,
+                "next_lesson_title": None,
+                "next_lesson_selected": False,
+                "leaf_complete": False,
+                "last_completed_lesson_id": "1.6.3.6",
+                "last_completed_lesson_title": "Class Inheritance Using extends",
+            }
+        )
+        self.assertTrue(unknown.startswith("Continue my curriculum."))
+        self.assertNotIn("Continue Module 1.6.3:", unknown)
+        self.assertNotIn("1.6.3.7", unknown)
+
+        paused = progress.build_resume_prompt(
+            {
+                "current_module_id": "1.6.3",
+                "current_module_title": "Classes",
+                "selected_topic_id": "1.6.3.6",
+                "selected_topic_title": "Class Inheritance Using extends",
+                "lesson_status": "in_progress",
+                "learning_status": "Paused",
+                "stop_point": "Paused at `1.6.3.6` Class Inheritance Using extends (in_progress). Next action: Resume the unfinished constructor exercise.",
+                "paused": True,
+                "next_teaching_action": "Resume the unfinished constructor exercise.",
+                "next_lesson_id": None,
+                "next_lesson_title": None,
+                "next_lesson_selected": False,
+                "leaf_complete": False,
+                "last_completed_lesson_id": None,
+                "last_completed_lesson_title": None,
+            }
+        )
+        self.assertTrue(paused.startswith("Continue Module 1.6.3: Class Inheritance Using extends."))
+        self.assertIn("Lesson status: in_progress.", paused)
+        self.assertIn("Paused at `1.6.3.6` Class Inheritance Using extends (in_progress).", paused)
+        self.assertIn("Next teaching action: Resume the unfinished constructor exercise.", paused)
 
     def test_generation_does_not_change_master_index_or_history(self) -> None:
         master_before = (self.tmp / "Curriculum-Master-Index.md").read_text(encoding="utf-8")

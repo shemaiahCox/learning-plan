@@ -43,13 +43,14 @@ These are **natural-language instructions to Microsoft 365 Copilot**. They are n
 ## Quick Start
 
 1. Open Microsoft 365 Copilot.
-2. Copy the latest `COPILOT_SESSION_CONTEXT.md`, or use **Copy Copilot Context** on GitHub Pages.
+2. For a **new** Copilot conversation, copy the latest `COPILOT_SESSION_CONTEXT.md`, or use **Copy Copilot Context** on GitHub Pages.
 3. Paste the session context and say `Continue`.
-4. Say `Continue Module [ID]` to resume a named Master Index leaf.
-5. Say `Pause` or `Stop` to save unfinished work. Pausing does not mark a lesson complete.
-6. Resume later by pasting the updated session context and saying `Continue`.
-7. Copy the single consolidated JSON checkpoint into Cursor.
-8. Ask Cursor to validate and import it with `py scripts/curriculum_retention.py checkpoint --check path/to/checkpoint.json` and then `py scripts/curriculum_retention.py checkpoint path/to/checkpoint.json`.
+4. For an **existing** Copilot conversation that already has the latest context, use **Copy Resume Prompt**.
+5. Say `Continue Module [ID]` to resume a named Master Index leaf.
+6. Say `Pause` or `Stop` to save unfinished work. Pausing does not mark a lesson complete.
+7. Resume later in a new conversation by pasting the updated session context. In the same conversation, paste the updated resume prompt.
+8. Copy the single consolidated JSON checkpoint into Cursor.
+9. Ask Cursor to validate and import it with `py scripts/curriculum_retention.py checkpoint --check path/to/checkpoint.json` and then `py scripts/curriculum_retention.py checkpoint path/to/checkpoint.json`.
 
 Copilot teaches and generates checkpoints. Cursor validates and saves checkpoints. GitHub stores the authoritative learning records. GitHub Pages displays the latest published progress.
 
@@ -122,6 +123,7 @@ There is no `CURRICULUM_SESSION_STATE.json`. Exact lesson position is stored in 
 | [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) | Compact Copilot paste. Portable snapshot, not the historical record |
 | [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md) | Full Copilot snapshot, including curriculum and history |
 | [LEARNING_PROGRESS.json](LEARNING_PROGRESS.json) | Generated dashboard snapshot. Not a source of truth |
+| [RESUME_PROMPT.md](RESUME_PROMPT.md) | Generated short continuation prompt for an existing Copilot conversation |
 | `pages_build/` | Local/CI HTML output. Ignored by Git |
 
 ### Automation, configuration, and supporting docs
@@ -241,7 +243,11 @@ There is no separate initial configuration file. The scripts read the Markdown a
 
 These are **natural-language instructions to Microsoft 365 Copilot**. They are not terminal commands, and they are not Git or Python commands.
 
-Paste the latest [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) into Copilot first. Then use one of these phrases:
+For a **new** Copilot conversation, paste the latest [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) first, or use **Copy Copilot Context** on GitHub Pages. That full context is required because a new conversation has no saved learning position, retention priorities, pause record, or teaching protocol.
+
+For an **existing** conversation that already contains the latest context, use **Copy Resume Prompt**. The resume prompt is a short continuation instruction. It does not restore the complete learning history, so it is not enough to start a new conversation.
+
+Then use one of these phrases:
 
 | Command | Behaviour |
 | --- | --- |
@@ -260,7 +266,7 @@ Paste the latest [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) into C
 ### Checkpoint workflow
 
 1. Open Microsoft 365 Copilot.
-2. Paste the latest `COPILOT_SESSION_CONTEXT.md`.
+2. In a new conversation, paste the latest `COPILOT_SESSION_CONTEXT.md`. In an existing conversation that already has that context, paste the resume prompt.
 3. Say `Continue`.
 4. Work through the interactive lesson.
 5. Say `Pause` or `Stop` whenever needed.
@@ -301,7 +307,9 @@ A `PAUSE` checkpoint preserves:
 - Misconceptions requiring reinforcement.
 - Exact next teaching action.
 
-Pausing does **not** mark a lesson complete. An unfinished subtopic stays `in_progress`. If no subtopic has started, the last completed subtopic is preserved and the next subtopic stays undetermined. Cursor stores that pause record in [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json).
+Pausing does **not** mark a lesson complete. An unfinished subtopic stays `in_progress`. If no subtopic has started, the last completed subtopic is preserved and the next subtopic stays undetermined. Cursor stores that pause record in [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json). After Cursor imports the checkpoint, it regenerates `LEARNING_PROGRESS.json` and [RESUME_PROMPT.md](RESUME_PROMPT.md) from the saved lesson and pause records. The resume prompt then includes the current module, selected topic when one is recorded, lesson status, and exact stopping point. If no next topic is selected, the prompt stays generic and does not invent a lesson ID or title.
+
+Cursor saves progress by validating the checkpoint, writing lesson state, pause state, retention records, and Master Index ticks only when justified, then regenerating the Copilot context files and the resume prompt. GitHub remains the source of truth after those files are committed.
 
 Example: the recorded lesson is `1.6.3.6` Class Inheritance Using extends, completed, and the next subtopic is not determined. Saying `Pause` keeps that last completed subtopic, leaves the next subtopic undetermined, and does not tick `1.6.3` Classes. Saying `Continue` later resumes from that saved stop point. If a later pause happens mid-subtopic, the unfinished exercises stay in the pause record and `Continue` resumes those exercises instead of repeating completed material.
 
@@ -319,10 +327,10 @@ Example: the recorded lesson is `1.6.3.6` Class Inheritance Using extends, compl
 
 Option B v2 is the retention protocol. Copilot scores only completed Master Index leaves, using recall, technical reasoning, and practical application from 0 to 2. A total exists only when all three dimensions are scored. Completing a sublesson does not complete the parent leaf. Full teaching rules live in [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md) and are also embedded in the compact session context.
 
-1. **Start a session.** Open [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md), or use **Copy Copilot Context** on [GitHub Pages](https://shemaiahcox.github.io/learning-plan/). The Pages button prefixes the clipboard with `Continue`.
+1. **Start a new conversation.** Open [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md), or use **Copy Copilot Context** on [GitHub Pages](https://shemaiahcox.github.io/learning-plan/). The Pages button prefixes the clipboard with `Continue`. A new conversation needs this full context.
 2. **Copy** the complete generated session context. Do not paste a hand-edited copy.
 3. **Paste** it into a new Microsoft 365 Copilot conversation.
-4. **Say** `Continue` or `Continue my curriculum`.
+4. **Say** `Continue` or `Continue my curriculum`. To continue an existing conversation that already has the latest context, use **Copy Resume Prompt** instead of pasting the full context again.
 5. **Resume** the recorded subtopic from `CURRICULUM_LESSON_STATE.json`. If the next subtopic is unknown, Copilot must leave it `not_determined` and must not invent an ID.
 6. **Complete assessments** from observed answers only.
 7. **Generate completion JSON** at the end of a subtopic or leaf. `mark_complete` is true only when the whole leaf was demonstrated.
@@ -526,11 +534,13 @@ The homepage uses this order:
 6. Curriculum Retention Tracker
 7. AI Software Systems Engineer Roadmap (`AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md`)
 
-**Copy Copilot Context** is the primary session action. It fetches the published `COPILOT_SESSION_CONTEXT.md`, prefixes the clipboard with `Continue`, and keeps the Markdown.
+**Copy Copilot Context** is the action for a new conversation. It fetches the published `COPILOT_SESSION_CONTEXT.md`, prefixes the clipboard with `Continue`, and keeps the Markdown. That paste includes the saved learning position, retention priorities, pause context, and next teaching action.
+
+**Copy Resume Prompt** sits in My Learning Progress. It fetches the published [RESUME_PROMPT.md](RESUME_PROMPT.md) generated from the saved resume context. Use it only in an existing Copilot conversation that already has the latest learning context. The resume prompt alone cannot restore the complete learning history in a new conversation.
 
 **Open Learning Guide** publishes this README through the same Markdown renderer used for the other documents. The Pages copy is generated from `README.md`; there is no second manually edited guide.
 
-Progress on Pages comes from the same generated `LEARNING_PROGRESS.json` snapshot used by the README. Local edits are not visible on GitHub Pages until they are committed, pushed, and the Pages workflow finishes.
+Progress on Pages comes from the same generated `LEARNING_PROGRESS.json` snapshot used by the README. The resume prompt is generated from the same lesson and pause records. Local edits are not visible on GitHub Pages until they are committed, pushed, and the Pages workflow finishes.
 
 The career roadmap is published as its own page. Curriculum ticks and retention scores stay independent from roadmap checkboxes.
 
@@ -541,6 +551,7 @@ The career roadmap is published as its own page. Curriculum ticks and retention 
 - `pages/assets/copy-context.js`
 - `README.md`
 - `LEARNING_PROGRESS.json`
+- `RESUME_PROMPT.md`
 - The curriculum Markdown sources above
 - `requirements-pages.txt`
 
@@ -579,7 +590,7 @@ A README, progress snapshot, Master Index, retention, session-context, roadmap, 
 
 - Stale Copilot context: regenerate, commit, and push the generated files.
 - Missing `markdown` package: install `requirements-pages.txt`.
-- Copy button fails: confirm `COPILOT_SESSION_CONTEXT.md` was published beside `index.html`.
+- Copy button fails: confirm `COPILOT_SESSION_CONTEXT.md` and `RESUME_PROMPT.md` were published beside `index.html`.
 - Old pages still visible: wait for the Pages workflow, then hard-refresh.
 
 ---
@@ -611,7 +622,7 @@ Linux/macOS: use `python3` instead of `py`.
 | `test_session_context.py` | Compact session context |
 | `test_checkpoint.py` | Consolidated REVIEW, COMPLETION, PAUSE, and END_OF_SESSION imports |
 | `test_learning_progress.py` | Dashboard data, README progress generation, and status labels |
-| `test_curriculum_site.py` | Pages build, homepage section order, Learning Guide, copy button, roadmap page |
+| `test_curriculum_site.py` | Pages build, homepage section order, Learning Guide, copy buttons, roadmap page |
 
 Expected result: `OK`. `test_curriculum_site.py` skips if `markdown` is not installed.
 

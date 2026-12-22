@@ -65,6 +65,10 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         self.assertIn("Next lesson not selected", html)
         self.assertIn("Not paused", html)
         self.assertIn("No detailed lesson notes recorded", html)
+        self.assertIn("Copy Resume Prompt", html)
+        self.assertIn('data-resume-url="RESUME_PROMPT.md"', html)
+        self.assertIn("existing", html)
+        self.assertIn("does not restore the complete learning history", html)
         body = html.split('<div class="home-cards">', 1)[1]
         order = [
             body.index("My Learning Progress"),
@@ -144,6 +148,7 @@ class BuildCurriculumSiteTests(unittest.TestCase):
             "CURRICULUM_LESSON_STATE.json",
             "README.md",
             "LEARNING_PROGRESS.json",
+            "RESUME_PROMPT.md",
         )
         before = {name: (REPO / name).stat().st_mtime for name in watched}
         out = Path(tempfile.mkdtemp())
@@ -185,10 +190,29 @@ class BuildCurriculumSiteTests(unittest.TestCase):
     def test_homepage_copy_button_uses_generated_session_context(self) -> None:
         html = (self.tmp / "index.html").read_text(encoding="utf-8")
         self.assertIn("Copy Copilot Context", html)
+        self.assertIn("Copy Resume Prompt", html)
         self.assertIn('data-context-url="COPILOT_SESSION_CONTEXT.md"', html)
+        self.assertIn('data-resume-url="RESUME_PROMPT.md"', html)
+        self.assertIn('data-copy-mode="context"', html)
+        self.assertIn('data-copy-mode="resume"', html)
+        self.assertIn("new", html)
+        self.assertIn("existing", html)
+        progress = html.split('id="my-learning-progress"', 1)[1].split("</section>", 1)[0]
+        self.assertIn("Copy Resume Prompt", progress)
+        self.assertNotIn("Copy Copilot Context", progress)
+        session = html.split("Copilot Session Context", 1)[1]
+        self.assertIn("Copy Copilot Context", session)
         self.assertIn("copy-context.js", html)
         self.assertTrue((self.tmp / "assets" / "copy-context.js").is_file())
         self.assertTrue((self.tmp / "COPILOT_SESSION_CONTEXT.md").is_file())
+        published_prompt = (self.tmp / "RESUME_PROMPT.md").read_text(encoding="utf-8")
+        source_prompt = (REPO / "RESUME_PROMPT.md").read_text(encoding="utf-8")
+        self.assertEqual(published_prompt, source_prompt)
+        self.assertIn("Continue my curriculum.", published_prompt)
+        self.assertNotIn("1.6.3.7", published_prompt)
+        context = (self.tmp / "COPILOT_SESSION_CONTEXT.md").read_text(encoding="utf-8")
+        self.assertIn("| **Current module** | `1.6.3` Classes |", context)
+        self.assertIn("Next lesson not selected", context)
         self.assertFalse((self.tmp / "COPILOT_LEARNING_CONTEXT.md").is_file())
         self.assertTrue((self.tmp / "README.md").is_file())
         self.assertTrue((self.tmp / "LEARNING_PROGRESS.json").is_file())
@@ -199,10 +223,17 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         script = (REPO / "pages" / "assets" / "copy-context.js").read_text(encoding="utf-8")
         self.assertIn('Continue\\n\\n', script)
         self.assertIn("cache: \"no-store\"", script)
-        self.assertIn("Copied. Paste into Copilot to continue.", script)
+        self.assertIn("Copied. Paste into a new Copilot conversation.", script)
+        self.assertIn("Copied. Paste into the existing Copilot conversation.", script)
+        self.assertIn("data-copy-mode", script)
+        self.assertIn("data-resume-url", script)
         self.assertIn("Clipboard copy was blocked", script)
         self.assertIn("Copy failed", script)
         self.assertIn("is-copied", script)
+        css = (REPO / "pages" / "assets" / "site.css").read_text(encoding="utf-8")
+        self.assertIn(".copy-context-primary", css)
+        self.assertIn("@media (max-width: 40rem)", css)
+        self.assertIn("width: 100%", css)
 
     def test_hidden_pages_are_not_published(self) -> None:
         for slug in HIDDEN_SLUGS:
@@ -216,6 +247,7 @@ class BuildCurriculumSiteTests(unittest.TestCase):
                 "COPILOT_SESSION_CONTEXT.md",
                 "README.md",
                 "LEARNING_PROGRESS.json",
+                "RESUME_PROMPT.md",
                 *PUBLIC_SLUGS,
             },
         )
@@ -251,6 +283,8 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         self.assertIn("My Learning Progress", html)
         self.assertIn("Open Learning Guide", (self.tmp / "index.html").read_text(encoding="utf-8"))
         self.assertIn("checkpoint --check", html)
+        self.assertIn("Copy Resume Prompt", html)
+        self.assertIn("new conversation", html)
         self.assertIn("README.md", html)
         self.assertIn("## My Learning Progress", source)
         self.assertNotIn("copy-context-primary", html)

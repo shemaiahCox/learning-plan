@@ -143,8 +143,21 @@ a {
   padding: 1.15rem 1.2rem 1rem;
 }
 
+.copy-panel-resume {
+  margin: 1rem 0 0.4rem;
+}
+
+.home-card .copy-panel {
+  margin-bottom: 0.6rem;
+}
+
 .copy-panel p {
   margin: 0.35rem 0;
+}
+
+.copy-help {
+  color: var(--muted);
+  font-size: 0.92rem;
 }
 
 .copy-actions {

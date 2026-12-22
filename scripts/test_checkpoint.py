@@ -161,6 +161,12 @@ class CheckpointImportTests(fixtures._PatchedRepoTest):
         self.assertEqual(progress["status"], "Paused")
         self.assertEqual(progress["outstanding_exercises"], ["Predict the output of a subclass constructor"])
         self.assertFalse(progress["leaf_complete"])
+        prompt = (self.tmp / "RESUME_PROMPT.md").read_text(encoding="utf-8")
+        self.assertEqual(prompt, progress["resume_prompt"])
+        self.assertIn("Continue Module 1.6.3: Class Inheritance Using extends.", prompt)
+        self.assertIn("Lesson status: in_progress.", prompt)
+        self.assertIn("Paused at `1.6.3.6` Class Inheritance Using extends (in_progress).", prompt)
+        self.assertIn("Resume the unfinished constructor exercise.", prompt)
 
     def test_resume_uses_recorded_unfinished_subtopic(self) -> None:
         payload = _checkpoint(
@@ -195,6 +201,13 @@ class CheckpointImportTests(fixtures._PatchedRepoTest):
         compact = gcc.build_session_context()
         self.assertIn("| **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |", compact)
         self.assertIn("| **Current subtopic** | Next lesson not selected |", compact)
+        progress = json.loads((self.tmp / "LEARNING_PROGRESS.json").read_text(encoding="utf-8"))
+        self.assertIsNone(progress["next_lesson_id"])
+        self.assertIsNone(progress["resume_context"]["selected_topic_id"])
+        prompt = progress["resume_prompt"]
+        self.assertIn("Continue my curriculum.", prompt)
+        self.assertIn("The next lesson is not selected.", prompt)
+        self.assertNotIn("1.6.3.7", prompt)
 
     def test_end_of_session_checkpoint_persists_pause_context(self) -> None:
         payload = _checkpoint(

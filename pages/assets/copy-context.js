@@ -6,6 +6,14 @@
     return button.closest(".copy-panel");
   }
 
+  function copyMode(button) {
+    return button.getAttribute("data-copy-mode") || "context";
+  }
+
+  function buttonLabel(button) {
+    return button.getAttribute("data-copy-label") || button.textContent || "Copy";
+  }
+
   function setStatus(button, message) {
     var panel = panelFor(button);
     var status = panel ? panel.querySelector(".copy-status") : null;
@@ -17,10 +25,10 @@
   function setCopiedState(button, copied) {
     button.classList.toggle("is-copied", copied);
     button.setAttribute("aria-pressed", copied ? "true" : "false");
-    button.textContent = copied ? "Copied" : "Copy Copilot Context";
+    button.textContent = copied ? "Copied" : buttonLabel(button);
   }
 
-  function pasteReadyText(markdown) {
+  function pasteReadyContext(markdown) {
     var body = String(markdown || "").replace(/^\uFEFF/, "");
     if (body.indexOf(CONTINUE_PREFIX) === 0) {
       return body;
@@ -28,16 +36,20 @@
     return CONTINUE_PREFIX + body;
   }
 
-  async function fetchContext(url) {
+  function pasteReadyResume(text) {
+    return String(text || "").replace(/^\uFEFF/, "").trim() + "\n";
+  }
+
+  async function fetchText(url) {
     var response = await fetch(url, { cache: "no-store" });
     if (!response.ok) {
       throw new Error("HTTP " + response.status);
     }
     var text = await response.text();
     if (!text.trim()) {
-      throw new Error("empty context");
+      throw new Error("empty copy source");
     }
-    return pasteReadyText(text);
+    return text;
   }
 
   async function writeClipboard(text) {
@@ -68,7 +80,10 @@
       fallback = document.createElement("textarea");
       fallback.className = "copy-fallback";
       fallback.setAttribute("readonly", "");
-      fallback.setAttribute("aria-label", "Copilot session context");
+      fallback.setAttribute(
+        "aria-label",
+        copyMode(button) === "resume" ? "Resume prompt" : "Copilot session context"
+      );
       panel.appendChild(fallback);
     }
     if (fallback) {
@@ -79,19 +94,34 @@
   }
 
   async function copyFromButton(button) {
-    var url = button.getAttribute("data-context-url");
+    var mode = copyMode(button);
+    var url =
+      mode === "resume"
+        ? button.getAttribute("data-resume-url")
+        : button.getAttribute("data-context-url");
     if (!url) {
       setCopiedState(button, false);
-      setStatus(button, "Copy failed: missing context URL.");
+      setStatus(
+        button,
+        mode === "resume"
+          ? "Copy failed: missing resume prompt URL."
+          : "Copy failed: missing context URL."
+      );
       return;
     }
     button.disabled = true;
     try {
-      var text = await fetchContext(url);
+      var raw = await fetchText(url);
+      var text = mode === "resume" ? pasteReadyResume(raw) : pasteReadyContext(raw);
       try {
         await writeClipboard(text);
         setCopiedState(button, true);
-        setStatus(button, "Copied. Paste into Copilot to continue.");
+        setStatus(
+          button,
+          mode === "resume"
+            ? "Copied. Paste into the existing Copilot conversation."
+            : "Copied. Paste into a new Copilot conversation."
+        );
         window.setTimeout(function () {
           setCopiedState(button, false);
         }, RESET_MS);
@@ -100,14 +130,16 @@
         showFallback(button, text);
         setStatus(
           button,
-          "Clipboard copy was blocked. The context is selected below; press Ctrl+C."
+          "Clipboard copy was blocked. The text is selected below; press Ctrl+C."
         );
       }
     } catch (err) {
       setCopiedState(button, false);
       setStatus(
         button,
-        "Copy failed. Open the Markdown link and copy the file contents instead."
+        mode === "resume"
+          ? "Copy failed. Open the resume prompt link and copy the file contents instead."
+          : "Copy failed. Open the Markdown link and copy the file contents instead."
       );
     } finally {
       button.disabled = false;

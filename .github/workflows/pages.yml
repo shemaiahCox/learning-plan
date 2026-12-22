@@ -11,6 +11,7 @@ on:
       - "COPILOT_LEARNING_CONTEXT.md"
       - "COPILOT_SESSION_CONTEXT.md"
       - "LEARNING_PROGRESS.json"
+      - "RESUME_PROMPT.md"
       - "README.md"
       - "AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md"
       - "pages/**"

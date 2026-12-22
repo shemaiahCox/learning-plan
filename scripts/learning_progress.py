@@ -24,6 +24,10 @@ def progress_json_path() -> Path:
     return repo_root() / "LEARNING_PROGRESS.json"
 
 
+def resume_prompt_path() -> Path:
+    return repo_root() / "RESUME_PROMPT.md"
+
+
 def readme_path() -> Path:
     return repo_root() / "README.md"
 NOT_DETERMINED = "Not determined"
@@ -252,6 +256,161 @@ def stop_point(lesson: cr.LessonState, pause: dict[str, Any], status: str, leaf_
     )
 
 
+def selected_topic(
+    lesson: cr.LessonState,
+    pause: dict[str, Any],
+) -> tuple[str | None, str | None]:
+    """Return a recorded topic only when both ID and title are present."""
+    if (
+        pause.get("paused")
+        and pause.get("lesson_status") == "in_progress"
+        and pause.get("lesson_id")
+        and pause.get("lesson_title")
+    ):
+        return str(pause["lesson_id"]), str(pause["lesson_title"])
+    if lesson.last_lesson_status == "in_progress" and lesson.last_lesson_id and lesson.last_lesson_title:
+        return lesson.last_lesson_id, lesson.last_lesson_title
+    return recorded_next_lesson(lesson)
+
+
+def resume_lesson_status(lesson: cr.LessonState, pause: dict[str, Any]) -> str | None:
+    if pause.get("paused") and pause.get("lesson_status"):
+        return str(pause["lesson_status"])
+    if lesson.last_lesson_status == "in_progress":
+        return "in_progress"
+    next_id, next_title = recorded_next_lesson(lesson)
+    if next_id and next_title and lesson.next_lesson_status:
+        return lesson.next_lesson_status
+    if lesson.last_lesson_status:
+        return lesson.last_lesson_status
+    return None
+
+
+def build_resume_context(
+    lesson: cr.LessonState,
+    pause: dict[str, Any],
+    *,
+    status: str,
+    leaf_complete: bool,
+    stop: str,
+) -> dict[str, Any]:
+    topic_id, topic_title = selected_topic(lesson, pause)
+    next_id, next_title = recorded_next_lesson(lesson)
+    return {
+        "current_module_id": lesson.current_module_id,
+        "current_module_title": lesson.current_module_title,
+        "selected_topic_id": topic_id,
+        "selected_topic_title": topic_title,
+        "lesson_status": resume_lesson_status(lesson, pause),
+        "learning_status": status,
+        "stop_point": stop,
+        "paused": bool(pause.get("paused")),
+        "next_teaching_action": (
+            str(pause["next_teaching_action"]).strip()
+            if pause.get("next_teaching_action")
+            else None
+        ),
+        "next_lesson_id": next_id,
+        "next_lesson_title": next_title,
+        "next_lesson_selected": bool(next_id and next_title),
+        "leaf_complete": leaf_complete,
+        "last_completed_lesson_id": (
+            lesson.last_lesson_id
+            if lesson.last_lesson_status == "completed"
+            else pause.get("last_completed_lesson_id")
+        ),
+        "last_completed_lesson_title": (
+            lesson.last_lesson_title
+            if lesson.last_lesson_status == "completed"
+            else pause.get("last_completed_lesson_title")
+        ),
+    }
+
+
+def _plain_id_title(topic_id: Any, title: Any) -> str | None:
+    if not topic_id or not str(topic_id).strip():
+        return None
+    if title and str(title).strip():
+        return f"{str(topic_id).strip()} {str(title).strip()}"
+    return str(topic_id).strip()
+
+
+def build_resume_prompt(resume: dict[str, Any]) -> str:
+    """Build a short continuation prompt for an existing Copilot conversation."""
+    lines: list[str] = []
+    module_id = resume.get("current_module_id")
+    module_title = resume.get("current_module_title")
+    topic_id = resume.get("selected_topic_id")
+    topic_title = resume.get("selected_topic_title")
+    topic_selected = bool(topic_id and topic_title)
+
+    if topic_selected and module_id:
+        lines.append(f"Continue Module {module_id}: {topic_title}.")
+    else:
+        lines.append("Continue my curriculum.")
+    lines.append("Resume from my saved learning position.")
+
+    module_label = _plain_id_title(module_id, module_title)
+    if module_label:
+        lines.append(f"Current module: {module_label}.")
+    if topic_selected:
+        lines.append(f"Selected topic: {_plain_id_title(topic_id, topic_title)}.")
+    elif resume.get("learning_status") == "Between subtopics" or not resume.get("next_lesson_selected"):
+        lines.append("The next lesson is not selected. Do not invent a lesson ID or title.")
+        last_label = _plain_id_title(
+            resume.get("last_completed_lesson_id"),
+            resume.get("last_completed_lesson_title"),
+        )
+        if last_label:
+            lines.append(f"Last completed subtopic: {last_label}.")
+
+    if resume.get("lesson_status"):
+        lines.append(f"Lesson status: {resume['lesson_status']}.")
+    if resume.get("stop_point"):
+        lines.append(f"Exact stopping point: {resume['stop_point']}")
+    if resume.get("paused") and resume.get("next_teaching_action"):
+        lines.append(f"Next teaching action: {resume['next_teaching_action']}")
+
+    lines.append(
+        "Follow Option B v2, including spaced repetition and automatic consolidated JSON checkpoints."
+    )
+    lines.append(
+        "Use this prompt only in an existing Copilot conversation that already has the latest learning context."
+    )
+    return "\n".join(lines) + "\n"
+
+
+def resume_prompt_text(progress: dict[str, Any] | None = None) -> str:
+    data = progress if progress is not None else build_progress()
+    prompt = data.get("resume_prompt")
+    if isinstance(prompt, str) and prompt.strip():
+        return prompt if prompt.endswith("\n") else prompt + "\n"
+    resume = data.get("resume_context")
+    if isinstance(resume, dict):
+        return build_resume_prompt(resume)
+    return build_resume_prompt(build_resume_context_from_progress(data))
+
+
+def build_resume_context_from_progress(data: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "current_module_id": data.get("current_module_id"),
+        "current_module_title": data.get("current_module_title"),
+        "selected_topic_id": data.get("current_subtopic_id"),
+        "selected_topic_title": data.get("current_subtopic_title"),
+        "lesson_status": data.get("status"),
+        "learning_status": data.get("status"),
+        "stop_point": data.get("stop_point"),
+        "paused": data.get("status") == "Paused",
+        "next_teaching_action": data.get("next_learning_action"),
+        "next_lesson_id": data.get("next_lesson_id"),
+        "next_lesson_title": data.get("next_lesson_title"),
+        "next_lesson_selected": bool(data.get("next_lesson_id") and data.get("next_lesson_title")),
+        "leaf_complete": data.get("leaf_complete"),
+        "last_completed_lesson_id": data.get("last_completed_subtopic_id"),
+        "last_completed_lesson_title": data.get("last_completed_subtopic_title"),
+    }
+
+
 def build_progress() -> dict[str, Any]:
     try:
         lesson = cr.load_lesson_state()
@@ -282,6 +441,14 @@ def build_progress() -> dict[str, Any]:
     outstanding = recorded_list(pause, "unanswered_exercises")
     misconceptions = recorded_list(pause, "misconceptions")
     completed_exercises = recorded_list(pause, "completed_exercises")
+    stop = stop_point(lesson, pause, status, leaf_complete)
+    resume = build_resume_context(
+        lesson,
+        pause,
+        status=status,
+        leaf_complete=leaf_complete,
+        stop=stop,
+    )
     return {
         "current_module_id": current_id,
         "current_module_title": current_title,
@@ -295,7 +462,7 @@ def build_progress() -> dict[str, Any]:
         "last_completed_leaf_title": last_leaf_title,
         "leaf_complete": leaf_complete,
         "status": status,
-        "stop_point": stop_point(lesson, pause, status, leaf_complete),
+        "stop_point": stop,
         "last_pause_date": last_pause_date,
         "last_pause_date_display": last_pause_display(pause),
         "concepts_covered": concepts or [],
@@ -310,6 +477,8 @@ def build_progress() -> dict[str, Any]:
         "next_lesson_title": lesson.next_lesson_title,
         "last_session_date": last_session,
         "completed_leaf_count": len(completed),
+        "resume_context": resume,
+        "resume_prompt": build_resume_prompt(resume),
     }
 
 
@@ -385,13 +554,14 @@ def render_readme_dashboard(progress: dict[str, Any] | None = None) -> str:
             "## Quick Start",
             "",
             "1. Open Microsoft 365 Copilot.",
-            "2. Copy the latest `COPILOT_SESSION_CONTEXT.md`, or use **Copy Copilot Context** on GitHub Pages.",
+            "2. For a **new** Copilot conversation, copy the latest `COPILOT_SESSION_CONTEXT.md`, or use **Copy Copilot Context** on GitHub Pages.",
             "3. Paste the session context and say `Continue`.",
-            "4. Say `Continue Module [ID]` to resume a named Master Index leaf.",
-            "5. Say `Pause` or `Stop` to save unfinished work. Pausing does not mark a lesson complete.",
-            "6. Resume later by pasting the updated session context and saying `Continue`.",
-            "7. Copy the single consolidated JSON checkpoint into Cursor.",
-            "8. Ask Cursor to validate and import it with "
+            "4. For an **existing** Copilot conversation that already has the latest context, use **Copy Resume Prompt**.",
+            "5. Say `Continue Module [ID]` to resume a named Master Index leaf.",
+            "6. Say `Pause` or `Stop` to save unfinished work. Pausing does not mark a lesson complete.",
+            "7. Resume later in a new conversation by pasting the updated session context. In the same conversation, paste the updated resume prompt.",
+            "8. Copy the single consolidated JSON checkpoint into Cursor.",
+            "9. Ask Cursor to validate and import it with "
             "`py scripts/curriculum_retention.py checkpoint --check path/to/checkpoint.json` "
             "and then `py scripts/curriculum_retention.py checkpoint path/to/checkpoint.json`.",
             "",
@@ -417,6 +587,7 @@ def apply_readme_dashboard(readme_text: str, progress: dict[str, Any] | None = N
 def write_generated_progress() -> dict[str, Any]:
     progress = build_progress()
     progress_json_path().write_text(progress_json_text(progress), encoding="utf-8")
+    resume_prompt_path().write_text(resume_prompt_text(progress), encoding="utf-8")
     readme = readme_path()
     if readme.is_file():
         updated = apply_readme_dashboard(readme.read_text(encoding="utf-8"), progress)
@@ -436,6 +607,12 @@ def check_generated_progress() -> list[str]:
         errors.append(f"Missing generated file: {progress_path.name}")
     elif progress_path.read_text(encoding="utf-8") != expected_json:
         errors.append(f"{progress_path.name} is stale; regenerate it.")
+    expected_prompt = resume_prompt_text(progress)
+    prompt_path = resume_prompt_path()
+    if not prompt_path.is_file():
+        errors.append(f"Missing generated file: {prompt_path.name}")
+    elif prompt_path.read_text(encoding="utf-8") != expected_prompt:
+        errors.append(f"{prompt_path.name} is stale; regenerate it.")
     readme = readme_path()
     if readme.is_file():
         current = readme.read_text(encoding="utf-8")

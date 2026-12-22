@@ -33,6 +33,7 @@ GITHUB_REPO = "https://github.com/shemaiahCox/learning-plan"
 SITE_BASE = "https://shemaiahcox.github.io/learning-plan"
 
 SESSION_CONTEXT_MD = "COPILOT_SESSION_CONTEXT.md"
+RESUME_PROMPT_MD = "RESUME_PROMPT.md"
 ROADMAP_MD = "AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md"
 HREF_RE = re.compile(r'href="([^"]*)"')
 
@@ -144,11 +145,24 @@ def copy_toolbar(depth: int, markdown_name: str = SESSION_CONTEXT_MD) -> str:
     root = "../" * depth if depth else ""
     md_href = f"{root}{markdown_name}"
     return f"""<div class="copy-panel copy-panel-primary">
-      <p>Copy the latest generated session context. The clipboard starts with <code>Continue</code>, then the full Markdown.</p>
       <p class="copy-actions">
-        <button type="button" class="copy-context copy-context-primary" data-context-url="{html.escape(md_href)}">Copy Copilot Context</button>
+        <button type="button" class="copy-context copy-context-primary" data-copy-mode="context" data-copy-label="Copy Copilot Context" data-context-url="{html.escape(md_href)}">Copy Copilot Context</button>
         <a href="{html.escape(md_href)}">Open Markdown</a>
       </p>
+      <p class="copy-help">Use this for a <strong>new</strong> Microsoft 365 Copilot conversation. It copies the latest published session context, including learning position, retention priorities, pause context, and the next teaching action. The clipboard starts with <code>Continue</code>.</p>
+      <p class="copy-status" role="status" aria-live="polite"></p>
+    </div>"""
+
+
+def resume_toolbar(depth: int = 0) -> str:
+    root = "../" * depth if depth else ""
+    prompt_href = f"{root}{RESUME_PROMPT_MD}"
+    return f"""<div class="copy-panel copy-panel-resume">
+      <p class="copy-actions">
+        <button type="button" class="copy-context copy-context-primary copy-resume" data-copy-mode="resume" data-copy-label="Copy Resume Prompt" data-resume-url="{html.escape(prompt_href)}">Copy Resume Prompt</button>
+        <a href="{html.escape(prompt_href)}">Open resume prompt</a>
+      </p>
+      <p class="copy-help">Use this for an <strong>existing</strong> Copilot conversation that already has the latest learning context. This short prompt does not restore the complete learning history in a new conversation.</p>
       <p class="copy-status" role="status" aria-live="polite"></p>
     </div>"""
 
@@ -357,6 +371,7 @@ def homepage_progress_section(data: dict) -> str:
 {body_rows}
         </tbody>
       </table>
+      {resume_toolbar(0)}
     </section>"""
 
 
@@ -396,7 +411,7 @@ def build_homepage(generated_at: datetime) -> str:
     roadmap_card = homepage_card(PAGE_BY_SLUG["roadmap"])
     body = f"""
     <h1>Learning plan</h1>
-    <p>Check the current learning position, copy the latest Copilot session context, then open the Learning Guide or curriculum documents.</p>
+    <p>Check the current learning position, copy the Copilot context for a new conversation or the resume prompt for an existing conversation, then open the Learning Guide or curriculum documents.</p>
     <div class="home-cards">
 {homepage_progress_section(dashboard)}
 {homepage_commands_section()}
@@ -461,6 +476,13 @@ def build(output_dir: Path) -> None:
             progress_src.read_text(encoding="utf-8"),
             encoding="utf-8",
         )
+    resume_src = REPO_ROOT / RESUME_PROMPT_MD
+    if not resume_src.is_file():
+        raise FileNotFoundError(resume_src)
+    (output_dir / RESUME_PROMPT_MD).write_text(
+        resume_src.read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
 
     for page in PAGES:
         src_path = REPO_ROOT / page["source"]
