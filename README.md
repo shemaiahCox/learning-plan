@@ -9,17 +9,17 @@ This summary is generated from the Master Index, lesson state, and pause state. 
 | Field | Value |
 | --- | --- |
 | **Current module** | `1.6.3` Classes |
-| **Current subtopic** | Not determined |
+| **Current subtopic** | Next lesson not selected |
 | **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
 | **Last completed Master Index leaf** | `1.6.2` Constructors |
 | **Parent leaf** | Not complete |
 | **Current learning status** | Between subtopics |
-| **Exact stopping point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-22. Next subtopic: Not determined. |
-| **Last pause date** | Not determined |
-| **Concepts already covered** | None recorded. |
-| **Outstanding exercises** | None recorded. |
-| **Misconceptions requiring reinforcement** | None recorded. |
-| **Next learning action** | Stay inside `1.6.3` Classes. The next subtopic is not determined. Do not invent a lesson ID or title. |
+| **Exact stopping point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-22. Next subtopic: Next lesson not selected. |
+| **Last pause date** | Not paused |
+| **Concepts already covered** | No detailed lesson notes recorded |
+| **Outstanding exercises** | None recorded |
+| **Misconceptions requiring reinforcement** | None recorded |
+| **Next learning action** | Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
 | **Last recorded session date** | 2026-12-22 |
 
 ## Copilot Commands

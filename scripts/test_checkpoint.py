@@ -194,7 +194,7 @@ class CheckpointImportTests(fixtures._PatchedRepoTest):
         self.assertEqual(stored["next_lesson_status"], "not_determined")
         compact = gcc.build_session_context()
         self.assertIn("| **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |", compact)
-        self.assertIn("| **Current subtopic** | not determined |", compact)
+        self.assertIn("| **Current subtopic** | Next lesson not selected |", compact)
 
     def test_end_of_session_checkpoint_persists_pause_context(self) -> None:
         payload = _checkpoint(

@@ -62,6 +62,9 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         self.assertIn("`1.6.3`" if "`1.6.3`" in html else "<code>1.6.3</code>", html)
         self.assertIn("Class Inheritance Using extends", html)
         self.assertIn("Between subtopics", html)
+        self.assertIn("Next lesson not selected", html)
+        self.assertIn("Not paused", html)
+        self.assertIn("No detailed lesson notes recorded", html)
         body = html.split('<div class="home-cards">', 1)[1]
         order = [
             body.index("My Learning Progress"),

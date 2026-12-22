@@ -162,10 +162,12 @@ class CompactContextLiveTests(unittest.TestCase):
             "After each subtopic, emit a JSON checkpoint automatically.",
             "### Pause and resume",
             "### Subtopic completion",
-            "| **Current subtopic** | not determined |",
+            "| **Current subtopic** | Next lesson not selected |",
+            "| **Last pause date** | Not paused |",
+            "| **Concepts already covered** | No detailed lesson notes recorded |",
             "| **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |",
             "| **Exact stop point** |",
-            "| **Outstanding exercises** | None recorded. |",
+            "| **Outstanding exercises** | None recorded |",
             "| **Concepts already covered** |",
             "| **Misconceptions requiring reinforcement** |",
             "| **Exact pause/resume position** |",
@@ -203,7 +205,7 @@ class CompactContextLiveTests(unittest.TestCase):
             self.assertIn(token, self.compact)
         self.assertNotIn("See CURRICULUM_TUTOR_PROTOCOL.md for the teaching rules", self.compact)
         action = self.compact.split("| **Next learning action** |", 1)[1].split("|", 1)[0]
-        self.assertIn("not determined", action)
+        self.assertIn("Next lesson not selected", action)
         self.assertNotIn("1.6.3.7", action)
 
     def test_full_and_compact_contexts_share_authoritative_position(self) -> None:

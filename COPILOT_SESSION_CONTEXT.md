@@ -3,8 +3,8 @@
 > **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.
 > Preferred paste for a new Microsoft 365 Copilot conversation. The full audit snapshot remains `COPILOT_LEARNING_CONTEXT.md`.
 
-**Generated at:** 2026-12-22 14:38:18 UTC  
-**Source fingerprint:** `30e0170d902630dc6adbe5129f83783add405d07c8d2dfe333e535020aa35c11`  
+**Generated at:** 2026-12-22 14:41:06 UTC  
+**Source fingerprint:** `b65a8c35bcacbf89039e1f1e7ea2253ff7d916fae4734ba9063f4e66bedb8da4`  
 **Retention protocol version:** Option B v2
 
 ---
@@ -59,7 +59,7 @@ A total of 0–6 exists only when all three dimensions are scored in the same re
 - A completed subtopic does not complete the parent Master Index leaf.
 - Mark the parent leaf complete only when the whole leaf has been demonstrated, not because one subtopic was completed.
 - Do not add a Master Index row for a subtopic.
-- If the next subtopic ID or title is not recorded, leave it unknown. Ask Shemaiah or choose the next lesson from verified material in this document. Do not invent an ID or title.
+- If the next subtopic ID or title is not recorded, check verified curriculum records first. Use an existing recorded next lesson if one is present. Otherwise leave the official next lesson ID null. You may propose an appropriate next topic from verified material, or ask Shemaiah. Do not invent an ID or title. Persist the next lesson only after it is verified and selected.
 
 ### Pause and resume
 
@@ -114,19 +114,19 @@ Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, and `
 | **Current module** | `1.6.3` Classes |
 | **Current Master Index leaf** | `1.6.3` Classes |
 | **Leaf completion** | not complete |
-| **Current subtopic** | not determined |
+| **Current subtopic** | Next lesson not selected |
 | **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
 | **Last completed leaf** | `1.6.2` Constructors |
 | **Completed leaves** | 10 |
-| **Exact stop point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-22. Next subtopic: not determined. |
-| **Last pause date** | Not determined |
+| **Exact stop point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-22. Next subtopic: Next lesson not selected. |
+| **Last pause date** | Not paused |
 | **Last recorded session date** | 2026-12-22 |
-| **Outstanding exercises** | None recorded. |
-| **Concepts already covered** | None recorded. |
-| **Exercises already completed** | None recorded. |
-| **Misconceptions requiring reinforcement** | None recorded. |
+| **Outstanding exercises** | None recorded |
+| **Concepts already covered** | No detailed lesson notes recorded |
+| **Exercises already completed** | None recorded |
+| **Misconceptions requiring reinforcement** | None recorded |
 | **Exact pause/resume position** | No active pause. Last recorded lesson `1.6.3.6` Class Inheritance Using extends (completed). |
-| **Next learning action** | The last recorded subtopic `1.6.3.6` Class Inheritance Using extends is completed, and the next subtopic is not determined. Stay inside `1.6.3` Classes. Ask Shemaiah for the next lesson, or choose the next appropriate lesson from verified material. Do not invent a lesson ID or title, and do not start the next Master Index leaf while this leaf is incomplete. |
+| **Next learning action** | Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
 
 ### Relevant prerequisites
 

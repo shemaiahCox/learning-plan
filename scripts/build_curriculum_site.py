@@ -267,12 +267,25 @@ def homepage_progress_section(data: dict) -> str:
     parent = "complete" if data.get("leaf_complete") else "Not complete"
     rows = (
         ("Current module", _progress_id_title(data.get("current_module_id"), data.get("current_module_title"))),
-        ("Current subtopic", _progress_id_title(data.get("current_subtopic_id"), data.get("current_subtopic_title"))),
+        (
+            "Current subtopic",
+            html.escape(
+                str(
+                    data.get("current_subtopic_display")
+                    or progress.current_subtopic_fallback(data)
+                )
+            ),
+        ),
         (
             "Last completed subtopic",
-            _progress_id_title(
-                data.get("last_completed_subtopic_id"),
-                data.get("last_completed_subtopic_title"),
+            html.escape(
+                str(
+                    data.get("last_completed_subtopic_display")
+                    or _progress_id_title(
+                        data.get("last_completed_subtopic_id"),
+                        data.get("last_completed_subtopic_title"),
+                    )
+                )
             ),
         ),
         (
@@ -285,10 +298,50 @@ def homepage_progress_section(data: dict) -> str:
         ("Parent leaf", html.escape(parent)),
         ("Current learning status", html.escape(_progress_value(data.get("status")))),
         ("Exact stopping point", html.escape(_progress_value(data.get("stop_point")))),
-        ("Last pause date", html.escape(_progress_value(data.get("last_pause_date")))),
-        ("Concepts already covered", _progress_list(data.get("concepts_covered"))),
-        ("Outstanding exercises", _progress_list(data.get("outstanding_exercises"))),
-        ("Misconceptions requiring reinforcement", _progress_list(data.get("misconceptions"))),
+        (
+            "Last pause date",
+            html.escape(
+                str(data.get("last_pause_date_display") or _progress_value(data.get("last_pause_date")))
+            ),
+        ),
+        (
+            "Concepts already covered",
+            html.escape(
+                str(
+                    data.get("concepts_covered_display")
+                    or progress.list_display(
+                        data.get("concepts_covered") if isinstance(data.get("concepts_covered"), list) else None,
+                        empty_label=progress.NO_DETAILED_NOTES,
+                    )
+                )
+            ),
+        ),
+        (
+            "Outstanding exercises",
+            html.escape(
+                str(
+                    data.get("outstanding_exercises_display")
+                    or progress.list_display(
+                        data.get("outstanding_exercises")
+                        if isinstance(data.get("outstanding_exercises"), list)
+                        else None,
+                        empty_label=progress.NONE_RECORDED,
+                    )
+                )
+            ),
+        ),
+        (
+            "Misconceptions requiring reinforcement",
+            html.escape(
+                str(
+                    data.get("misconceptions_display")
+                    or progress.list_display(
+                        data.get("misconceptions") if isinstance(data.get("misconceptions"), list) else None,
+                        empty_label=progress.NONE_RECORDED,
+                    )
+                )
+            ),
+        ),
         ("Next learning action", html.escape(_progress_value(data.get("next_learning_action")))),
         ("Last recorded session date", html.escape(_progress_value(data.get("last_session_date")))),
     )

@@ -20,35 +20,93 @@ class LearningProgressTests(fixtures._PatchedRepoTest):
         self.assertEqual(data["last_completed_subtopic_title"], "Class Inheritance Using extends")
         self.assertFalse(data["leaf_complete"])
         self.assertIsNone(data["current_subtopic_id"])
+        self.assertIsNone(data["next_lesson_id"])
         self.assertEqual(data["status"], "Between subtopics")
+        self.assertEqual(data["current_subtopic_display"], "Next lesson not selected")
+        self.assertEqual(data["last_pause_date_display"], "Not paused")
+        self.assertEqual(data["concepts_covered_display"], "No detailed lesson notes recorded")
+        self.assertEqual(data["outstanding_exercises_display"], "None recorded")
+        self.assertEqual(data["misconceptions_display"], "None recorded")
         self.assertEqual(data["last_session_date"], "2026-12-22")
         self.assertNotIn("1.6.3.7", data["next_learning_action"])
+        self.assertIn("Leave the official next lesson ID null", data["next_learning_action"])
 
-    def test_unknown_values_display_as_not_determined(self) -> None:
+    def test_unknown_empty_missing_and_not_applicable_states(self) -> None:
+        self.assertEqual(progress.list_display(None, empty_label=progress.NONE_RECORDED), "Not determined")
+        self.assertEqual(progress.list_display([], empty_label=progress.NONE_RECORDED), "None recorded")
+        self.assertEqual(
+            progress.list_display([], empty_label=progress.NO_DETAILED_NOTES),
+            "No detailed lesson notes recorded",
+        )
+        self.assertEqual(progress.recorded_list({}, "unanswered_exercises"), None)
+        self.assertEqual(progress.recorded_list({"unanswered_exercises": []}, "unanswered_exercises"), [])
+        self.assertEqual(progress.last_pause_display({"paused": False, "paused_at": None}), "Not paused")
+        self.assertEqual(progress.last_pause_display({"paused": True, "paused_at": None}), "Not determined")
+        self.assertEqual(
+            progress.last_pause_display({"paused": True, "paused_at": "2026-12-22"}),
+            "2026-12-22",
+        )
         block = progress.render_readme_dashboard(
             {
                 "current_module_id": "1.6.3",
                 "current_module_title": "Classes",
                 "current_subtopic_id": None,
                 "current_subtopic_title": None,
+                "current_subtopic_display": "Next lesson not selected",
                 "last_completed_subtopic_id": None,
                 "last_completed_subtopic_title": None,
+                "last_completed_subtopic_display": "No recorded value",
                 "last_completed_leaf_id": None,
                 "last_completed_leaf_title": None,
                 "leaf_complete": False,
                 "status": "Between subtopics",
                 "stop_point": None,
                 "last_pause_date": None,
+                "last_pause_date_display": "Not paused",
                 "concepts_covered": [],
+                "concepts_covered_display": "No detailed lesson notes recorded",
                 "outstanding_exercises": [],
+                "outstanding_exercises_display": "None recorded",
                 "misconceptions": [],
+                "misconceptions_display": "None recorded",
                 "next_learning_action": None,
                 "last_session_date": None,
             }
         )
-        self.assertIn("| **Current subtopic** | Not determined |", block)
-        self.assertIn("| **Last pause date** | Not determined |", block)
-        self.assertIn("| **Outstanding exercises** | None recorded. |", block)
+        self.assertIn("| **Current subtopic** | Next lesson not selected |", block)
+        self.assertIn("| **Last pause date** | Not paused |", block)
+        self.assertIn("| **Concepts already covered** | No detailed lesson notes recorded |", block)
+        self.assertIn("| **Outstanding exercises** | None recorded |", block)
+        self.assertIn("| **Misconceptions requiring reinforcement** | None recorded |", block)
+        self.assertIn("| **Last completed subtopic** | No recorded value |", block)
+        completed = progress.render_readme_dashboard(
+            {
+                "current_module_id": "1.6.3",
+                "current_module_title": "Classes",
+                "current_subtopic_id": None,
+                "current_subtopic_title": None,
+                "current_subtopic_display": "Not applicable",
+                "last_completed_subtopic_id": "1.6.3",
+                "last_completed_subtopic_title": "Classes",
+                "last_completed_leaf_id": "1.6.3",
+                "last_completed_leaf_title": "Classes",
+                "leaf_complete": True,
+                "status": "Completed",
+                "stop_point": "Leaf complete.",
+                "last_pause_date": None,
+                "last_pause_date_display": "Not paused",
+                "concepts_covered": ["class fields"],
+                "concepts_covered_display": "class fields",
+                "outstanding_exercises": [],
+                "outstanding_exercises_display": "None recorded",
+                "misconceptions": [],
+                "misconceptions_display": "None recorded",
+                "next_learning_action": "Use the next Master Index leaf.",
+                "last_session_date": "2026-12-22",
+            }
+        )
+        self.assertIn("| **Current subtopic** | Not applicable |", completed)
+        self.assertIn("| **Concepts already covered** | class fields |", completed)
 
     def test_status_labels(self) -> None:
         self.assertEqual(

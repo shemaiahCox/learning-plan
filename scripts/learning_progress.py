@@ -27,6 +27,13 @@ def progress_json_path() -> Path:
 def readme_path() -> Path:
     return repo_root() / "README.md"
 NOT_DETERMINED = "Not determined"
+NO_RECORDED_VALUE = "No recorded value"
+NOT_APPLICABLE = "Not applicable"
+NO_ACTIVE_LESSON = "No active lesson"
+NEXT_LESSON_NOT_SELECTED = "Next lesson not selected"
+NOT_PAUSED = "Not paused"
+NONE_RECORDED = "None recorded"
+NO_DETAILED_NOTES = "No detailed lesson notes recorded"
 STATUS_LABELS = (
     "Not started",
     "In progress",
@@ -76,10 +83,26 @@ def _id_title(topic_id: Any, title: Any) -> str:
     return f"`{topic_id}`"
 
 
-def _list_or_none(items: Any) -> list[str]:
+def _clean_list(items: Any) -> list[str] | None:
+    if items is None:
+        return None
     if not isinstance(items, list):
-        return []
+        return None
     return [str(item).strip() for item in items if str(item).strip()]
+
+
+def recorded_list(record: dict[str, Any], field: str) -> list[str] | None:
+    if field not in record:
+        return None
+    return _clean_list(record.get(field))
+
+
+def list_display(items: list[str] | None, *, empty_label: str) -> str:
+    if items is None:
+        return NOT_DETERMINED
+    if not items:
+        return empty_label
+    return "; ".join(items)
 
 
 def _parse_leaf_label(label: str) -> tuple[str | None, str | None]:
@@ -135,6 +158,57 @@ def last_completed_subtopic(
     return None, None
 
 
+def recorded_next_lesson(lesson: cr.LessonState) -> tuple[str | None, str | None]:
+    if lesson.next_lesson_id and lesson.next_lesson_title:
+        return lesson.next_lesson_id, lesson.next_lesson_title
+    return None, None
+
+
+def current_subtopic_display(
+    lesson: cr.LessonState,
+    status: str,
+    leaf_complete: bool,
+) -> str:
+    if leaf_complete or status == "Completed":
+        return NOT_APPLICABLE
+    if status == "Not started" or not lesson.last_lesson_id:
+        return NO_ACTIVE_LESSON
+    if lesson.last_lesson_status == "in_progress":
+        return f"{_id_title(lesson.last_lesson_id, lesson.last_lesson_title)} (in progress)"
+    next_id, next_title = recorded_next_lesson(lesson)
+    if next_id and next_title:
+        return _id_title(next_id, next_title)
+    if lesson.last_lesson_status == "completed" and not lesson.next_lesson_id:
+        return NEXT_LESSON_NOT_SELECTED
+    return NOT_DETERMINED
+
+
+def last_completed_subtopic_display(
+    lesson: cr.LessonState,
+    pause: dict[str, Any],
+) -> str:
+    last_id, last_title = last_completed_subtopic(lesson, pause)
+    if last_id and last_title:
+        return _id_title(last_id, last_title)
+    if lesson.last_lesson_status == "in_progress":
+        return NO_RECORDED_VALUE
+    if not lesson.last_lesson_id:
+        return NO_ACTIVE_LESSON
+    return NOT_DETERMINED
+
+
+def last_pause_display(pause: dict[str, Any]) -> str:
+    paused = pause.get("paused")
+    paused_at = pause.get("paused_at")
+    if paused is True:
+        return str(paused_at) if paused_at else NOT_DETERMINED
+    if paused is False and paused_at in (None, ""):
+        return NOT_PAUSED
+    if paused_at:
+        return str(paused_at)
+    return NOT_DETERMINED
+
+
 def next_learning_action(lesson: cr.LessonState, pause: dict[str, Any], leaf_complete: bool) -> str:
     if pause.get("paused") and pause.get("next_teaching_action"):
         return str(pause["next_teaching_action"]).strip()
@@ -145,17 +219,20 @@ def next_learning_action(lesson: cr.LessonState, pause: dict[str, Any], leaf_com
             f"Continue the unfinished subtopic `{lesson.last_lesson_id}` "
             f"{lesson.last_lesson_title}."
         )
-    if lesson.next_lesson_id and lesson.next_lesson_title:
-        return f"Resume `{lesson.next_lesson_id}` {lesson.next_lesson_title}."
+    next_id, next_title = recorded_next_lesson(lesson)
+    if next_id and next_title:
+        return f"Resume `{next_id}` {next_title}."
     if not leaf_complete:
         return (
             f"Stay inside `{lesson.current_module_id}` {lesson.current_module_title}. "
-            "The next subtopic is not determined. Do not invent a lesson ID or title."
+            "Next lesson not selected. Copilot may propose an appropriate next topic "
+            "from verified curriculum material. Leave the official next lesson ID null "
+            "until that topic is verified and selected. Do not invent a lesson ID or title."
         )
     return "The current leaf is complete. Use the next Master Index leaf. Do not invent a subtopic ID."
 
 
-def stop_point(lesson: cr.LessonState, pause: dict[str, Any]) -> str:
+def stop_point(lesson: cr.LessonState, pause: dict[str, Any], status: str, leaf_complete: bool) -> str:
     if pause.get("paused") and pause.get("lesson_id") and pause.get("lesson_title"):
         action = pause.get("next_teaching_action")
         suffix = f" Next action: {action}." if action else ""
@@ -163,11 +240,11 @@ def stop_point(lesson: cr.LessonState, pause: dict[str, Any]) -> str:
             f"Paused at `{pause['lesson_id']}` {pause['lesson_title']} "
             f"({pause.get('lesson_status') or lesson.last_lesson_status}).{suffix}"
         )
-    next_text = (
-        f"`{lesson.next_lesson_id}` {lesson.next_lesson_title}"
-        if lesson.next_lesson_id and lesson.next_lesson_title
-        else NOT_DETERMINED
-    )
+    if not lesson.last_lesson_id:
+        return NO_ACTIVE_LESSON
+    next_text = current_subtopic_display(lesson, status, leaf_complete)
+    if lesson.last_lesson_status == "in_progress":
+        next_text = "unfinished current subtopic"
     return (
         f"Stopped after `{lesson.last_lesson_id}` {lesson.last_lesson_title} "
         f"({lesson.last_lesson_status}) on {lesson.last_session_date}. "
@@ -201,24 +278,36 @@ def build_progress() -> dict[str, Any]:
     )
     last_pause_date = pause.get("paused_at") if pause.get("paused") else None
     last_session = pause.get("last_session_date") or lesson.last_session_date
+    concepts = recorded_list(pause, "concepts_covered")
+    outstanding = recorded_list(pause, "unanswered_exercises")
+    misconceptions = recorded_list(pause, "misconceptions")
+    completed_exercises = recorded_list(pause, "completed_exercises")
     return {
         "current_module_id": current_id,
         "current_module_title": current_title,
         "current_subtopic_id": subtopic_id,
         "current_subtopic_title": subtopic_title,
+        "current_subtopic_display": current_subtopic_display(lesson, status, leaf_complete),
         "last_completed_subtopic_id": last_sub_id,
         "last_completed_subtopic_title": last_sub_title,
+        "last_completed_subtopic_display": last_completed_subtopic_display(lesson, pause),
         "last_completed_leaf_id": last_leaf_id,
         "last_completed_leaf_title": last_leaf_title,
         "leaf_complete": leaf_complete,
         "status": status,
-        "stop_point": stop_point(lesson, pause),
+        "stop_point": stop_point(lesson, pause, status, leaf_complete),
         "last_pause_date": last_pause_date,
-        "concepts_covered": _list_or_none(pause.get("concepts_covered")),
-        "completed_exercises": _list_or_none(pause.get("completed_exercises")),
-        "outstanding_exercises": _list_or_none(pause.get("unanswered_exercises")),
-        "misconceptions": _list_or_none(pause.get("misconceptions")),
+        "last_pause_date_display": last_pause_display(pause),
+        "concepts_covered": concepts or [],
+        "concepts_covered_display": list_display(concepts, empty_label=NO_DETAILED_NOTES),
+        "completed_exercises": completed_exercises or [],
+        "outstanding_exercises": outstanding or [],
+        "outstanding_exercises_display": list_display(outstanding, empty_label=NONE_RECORDED),
+        "misconceptions": misconceptions or [],
+        "misconceptions_display": list_display(misconceptions, empty_label=NONE_RECORDED),
         "next_learning_action": next_learning_action(lesson, pause, leaf_complete),
+        "next_lesson_id": lesson.next_lesson_id,
+        "next_lesson_title": lesson.next_lesson_title,
         "last_session_date": last_session,
         "completed_leaf_count": len(completed),
     }
@@ -229,10 +318,8 @@ def progress_json_text(progress: dict[str, Any] | None = None) -> str:
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
 
 
-def _md_list(items: list[str]) -> str:
-    if not items:
-        return "None recorded."
-    return "; ".join(items)
+def _md_list(items: list[str] | None, empty_label: str = NONE_RECORDED) -> str:
+    return list_display(items, empty_label=empty_label)
 
 
 def command_table_markdown() -> str:
@@ -243,6 +330,18 @@ def command_table_markdown() -> str:
     for command, behaviour in COPILOT_COMMANDS:
         lines.append(f"| {command} | {behaviour} |")
     return "\n".join(lines)
+
+
+def current_subtopic_fallback(data: dict[str, Any]) -> str:
+    if data.get("current_subtopic_id"):
+        return _id_title(data.get("current_subtopic_id"), data.get("current_subtopic_title"))
+    if data.get("status") == "Between subtopics":
+        return NEXT_LESSON_NOT_SELECTED
+    if data.get("status") == "Not started":
+        return NO_ACTIVE_LESSON
+    if data.get("status") == "Completed" or data.get("leaf_complete"):
+        return NOT_APPLICABLE
+    return NOT_DETERMINED
 
 
 def render_readme_dashboard(progress: dict[str, Any] | None = None) -> str:
@@ -260,16 +359,16 @@ def render_readme_dashboard(progress: dict[str, Any] | None = None) -> str:
             "| Field | Value |",
             "| --- | --- |",
             f"| **Current module** | {_id_title(data['current_module_id'], data['current_module_title'])} |",
-            f"| **Current subtopic** | {_id_title(data['current_subtopic_id'], data['current_subtopic_title'])} |",
-            f"| **Last completed subtopic** | {_id_title(data['last_completed_subtopic_id'], data['last_completed_subtopic_title'])} |",
+            f"| **Current subtopic** | {data.get('current_subtopic_display') or current_subtopic_fallback(data)} |",
+            f"| **Last completed subtopic** | {data.get('last_completed_subtopic_display') or _id_title(data['last_completed_subtopic_id'], data['last_completed_subtopic_title'])} |",
             f"| **Last completed Master Index leaf** | {_id_title(data['last_completed_leaf_id'], data['last_completed_leaf_title'])} |",
             f"| **Parent leaf** | {parent} |",
             f"| **Current learning status** | {_display(data['status'])} |",
             f"| **Exact stopping point** | {_display(data['stop_point'])} |",
-            f"| **Last pause date** | {_display(data['last_pause_date'])} |",
-            f"| **Concepts already covered** | {_md_list(data['concepts_covered'])} |",
-            f"| **Outstanding exercises** | {_md_list(data['outstanding_exercises'])} |",
-            f"| **Misconceptions requiring reinforcement** | {_md_list(data['misconceptions'])} |",
+            f"| **Last pause date** | {data.get('last_pause_date_display') or _display(data['last_pause_date'])} |",
+            f"| **Concepts already covered** | {data.get('concepts_covered_display') or _md_list(data.get('concepts_covered'), NO_DETAILED_NOTES)} |",
+            f"| **Outstanding exercises** | {data.get('outstanding_exercises_display') or _md_list(data.get('outstanding_exercises'))} |",
+            f"| **Misconceptions requiring reinforcement** | {data.get('misconceptions_display') or _md_list(data.get('misconceptions'))} |",
             f"| **Next learning action** | {_display(data['next_learning_action'])} |",
             f"| **Last recorded session date** | {_display(data['last_session_date'])} |",
             "",

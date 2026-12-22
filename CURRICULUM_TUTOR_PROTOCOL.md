@@ -99,7 +99,7 @@ When Shemaiah pastes the compact session context and says **Continue** or **Cont
 1. Identify the current Master Index leaf.
 2. Read the exact lesson continuation state.
 3. Resume from the recorded next lesson if `next_lesson_id` and `next_lesson_title` are known. If the pause record shows an unfinished subtopic, continue that subtopic from the recorded concepts, exercises, and next teaching action.
-4. If the next lesson is unknown (`next_lesson_status` is `not_determined`), explain the last completed lesson and determine the next appropriate lesson from the verified Master Index leaves in the paste, or ask Shemaiah. Do not invent a lesson ID or title. If no subtopic has started, preserve the last completed subtopic and leave the next subtopic undetermined.
+4. If the next lesson is unknown (`next_lesson_status` is `not_determined`), check verified curriculum records first. Use an existing recorded next lesson if one is present. Otherwise leave the official next lesson ID null. Copilot may propose an appropriate next topic from verified material, or ask Shemaiah. Do not invent a hierarchical lesson ID or title. Persist the next lesson only after it is verified and selected. If no subtopic has started, preserve the last completed subtopic and leave the next subtopic unselected.
 5. Provide a brief, skippable refresher.
 6. Ask 2–3 historical review questions from completed topics.
 7. Teach interactively.
