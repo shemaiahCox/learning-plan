@@ -116,15 +116,15 @@ On Linux/macOS, use `python3` instead of `py`.
 
 | Topic ID | Topic | Mastery | Last review | Next review | Consecutive strong | Recall | Technical reasoning | Practical application | Total |
 | :--- | --- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| `1.1` | Execution Contexts | not_assessed | — | — | 0 | — | — | — | — |
+| `1.1` | Execution Contexts | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 2 | 6 |
 | `1.2` | Scope & Lexical Scope | not_assessed | — | — | 0 | — | — | — | — |
 | `1.3` | Closures | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 2 | 6 |
 | `1.4` | Objects & References | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 2 | 6 |
 | `1.5.1` | Call Stack | not_assessed | — | — | 0 | — | — | — | — |
 | `1.5.2` | Event Loop | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 1 | 5 |
 | `1.5.3` | Microtasks vs Macrotasks | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 1 | 5 |
-| `1.5.4` | `this` Keyword | not_assessed | — | — | 0 | — | — | — | — |
-| `1.6.1` | Prototype Chain | not_assessed | — | — | 0 | — | — | — | — |
+| `1.5.4` | `this` Keyword | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 1 | 5 |
+| `1.6.1` | Prototype Chain | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 2 | 6 |
 | `1.6.2` | Constructors | not_assessed | — | — | 0 | — | — | — | — |
 
 ---
@@ -133,11 +133,8 @@ On Linux/macOS, use `python3` instead of `py`.
 
 | Topic ID | Topic | Mastery | Next review |
 | :--- | --- | :--- | :--- |
-| `1.1` | Execution Contexts | not_assessed | — |
 | `1.2` | Scope & Lexical Scope | not_assessed | — |
 | `1.5.1` | Call Stack | not_assessed | — |
-| `1.5.4` | `this` Keyword | not_assessed | — |
-| `1.6.1` | Prototype Chain | not_assessed | — |
 | `1.6.2` | Constructors | not_assessed | — |
 
 

@@ -80,3 +80,57 @@ Log format: one `## {reviewed_at} — \`{topic_id}\` {topic name}` section per r
 
 ---
 
+## 2026-12-22 — `1.1` Execution Contexts
+
+
+| Field | Value |
+| --- | --- |
+| recall | 2 |
+| technical_reasoning | 2 |
+| practical_application | 2 |
+| total | 6 |
+| classification | strong |
+| incomplete | False |
+| consecutive_strong_after | 1 |
+| next_review | 2026-12-29 |
+| source | copilot |
+| notes | Correctly calculated execution output, identified execution contexts and explained lexical scope resolution. |
+
+---
+
+## 2026-12-22 — `1.5.4` `this` Keyword
+
+
+| Field | Value |
+| --- | --- |
+| recall | 2 |
+| technical_reasoning | 2 |
+| practical_application | 1 |
+| total | 5 |
+| classification | strong |
+| incomplete | False |
+| consecutive_strong_after | 1 |
+| next_review | 2026-12-29 |
+| source | copilot |
+| notes | Initially uncertain about standalone function invocation and Function.call. After reinforcement, correctly explained explicit this binding and function arguments. Minor calculation error in application. |
+
+---
+
+## 2026-12-22 — `1.6.1` Prototype Chain
+
+
+| Field | Value |
+| --- | --- |
+| recall | 2 |
+| technical_reasoning | 2 |
+| practical_application | 2 |
+| total | 6 |
+| classification | strong |
+| incomplete | False |
+| consecutive_strong_after | 1 |
+| next_review | 2026-12-29 |
+| source | copilot |
+| notes | Correctly distinguished constructor.prototype from instance internal prototype, identified shared inherited methods and explained prototype-based property lookup. |
+
+---
+

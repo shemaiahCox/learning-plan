@@ -4,8 +4,8 @@
 > This file is the full audit snapshot for Microsoft 365 Copilot. Authoritative sources remain the Master Index, lesson continuation state, retention tracker, and review log.
 > Everyday paste: `COPILOT_SESSION_CONTEXT.md`.
 
-**Generated at:** 2026-12-22 10:14:48 UTC  
-**Source fingerprint:** `8bf01b6718c6a65225ef2bb6b9963958015503a18d67123a38df42112c1e3431`  
+**Generated at:** 2026-12-22 14:24:17 UTC  
+**Source fingerprint:** `e2a070f38756ad409b3577223305f4f4cfb43a826cbbda3afd42458bb2faefa9`  
 **Retention protocol version:** Option B v2
 
 ### Source files
@@ -127,7 +127,7 @@ Generated from `CURRICULUM_LESSON_STATE.json`. Lesson position is separate from 
 | **Last completed lesson** | `1.6.3.6` Class Inheritance Using extends |
 | **Last lesson status** | completed |
 | **Next lesson** | not determined |
-| **Last learning session** | 2026-12-21 |
+| **Last learning session** | 2026-12-22 |
 
 ---
 
@@ -349,15 +349,15 @@ Only these IDs may appear in the primary retention `assessments` array:
 
 | Topic ID | Topic | Mastery | Last review | Next review | Consecutive strong | Recall | Technical reasoning | Practical application | Total |
 | :--- | --- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| `1.1` | Execution Contexts | not_assessed | — | — | 0 | — | — | — | — |
+| `1.1` | Execution Contexts | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 2 | 6 |
 | `1.2` | Scope & Lexical Scope | not_assessed | — | — | 0 | — | — | — | — |
 | `1.3` | Closures | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 2 | 6 |
 | `1.4` | Objects & References | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 2 | 6 |
 | `1.5.1` | Call Stack | not_assessed | — | — | 0 | — | — | — | — |
 | `1.5.2` | Event Loop | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 1 | 5 |
 | `1.5.3` | Microtasks vs Macrotasks | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 1 | 5 |
-| `1.5.4` | `this` Keyword | not_assessed | — | — | 0 | — | — | — | — |
-| `1.6.1` | Prototype Chain | not_assessed | — | — | 0 | — | — | — | — |
+| `1.5.4` | `this` Keyword | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 1 | 5 |
+| `1.6.1` | Prototype Chain | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 2 | 6 |
 | `1.6.2` | Constructors | not_assessed | — | — | 0 | — | — | — | — |
 
 ### Weak areas
@@ -370,11 +370,8 @@ _None._
 
 ### Due for review
 
-- `1.1` Execution Contexts — `not_assessed` — next review —
 - `1.2` Scope & Lexical Scope — `not_assessed` — next review —
 - `1.5.1` Call Stack — `not_assessed` — next review —
-- `1.5.4` `this` Keyword — `not_assessed` — next review —
-- `1.6.1` Prototype Chain — `not_assessed` — next review —
 - `1.6.2` Constructors — `not_assessed` — next review —
 
 ### Upcoming review dates
@@ -383,14 +380,14 @@ _None._
 - `1.4` Objects & References — 2026-12-28 (`strong`)
 - `1.5.2` Event Loop — 2026-12-28 (`strong`)
 - `1.5.3` Microtasks vs Macrotasks — 2026-12-28 (`strong`)
+- `1.1` Execution Contexts — 2026-12-29 (`strong`)
+- `1.5.4` `this` Keyword — 2026-12-29 (`strong`)
+- `1.6.1` Prototype Chain — 2026-12-29 (`strong`)
 
 ### Not yet assessed
 
-- `1.1` Execution Contexts
 - `1.2` Scope & Lexical Scope
 - `1.5.1` Call Stack
-- `1.5.4` `this` Keyword
-- `1.6.1` Prototype Chain
 - `1.6.2` Constructors
 
 ### Recent assessment history
@@ -399,6 +396,9 @@ _None._
 - 2026-12-21 — `1.4` Objects & References — recall=2, technical_reasoning=2, practical_application=2, total=6, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-28, source=copilot, notes=Correctly predicted object reference equality and mutation behaviour, explaining shared references and distinct object identities.
 - 2026-12-21 — `1.5.2` Event Loop — recall=2, technical_reasoning=2, practical_application=1, total=5, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-28, source=copilot, notes=Initially confused timer callbacks with microtasks. After correction, accurately predicted execution order and explained microtask processing before subsequent tasks.
 - 2026-12-21 — `1.5.3` Microtasks vs Macrotasks — recall=2, technical_reasoning=2, practical_application=1, total=5, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-28, source=copilot, notes=Correctly distinguished Promise microtasks from timer tasks after reinforcement. Explained that newly queued microtasks are drained before the next task.
+- 2026-12-22 — `1.1` Execution Contexts — recall=2, technical_reasoning=2, practical_application=2, total=6, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-29, source=copilot, notes=Correctly calculated execution output, identified execution contexts and explained lexical scope resolution.
+- 2026-12-22 — `1.5.4` `this` Keyword — recall=2, technical_reasoning=2, practical_application=1, total=5, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-29, source=copilot, notes=Initially uncertain about standalone function invocation and Function.call. After reinforcement, correctly explained explicit this binding and function arguments. Minor calculation error in application.
+- 2026-12-22 — `1.6.1` Prototype Chain — recall=2, technical_reasoning=2, practical_application=2, total=6, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-29, source=copilot, notes=Correctly distinguished constructor.prototype from instance internal prototype, identified shared inherited methods and explained prototype-based property lookup.
 
 ### Not eligible for retention assess yet
 
