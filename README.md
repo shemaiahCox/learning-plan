@@ -14,6 +14,7 @@ The curriculum records what has been learned. The career roadmap records long-te
 | [README.md](README.md) | Maintainers, developers, coding agents | Repository setup, architecture, scripts, workflows |
 | [AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md) | The learner | Career roadmap and portfolio phases |
 | [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) | Microsoft Copilot | Portable paste for continuing a lesson |
+| [Microsoft 365 Copilot: Learning Commands](#microsoft-365-copilot-learning-commands) | Learner | Natural-language Copilot commands and checkpoint workflow |
 
 Public learning pages: [https://shemaiahcox.github.io/learning-plan/](https://shemaiahcox.github.io/learning-plan/)
 
@@ -29,7 +30,7 @@ The learning platform supports interactive software-engineering study with Micro
 | Career roadmap | [AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md). Portfolio phases, builds, and evidence. It does not store curriculum ticks. |
 | Retention | Option B v2 spaced repetition in [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md) and [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md). |
 | Copilot tutoring | Everyday paste: [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md). Full audit snapshot: [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md). |
-| JSON checkpoints | Copilot emits completion, pause, review, and lesson-progress JSON. Cursor applies them with the Python scripts. |
+| JSON checkpoints | Copilot emits one consolidated checkpoint. Cursor imports it with `curriculum_retention.py checkpoint`. |
 | GitHub Pages | Read-only HTML for the session context, Master Index, retention tracker, and career roadmap. |
 
 GitHub is the source of truth. Generated Copilot files and Pages HTML are snapshots. Pushing to `main` can publish Pages; it does not apply lesson checkpoints by itself.
@@ -47,6 +48,7 @@ There is no `CURRICULUM_SESSION_STATE.json`. Exact lesson position is stored in 
 | [Curriculum-Master-Index.md](Curriculum-Master-Index.md) | Topic IDs, completion `[x]` / `[ ]`, summaries, learning position, progress count |
 | [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md) | Current mastery, scores, and next-review dates for completed leaves |
 | [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json) | Exact lesson inside the current leaf. Does not complete the parent leaf |
+| [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json) | Pause/resume context: concepts covered, unanswered exercises, misconceptions, next teaching action |
 | [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md) | Permanent Option B teaching workflow |
 | [AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md) | Career roadmap. Former repository `README.md`. Content was preserved on rename |
 
@@ -154,6 +156,8 @@ Windows PowerShell:
 
 ```powershell
 py scripts/curriculum_retention.py session
+py scripts/curriculum_retention.py checkpoint --check path/to/checkpoint.json
+py scripts/curriculum_retention.py checkpoint path/to/checkpoint.json
 py scripts/generate_copilot_context.py
 py scripts/generate_copilot_context.py --check
 py scripts/build_curriculum_site.py --output pages_build
@@ -163,14 +167,90 @@ Linux/macOS:
 
 ```bash
 python3 scripts/curriculum_retention.py session
+python3 scripts/curriculum_retention.py checkpoint --check path/to/checkpoint.json
+python3 scripts/curriculum_retention.py checkpoint path/to/checkpoint.json
 python3 scripts/generate_copilot_context.py
 python3 scripts/generate_copilot_context.py --check
 python3 scripts/build_curriculum_site.py --output pages_build
 ```
 
-`session`, `sync`, `assess`, and `lesson` also regenerate `CURRICULUM_SESSION_STATE.md`, `COPILOT_SESSION_CONTEXT.md`, and `COPILOT_LEARNING_CONTEXT.md`.
+`session`, `sync`, `assess`, `lesson`, and `checkpoint` also regenerate `CURRICULUM_SESSION_STATE.md`, `COPILOT_SESSION_CONTEXT.md`, and `COPILOT_LEARNING_CONTEXT.md`.
 
 There is no separate initial configuration file. The scripts read the Markdown and JSON records in the repository root.
+
+---
+
+## Microsoft 365 Copilot: Learning Commands
+
+These are **natural-language instructions to Microsoft 365 Copilot**. They are not terminal commands, and they are not Git or Python commands.
+
+Paste the latest [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) into Copilot first. Then use one of these phrases:
+
+| Command | Behaviour |
+| --- | --- |
+| Continue | Resume from the saved learning position. |
+| Continue Module [ID] | Resume a specific curriculum module. |
+| Pause | Save the current position and unfinished work. |
+| Stop | Same as Pause. |
+| Complete a subtopic | Generate a COMPLETION checkpoint after assessment. |
+| Finish retention review | Generate a REVIEW checkpoint. |
+| End session | Generate an END_OF_SESSION checkpoint. |
+
+`Continue my curriculum` follows the same resume rules as `Continue`.
+
+### Checkpoint workflow
+
+1. Open Microsoft 365 Copilot.
+2. Paste the latest `COPILOT_SESSION_CONTEXT.md`.
+3. Say `Continue`.
+4. Work through the interactive lesson.
+5. Say `Pause` or `Stop` whenever needed.
+6. Copy the single consolidated JSON checkpoint.
+7. Paste the checkpoint into Cursor.
+8. Ask Cursor to validate and import it.
+9. Regenerate the Copilot context files.
+10. Use the updated session context next time.
+
+Cursor imports a checkpoint with:
+
+```powershell
+py scripts/curriculum_retention.py checkpoint --check path/to/checkpoint.json
+py scripts/curriculum_retention.py checkpoint path/to/checkpoint.json
+```
+
+On Linux/macOS, use `python3` instead of `py`. After import, regenerate with `py scripts/generate_copilot_context.py` if Cursor did not already do so. Copy the new `COPILOT_SESSION_CONTEXT.md` for the next Copilot conversation.
+
+### Checkpoint types
+
+| Type | What it records |
+| --- | --- |
+| `REVIEW` | Spaced-repetition assessments for completed Master Index leaves. |
+| `COMPLETION` | Completed subtopics, and justified parent-leaf completion when the whole leaf was demonstrated. |
+| `PAUSE` | Unfinished lessons and exercises, plus the exact resume position. |
+| `END_OF_SESSION` | The final learning position when the session ends. |
+
+Every checkpoint is one consolidated JSON object with `checkpoint_type`, `completion`, `assessments`, `lesson_progress`, and `pause_context` when applicable.
+
+### Pause and resume
+
+A `PAUSE` checkpoint preserves:
+
+- Current module and subtopic.
+- Completion status (`in_progress` or `completed`).
+- Concepts already covered.
+- Unanswered exercises.
+- Misconceptions requiring reinforcement.
+- Exact next teaching action.
+
+Pausing does **not** mark a lesson complete. An unfinished subtopic stays `in_progress`. If no subtopic has started, the last completed subtopic is preserved and the next subtopic stays undetermined. Cursor stores that pause record in [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json).
+
+### Important rules
+
+- GitHub is the source of truth. Generated Copilot files are snapshots.
+- Copilot generates checkpoints. Cursor validates and applies them.
+- Only assessed learning can be marked complete.
+- Completed subtopics do not automatically complete their parent Master Index leaf.
+- Retention assessments use separate completed-leaf topic IDs. They never tick or untick Master Index rows.
 
 ---
 
@@ -185,9 +265,9 @@ Option B v2 is the retention protocol. Copilot scores only completed Master Inde
 5. **Resume** the recorded subtopic from `CURRICULUM_LESSON_STATE.json`. If the next subtopic is unknown, Copilot must leave it `not_determined` and must not invent an ID.
 6. **Complete assessments** from observed answers only.
 7. **Generate completion JSON** at the end of a subtopic or leaf. `mark_complete` is true only when the whole leaf was demonstrated.
-8. **Pause** with a pause checkpoint if the lesson stops early. Unfinished work stays `in_progress`.
-9. **Generate pause JSON** with the same `lesson_progress` schema. Unknown next lesson stays `null` / `not_determined`.
-10. **Apply checkpoints through Cursor** by pasting Copilot’s Git agent handoff. Cursor validates IDs, stores lesson progress, ticks a leaf only when justified, then runs `sync` and `assess`.
+8. **Pause or stop** with a `PAUSE` checkpoint if the lesson stops early. Unfinished work stays `in_progress`. Record concepts covered, unanswered exercises, misconceptions, and the next teaching action in `pause_context`.
+9. **End the session** with an `END_OF_SESSION` checkpoint. Unknown next lesson stays `null` / `not_determined`.
+10. **Apply checkpoints through Cursor** by pasting Copilot’s consolidated JSON. Cursor runs `checkpoint --check`, then `checkpoint`. Copilot produces checkpoints; Cursor applies them.
 11. **Regenerate** with `py scripts/generate_copilot_context.py`, then copy the new session context for the next lesson.
 
 If the pasted snapshot conflicts with the repository files, GitHub wins.
@@ -196,7 +276,16 @@ If the pasted snapshot conflicts with the repository files, GitHub wins.
 
 ## 6. JSON checkpoint processing
 
-COMPLETION, PAUSE, and REVIEW are Copilot handoff types. They are not extra CLI commands. The implemented CLI is:
+Microsoft 365 Copilot produces checkpoints. Cursor applies them. The preferred import command is:
+
+```text
+py scripts/curriculum_retention.py checkpoint --check path/to/checkpoint.json
+py scripts/curriculum_retention.py checkpoint path/to/checkpoint.json
+```
+
+`checkpoint --check` validates and does not write. `checkpoint` accepts the consolidated JSON, extracts `completion`, `assessments`, and `lesson_progress`, persists `pause_context` when present, ticks the Master Index only when justified, skips duplicate assessments, and regenerates session files. Do not pass `checkpoint_type` or `pause_context` to `lesson` or `assess`.
+
+The lower-level CLI remains:
 
 ```text
 py scripts/curriculum_retention.py sync
@@ -206,7 +295,9 @@ py scripts/curriculum_retention.py lesson [file]
 py scripts/curriculum_retention.py lesson --check [file]
 ```
 
-`assess` and `lesson` read stdin when no file is given.
+`checkpoint`, `assess`, and `lesson` read stdin when no file is given.
+
+Supported `checkpoint_type` values: `REVIEW`, `COMPLETION`, `PAUSE`, `END_OF_SESSION`.
 
 ### COMPLETION
 
@@ -303,9 +394,9 @@ A newly completed leaf can be assessed only after it is `[x]` and `sync` has run
 
 ### Duplicate checkpoints and errors
 
-`assess` does **not** detect duplicate submissions. Re-running the same review appends another log entry and updates the tracker again.
+`checkpoint` and `assess` skip an assessment when the review log already contains the same topic, date, scores, source, and notes. Re-importing the same checkpoint does not append a second copy.
 
-`lesson` overwrites `CURRICULUM_LESSON_STATE.json` with the new validated record.
+`lesson` overwrites `CURRICULUM_LESSON_STATE.json` with the new validated record. `checkpoint` also writes `CURRICULUM_PAUSE_STATE.json` when `pause_context` is present.
 
 Invalid `topic_id` values fail `assess` with a non-zero exit. Invalid lesson JSON fails `lesson --check` and does not write. `assess` currently lets invalid JSON raise `json.loads` errors rather than a custom message.
 
@@ -328,6 +419,7 @@ Source files:
 - `CURRICULUM_SESSION_STATE.md`
 - `CURRICULUM_TUTOR_PROTOCOL.md`
 - `CURRICULUM_LESSON_STATE.json`
+- `CURRICULUM_PAUSE_STATE.json`
 
 Learning position comes from the Master Index. Exact lesson position comes from the lesson JSON. Retention priorities come from the tracker and review log. The generator uses the session-state `Generated at` timestamp as the as-of date.
 
@@ -346,7 +438,7 @@ Verify:
 py scripts/generate_copilot_context.py --check
 ```
 
-The session context is a portable snapshot. It is not the authoritative historical record. Outstanding exercises are included only when the repository records them; the current generator states that none are recorded.
+The session context is a portable snapshot. It is not the authoritative historical record. Outstanding exercises, concepts covered, misconceptions, and the next teaching action come from `CURRICULUM_PAUSE_STATE.json`.
 
 Optional generator flags:
 
@@ -430,7 +522,7 @@ Windows PowerShell:
 
 ```powershell
 cd scripts
-py -m unittest test_copilot_context.py test_curriculum_retention.py test_curriculum_site.py test_session_context.py -v
+py -m unittest test_copilot_context.py test_curriculum_retention.py test_curriculum_site.py test_session_context.py test_checkpoint.py -v
 py -m unittest discover -p "test_*.py" -v
 ```
 
@@ -447,6 +539,7 @@ Linux/macOS: use `python3` instead of `py`.
 | `test_curriculum_retention.py` | Session generation and Copilot instruction markers |
 | `test_copilot_context.py` | Full context generation, assessment schema, lesson validation |
 | `test_session_context.py` | Compact session context |
+| `test_checkpoint.py` | Consolidated REVIEW, COMPLETION, PAUSE, and END_OF_SESSION imports |
 | `test_curriculum_site.py` | Pages build, four-document homepage, copy button, roadmap page |
 
 Expected result: `OK`. `test_curriculum_site.py` skips if `markdown` is not installed.
@@ -477,7 +570,7 @@ These tests do not deploy Pages and do not talk to Microsoft Copilot.
 
 **Broken Markdown links.** After the roadmap rename, career-phase links should point at `AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md`, not the new technical README.
 
-**Duplicate checkpoint submissions.** `assess` appends every accepted review. If the same handoff is applied twice, inspect `CURRICULUM_REVIEW_LOG.md` and restore from Git rather than editing history by hand.
+**Duplicate checkpoint submissions.** Re-importing the same consolidated checkpoint skips assessments already present in the review log. If history was duplicated before this change, restore from Git rather than editing the log by hand.
 
 ---
 

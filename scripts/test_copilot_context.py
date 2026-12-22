@@ -21,6 +21,7 @@ SOURCE_NAMES = (
     "CURRICULUM_SESSION_STATE.md",
     "CURRICULUM_TUTOR_PROTOCOL.md",
     "CURRICULUM_LESSON_STATE.json",
+    "CURRICULUM_PAUSE_STATE.json",
 )
 
 
@@ -156,7 +157,8 @@ class RetentionContextTests(unittest.TestCase):
     def test_does_not_invent_scores_or_history(self) -> None:
         text = gcc.build_context()
         self.assertIn("2026-12-21 — `1.3` Closures", text)
-        self.assertIn("| `1.1` | Execution Contexts | not_assessed | — | — | 0 | — | — | — | — |", text)
+        self.assertIn("| `1.1` | Execution Contexts | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 2 | 6 |", text)
+        self.assertIn("| `1.2` | Scope & Lexical Scope | not_assessed | — | — | 0 | — | — | — | — |", text)
         self.assertNotIn("`9.9.9`", text)
 
 
@@ -537,6 +539,12 @@ class LessonCommandTests(_PatchedRepoTest):
         state["next_lesson_title"] = None
         state["next_lesson_status"] = "not_determined"
         path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+        pause_path = self.tmp / "CURRICULUM_PAUSE_STATE.json"
+        pause = json.loads(pause_path.read_text(encoding="utf-8"))
+        pause["lesson_id"] = "1.6.3.4"
+        pause["lesson_title"] = "Supplied Lesson Title"
+        pause["lesson_status"] = "in_progress"
+        pause_path.write_text(json.dumps(pause, indent=2) + "\n", encoding="utf-8")
         text = gcc.build_context()
         self.assertIn("`1.6.3.4` Supplied Lesson Title", text)
         self.assertNotIn("1.6.3.6", text)

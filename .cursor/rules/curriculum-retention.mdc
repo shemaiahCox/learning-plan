@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Curriculum retention (Option B v2)
 
-Files: `CURRICULUM_RETENTION.md`, `CURRICULUM_REVIEW_LOG.md`, `CURRICULUM_SESSION_STATE.md`, `CURRICULUM_LESSON_STATE.json` (exact lesson position only), `CURRICULUM_TUTOR_PROTOCOL.md`, `COPILOT_SESSION_CONTEXT.md` (generated everyday paste), `COPILOT_LEARNING_CONTEXT.md` (generated full snapshot), `Curriculum-Master-Index.md` (read-only for completion status).
+Files: `CURRICULUM_RETENTION.md`, `CURRICULUM_REVIEW_LOG.md`, `CURRICULUM_SESSION_STATE.md`, `CURRICULUM_LESSON_STATE.json` (exact lesson position only), `CURRICULUM_PAUSE_STATE.json` (pause/resume context), `CURRICULUM_TUTOR_PROTOCOL.md`, `COPILOT_SESSION_CONTEXT.md` (generated everyday paste), `COPILOT_LEARNING_CONTEXT.md` (generated full snapshot), `Curriculum-Master-Index.md` (read-only for completion status).
 
 ## Invariants
 
@@ -17,11 +17,12 @@ Files: `CURRICULUM_RETENTION.md`, `CURRICULUM_REVIEW_LOG.md`, `CURRICULUM_SESSIO
 
 ## Session state
 
-- Keep `CURRICULUM_SESSION_STATE.md` synchronised with Master Index + retention tracker + `CURRICULUM_LESSON_STATE.json`.
+- Keep `CURRICULUM_SESSION_STATE.md` synchronised with Master Index + retention tracker + `CURRICULUM_LESSON_STATE.json` + `CURRICULUM_PAUSE_STATE.json`.
 - Regenerate after retention changes: `py scripts/curriculum_retention.py session` (read-only for sources).
 - After `sync`, `assess`, or `lesson`, the script regenerates session state automatically.
 - `sync`, `assess`, `lesson`, and `session` also regenerate `COPILOT_SESSION_CONTEXT.md` and `COPILOT_LEARNING_CONTEXT.md`. You can also run `py scripts/generate_copilot_context.py`.
-- Update lesson position only with `py scripts/curriculum_retention.py lesson`. That command does not change Master Index ticks, tracker scores, or the review log.
+- Update lesson position only with `py scripts/curriculum_retention.py lesson` or `py scripts/curriculum_retention.py checkpoint`. Those commands do not change tracker scores except when `checkpoint` applies assessments.
+- Import a consolidated Copilot checkpoint with `py scripts/curriculum_retention.py checkpoint --check <file>` and then `py scripts/curriculum_retention.py checkpoint <file>`.
 - After Master Index **completion** changes (new `[x]` ticks), run `py scripts/curriculum_retention.py sync` then ensure session state is current before commit.
 
 ## Assessments

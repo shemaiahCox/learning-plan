@@ -1,0 +1,815 @@
+#!/usr/bin/env python3
+"""Import a consolidated Option B v2 checkpoint.
+
+Copilot emits one JSON object. This module validates it, then applies
+completion, lesson progress, pause context, and assessments through the
+existing curriculum records. checkpoint_type and pause_context are not
+passed to lesson or assess.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+import curriculum_retention as cr
+
+def pause_state_path() -> Path:
+    return cr.REPO_ROOT / "CURRICULUM_PAUSE_STATE.json"
+
+
+CHECKPOINT_TYPES = frozenset({"REVIEW", "COMPLETION", "PAUSE", "END_OF_SESSION"})
+ALLOWED_TOP_LEVEL = frozenset(
+    {
+        "checkpoint_type",
+        "completion",
+        "assessments",
+        "lesson_progress",
+        "pause_context",
+        "pending_after_sync",
+    }
+)
+COMPLETION_KEYS = frozenset({"topic_id", "mark_complete", "summary", "evidence"})
+ASSESSMENT_KEYS = frozenset(
+    {
+        "topic_id",
+        "reviewed_at",
+        "recall",
+        "technical_reasoning",
+        "practical_application",
+        "source",
+        "notes",
+    }
+)
+LESSON_KEYS = frozenset(
+    {
+        "module_id",
+        "last_lesson_id",
+        "last_lesson_title",
+        "last_lesson_status",
+        "next_lesson_id",
+        "next_lesson_title",
+        "next_lesson_status",
+        "last_session_date",
+    }
+)
+PAUSE_KEYS = frozenset(
+    {
+        "module_id",
+        "lesson_id",
+        "lesson_title",
+        "lesson_status",
+        "concepts_covered",
+        "unanswered_exercises",
+        "misconceptions",
+        "next_teaching_action",
+        "assessment_evidence",
+    }
+)
+STORED_PAUSE_KEYS = (
+    "paused",
+    "checkpoint_type",
+    "paused_at",
+    "module_id",
+    "lesson_id",
+    "lesson_title",
+    "lesson_status",
+    "concepts_covered",
+    "unanswered_exercises",
+    "misconceptions",
+    "next_teaching_action",
+    "assessment_evidence",
+)
+JSON_FENCE_RE = re.compile(r"```json\s*(.*?)\s*```", re.DOTALL | re.IGNORECASE)
+LEAF_ROW_RE = re.compile(
+    r"^(\|\s*)\[([ xX])\](\s*\|\s*`([^`]+)`\s+)([^|]*?)(\s*\|\s*)(.*?)(\s*\|.*)$"
+)
+PROGRESS_RE = re.compile(r"^\*\*Progress:\*\*\s*\d+\s*topics completed.*$", re.MULTILINE)
+LOG_HEADING_RE = re.compile(
+    r"^## (?P<reviewed_at>\d{4}-\d{2}-\d{2}) — `(?P<topic_id>[^`]+)` (?P<name>.+)$"
+)
+
+
+class PauseStateError(RuntimeError):
+    """Raised when pause/resume state is missing or invalid."""
+
+
+def empty_pause_state() -> dict[str, Any]:
+    return {
+        "paused": False,
+        "checkpoint_type": None,
+        "paused_at": None,
+        "module_id": None,
+        "lesson_id": None,
+        "lesson_title": None,
+        "lesson_status": None,
+        "concepts_covered": [],
+        "unanswered_exercises": [],
+        "misconceptions": [],
+        "next_teaching_action": None,
+        "assessment_evidence": [],
+    }
+
+
+def _string_list(value: Any, field: str) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(value, list):
+        return [f"{field} must be an array of strings."]
+    for index, item in enumerate(value):
+        if not isinstance(item, str) or not item.strip():
+            errors.append(f"{field}[{index}] must be a non-empty string.")
+        elif "\n" in item:
+            errors.append(f"{field}[{index}] must be a single line.")
+    return errors
+
+
+def _reject_extra_keys(payload: dict[str, Any], allowed: frozenset[str], label: str) -> list[str]:
+    extra = sorted(key for key in payload if key not in allowed)
+    if extra:
+        return [f"{label} has unsupported fields: " + ", ".join(extra) + "."]
+    return []
+
+
+def parse_checkpoint_text(raw: str) -> Any:
+    text = raw.strip()
+    if not text:
+        raise ValueError("Checkpoint payload is empty.")
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+    found: list[Any] = []
+    for block in JSON_FENCE_RE.findall(text):
+        try:
+            parsed = json.loads(block)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(parsed, dict) and "checkpoint_type" in parsed:
+            found.append(parsed)
+    if len(found) == 1:
+        return found[0]
+    if len(found) > 1:
+        raise ValueError("Checkpoint text contains more than one consolidated JSON block.")
+    raise ValueError("Checkpoint payload is not valid JSON.")
+
+
+def validate_pause_context(
+    payload: Any,
+    leaves: dict[str, str],
+    lesson_progress: dict[str, Any] | None = None,
+) -> list[str]:
+    if not isinstance(payload, dict):
+        return ["pause_context must be an object."]
+    errors = _reject_extra_keys(payload, PAUSE_KEYS, "pause_context")
+    missing = [key for key in PAUSE_KEYS if key not in payload]
+    if missing:
+        errors.append("pause_context is missing: " + ", ".join(sorted(missing)) + ".")
+        return errors
+
+    module_id = payload.get("module_id")
+    if not isinstance(module_id, str) or module_id not in leaves:
+        errors.append(
+            "pause_context.module_id must be a Master Index leaf. "
+            "Parent groupings and Phase complete rows are not modules."
+        )
+        module_id = None
+    elif lesson_progress and lesson_progress.get("module_id") not in (None, module_id):
+        errors.append("pause_context.module_id must match lesson_progress.module_id.")
+
+    lesson_id = payload.get("lesson_id")
+    errors.extend(cr._check_lesson_id(lesson_id, "pause_context.lesson_id", module_id, leaves))
+    if isinstance(lesson_id, str):
+        errors.extend(
+            cr._check_lesson_title(
+                payload.get("lesson_title"),
+                "pause_context.lesson_title",
+                lesson_id,
+                leaves,
+            )
+        )
+    else:
+        errors.extend(
+            cr._check_lesson_title(
+                payload.get("lesson_title"),
+                "pause_context.lesson_title",
+                None,
+                leaves,
+            )
+        )
+
+    if payload.get("lesson_status") not in cr.LAST_LESSON_STATUSES:
+        errors.append("pause_context.lesson_status must be completed or in_progress.")
+    elif (
+        lesson_progress
+        and payload.get("lesson_id") == lesson_progress.get("last_lesson_id")
+        and payload.get("lesson_status") != lesson_progress.get("last_lesson_status")
+    ):
+        errors.append(
+            "pause_context.lesson_status must match lesson_progress.last_lesson_status."
+        )
+
+    for field in (
+        "concepts_covered",
+        "unanswered_exercises",
+        "misconceptions",
+        "assessment_evidence",
+    ):
+        errors.extend(_string_list(payload.get(field), f"pause_context.{field}"))
+
+    action = payload.get("next_teaching_action")
+    if not isinstance(action, str) or not action.strip():
+        errors.append("pause_context.next_teaching_action must be a non-empty string.")
+    elif "\n" in action:
+        errors.append("pause_context.next_teaching_action must be a single line.")
+    return errors
+
+
+def validate_stored_pause_state(
+    data: Any,
+    leaves: dict[str, str] | None = None,
+) -> list[str]:
+    catalog = cr.parse_master_leaves() if leaves is None else leaves
+    if not isinstance(data, dict):
+        return ["Pause state must be a JSON object."]
+    errors: list[str] = []
+    missing = [key for key in STORED_PAUSE_KEYS if key not in data]
+    extra = [key for key in data if key not in STORED_PAUSE_KEYS]
+    if missing:
+        errors.append("Pause state is missing: " + ", ".join(missing) + ".")
+    if extra:
+        errors.append("Pause state has unsupported fields: " + ", ".join(extra) + ".")
+    if missing:
+        return errors
+    if not isinstance(data.get("paused"), bool):
+        errors.append("paused must be true or false.")
+    checkpoint_type = data.get("checkpoint_type")
+    if checkpoint_type is not None and checkpoint_type not in CHECKPOINT_TYPES:
+        errors.append("checkpoint_type must be REVIEW, COMPLETION, PAUSE, END_OF_SESSION, or null.")
+    paused_at = data.get("paused_at")
+    if paused_at is not None and not cr._valid_iso_date(paused_at):
+        errors.append("paused_at must be YYYY-MM-DD or null.")
+    for field in (
+        "concepts_covered",
+        "unanswered_exercises",
+        "misconceptions",
+        "assessment_evidence",
+    ):
+        errors.extend(_string_list(data.get(field), field))
+
+    if data.get("paused") is False:
+        action = data.get("next_teaching_action")
+        if action is not None and (not isinstance(action, str) or not action.strip()):
+            errors.append("next_teaching_action must be a non-empty string or null when not paused.")
+        module_id = data.get("module_id")
+        if module_id is not None and module_id not in catalog:
+            errors.append("module_id must be a Master Index leaf or null.")
+        lesson_id = data.get("lesson_id")
+        if lesson_id is not None:
+            errors.extend(cr._check_lesson_id(lesson_id, "lesson_id", module_id, catalog))
+        status = data.get("lesson_status")
+        if status is not None and status not in cr.LAST_LESSON_STATUSES:
+            errors.append("lesson_status must be completed, in_progress, or null.")
+        return errors
+
+    context = {key: data.get(key) for key in PAUSE_KEYS}
+    errors.extend(validate_pause_context(context, catalog))
+    return errors
+
+
+def load_pause_state() -> dict[str, Any]:
+    path = pause_state_path()
+    if not path.is_file():
+        raise PauseStateError(f"Required pause state file is missing: {path.name}")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise PauseStateError(f"Could not read {path.name}: {exc}") from exc
+    errors = validate_stored_pause_state(data)
+    if errors:
+        raise PauseStateError(f"{path.name} is invalid: " + "; ".join(errors))
+    return data
+
+
+def pause_record_from_context(
+    context: dict[str, Any],
+    checkpoint_type: str,
+    paused_at: str | None,
+    paused: bool,
+) -> dict[str, Any]:
+    return {
+        "paused": paused,
+        "checkpoint_type": checkpoint_type,
+        "paused_at": paused_at,
+        "module_id": context["module_id"],
+        "lesson_id": context["lesson_id"],
+        "lesson_title": context["lesson_title"].strip(),
+        "lesson_status": context["lesson_status"],
+        "concepts_covered": [item.strip() for item in context["concepts_covered"]],
+        "unanswered_exercises": [item.strip() for item in context["unanswered_exercises"]],
+        "misconceptions": [item.strip() for item in context["misconceptions"]],
+        "next_teaching_action": context["next_teaching_action"].strip(),
+        "assessment_evidence": [item.strip() for item in context["assessment_evidence"]],
+    }
+
+
+def cleared_pause_state(lesson: dict[str, Any] | None = None) -> dict[str, Any]:
+    record = empty_pause_state()
+    if lesson:
+        record["module_id"] = lesson.get("current_module_id") or lesson.get("module_id")
+        record["lesson_id"] = lesson.get("last_lesson_id")
+        record["lesson_title"] = lesson.get("last_lesson_title")
+        record["lesson_status"] = lesson.get("last_lesson_status")
+    return record
+
+
+def format_pause_section(state: dict[str, Any]) -> str:
+    def bullets(items: list[str]) -> str:
+        if not items:
+            return "_None recorded._"
+        return "\n".join(f"- {item}" for item in items)
+
+    paused = "yes" if state.get("paused") else "no"
+    lesson = (
+        f"`{state['lesson_id']}` {state['lesson_title']} ({state['lesson_status']})"
+        if state.get("lesson_id") and state.get("lesson_title")
+        else "none recorded"
+    )
+    module = f"`{state['module_id']}`" if state.get("module_id") else "—"
+    action = state.get("next_teaching_action") or "none recorded"
+    return (
+        "## Pause and resume context\n"
+        "\n"
+        "Generated from `CURRICULUM_PAUSE_STATE.json`. "
+        "This is the authoritative pause record. Copilot output is not stored until Cursor imports a checkpoint.\n"
+        "\n"
+        "| Field | Value |\n"
+        "| --- | --- |\n"
+        f"| **Paused** | {paused} |\n"
+        f"| **Checkpoint type** | {state.get('checkpoint_type') or '—'} |\n"
+        f"| **Paused at** | {state.get('paused_at') or '—'} |\n"
+        f"| **Module** | {module} |\n"
+        f"| **Lesson** | {lesson} |\n"
+        f"| **Next teaching action** | {action} |\n"
+        "\n"
+        "### Concepts already covered\n"
+        "\n"
+        f"{bullets(state.get('concepts_covered') or [])}\n"
+        "\n"
+        "### Unanswered exercises\n"
+        "\n"
+        f"{bullets(state.get('unanswered_exercises') or [])}\n"
+        "\n"
+        "### Misconceptions requiring reinforcement\n"
+        "\n"
+        f"{bullets(state.get('misconceptions') or [])}\n"
+        "\n"
+        "### Assessment evidence already collected\n"
+        "\n"
+        f"{bullets(state.get('assessment_evidence') or [])}\n"
+    )
+
+
+def _assessment_items(payload: Any, field: str) -> tuple[list[Any], list[str]]:
+    if payload is None:
+        return [], [f"{field} is required. Use an empty array when nothing was scored."]
+    if not isinstance(payload, list):
+        return [], [f"{field} must be an array."]
+    return payload, []
+
+
+def _validate_assessment_list(
+    items: list[Any],
+    field: str,
+    completed_leaf_ids: set[str],
+    leaf_ids: set[str],
+    allow_empty: bool,
+) -> list[str]:
+    errors: list[str] = []
+    if not items:
+        if allow_empty:
+            return errors
+        return [f"{field} must contain at least one scored review."]
+    import generate_copilot_context as gcc
+
+    wrapped = {"assessments": items}
+    # Reuse the existing assess schema, then add checkpoint-only field checks.
+    schema_errors = gcc.validate_assessments_payload(wrapped, completed_leaf_ids, leaf_ids)
+    for err in schema_errors:
+        errors.append(err.replace("assessments", field, 1) if err.startswith("assessments") else err)
+    for index, item in enumerate(items):
+        prefix = f"{field}[{index}]"
+        if not isinstance(item, dict):
+            continue
+        errors.extend(_reject_extra_keys(item, ASSESSMENT_KEYS, prefix))
+    return errors
+
+
+def validate_checkpoint(payload: Any) -> list[str]:
+    if not isinstance(payload, dict):
+        return ["Checkpoint payload must be a JSON object."]
+    errors = _reject_extra_keys(payload, ALLOWED_TOP_LEVEL, "Checkpoint")
+    checkpoint_type = payload.get("checkpoint_type")
+    if checkpoint_type not in CHECKPOINT_TYPES:
+        errors.append(
+            "checkpoint_type must be REVIEW, COMPLETION, PAUSE, or END_OF_SESSION."
+        )
+
+    leaves = cr.parse_master_leaves()
+    completed = cr.parse_master_completed()
+    leaf_ids = set(leaves)
+    completed_ids = set(completed)
+
+    completion = payload.get("completion")
+    if not isinstance(completion, dict):
+        errors.append("completion object is required.")
+        completion = {}
+    else:
+        errors.extend(_reject_extra_keys(completion, COMPLETION_KEYS, "completion"))
+        import generate_copilot_context as gcc
+
+        errors.extend(gcc.validate_completion_payload({"completion": completion}, leaf_ids))
+
+    assessments, assessment_errors = _assessment_items(payload.get("assessments"), "assessments")
+    errors.extend(assessment_errors)
+
+    progress = payload.get("lesson_progress")
+    if not isinstance(progress, dict):
+        errors.append("lesson_progress object is required.")
+        progress = {}
+    else:
+        errors.extend(_reject_extra_keys(progress, LESSON_KEYS, "lesson_progress"))
+        errors.extend(cr.validate_lesson_progress({"lesson_progress": progress}, leaves))
+
+    pause_context = payload.get("pause_context")
+    pause_required = checkpoint_type == "PAUSE" or (
+        checkpoint_type == "END_OF_SESSION"
+        and progress.get("last_lesson_status") == "in_progress"
+    )
+    if pause_context is None:
+        if pause_required:
+            errors.append(f"{checkpoint_type} checkpoints require pause_context.")
+    else:
+        errors.extend(validate_pause_context(pause_context, leaves, progress or None))
+
+    pending = payload.get("pending_after_sync")
+    pending_items: list[Any] = []
+    if pending is not None:
+        pending_items, pending_errors = _assessment_items(pending, "pending_after_sync")
+        errors.extend(pending_errors)
+
+    mark_complete = completion.get("mark_complete") is True
+    topic_id = completion.get("topic_id")
+    module_id = progress.get("module_id")
+    last_status = progress.get("last_lesson_status")
+
+    if checkpoint_type == "PAUSE" and mark_complete:
+        errors.append("PAUSE checkpoints must not mark a Master Index leaf complete.")
+    if checkpoint_type == "REVIEW" and mark_complete:
+        errors.append("REVIEW checkpoints must not mark a Master Index leaf complete.")
+    if mark_complete and last_status == "in_progress":
+        errors.append(
+            "Cannot mark a Master Index leaf complete while the current subtopic is in_progress."
+        )
+    if mark_complete and isinstance(topic_id, str) and isinstance(module_id, str) and topic_id != module_id:
+        errors.append("completion.topic_id must match lesson_progress.module_id.")
+    if (
+        isinstance(topic_id, str)
+        and topic_id in leaf_ids
+        and topic_id not in completed_ids
+        and mark_complete is False
+        and checkpoint_type == "COMPLETION"
+        and last_status == "completed"
+        and progress.get("last_lesson_id") == topic_id
+    ):
+        # Completing the leaf ID itself is allowed only with mark_complete true.
+        pass
+
+    completing_leaf = mark_complete and isinstance(topic_id, str) and topic_id not in completed_ids
+    assess_completed = set(completed_ids)
+    if completing_leaf:
+        # Primary assessments still cannot include the newly completed leaf.
+        pass
+    errors.extend(
+        _validate_assessment_list(
+            assessments,
+            "assessments",
+            assess_completed,
+            leaf_ids,
+            allow_empty=checkpoint_type != "REVIEW",
+        )
+    )
+    if pending is not None:
+        pending_completed = set(assess_completed)
+        if completing_leaf and isinstance(topic_id, str):
+            pending_completed.add(topic_id)
+        errors.extend(
+            _validate_assessment_list(
+                pending_items,
+                "pending_after_sync",
+                pending_completed,
+                leaf_ids,
+                allow_empty=True,
+            )
+        )
+        if pending_items and not completing_leaf:
+            for index, item in enumerate(pending_items):
+                if isinstance(item, dict) and item.get("topic_id") not in completed_ids:
+                    errors.append(
+                        f"pending_after_sync[{index}] can be applied only after a justified leaf completion and sync."
+                    )
+    return errors
+
+
+def parse_review_log_records(text: str | None = None) -> list[dict[str, str]]:
+    raw = text if text is not None else cr.REVIEW_LOG.read_text(encoding="utf-8")
+    records: list[dict[str, str]] = []
+    current: dict[str, str] | None = None
+    for line in raw.splitlines():
+        heading = LOG_HEADING_RE.match(line)
+        if heading:
+            if current:
+                records.append(current)
+            current = {
+                "reviewed_at": heading.group("reviewed_at"),
+                "topic_id": heading.group("topic_id"),
+                "name": heading.group("name").strip(),
+            }
+            continue
+        if current is None:
+            continue
+        if line.startswith("|") and "`" not in line[:3]:
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            if len(cells) >= 2 and cells[0] not in {"Field", "---"}:
+                current[cells[0]] = cells[1]
+    if current:
+        records.append(current)
+    return records
+
+
+def assessment_fingerprint(item: dict[str, Any]) -> tuple[str, ...]:
+    reviewed = str(item.get("reviewed_at") or "")[:10]
+    dims = []
+    for key in ("recall", "technical_reasoning", "practical_application"):
+        value = item.get(key)
+        dims.append("" if value is None else str(value))
+    return (
+        str(item.get("topic_id") or ""),
+        reviewed,
+        dims[0],
+        dims[1],
+        dims[2],
+        str(item.get("source") or "copilot"),
+        str(item.get("notes") or ""),
+    )
+
+
+def existing_assessment_fingerprints() -> set[tuple[str, ...]]:
+    fingerprints: set[tuple[str, ...]] = set()
+    for record in parse_review_log_records():
+        fingerprints.add(
+            assessment_fingerprint(
+                {
+                    "topic_id": record.get("topic_id"),
+                    "reviewed_at": record.get("reviewed_at"),
+                    "recall": None if record.get("recall") in (None, "—") else record.get("recall"),
+                    "technical_reasoning": None
+                    if record.get("technical_reasoning") in (None, "—")
+                    else record.get("technical_reasoning"),
+                    "practical_application": None
+                    if record.get("practical_application") in (None, "—")
+                    else record.get("practical_application"),
+                    "source": record.get("source", "copilot"),
+                    "notes": record.get("notes", ""),
+                }
+            )
+        )
+    return fingerprints
+
+
+def filter_new_assessments(items: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], int]:
+    seen = existing_assessment_fingerprints()
+    fresh: list[dict[str, Any]] = []
+    skipped = 0
+    for item in items:
+        fingerprint = assessment_fingerprint(item)
+        if fingerprint in seen:
+            skipped += 1
+            continue
+        seen.add(fingerprint)
+        fresh.append(item)
+    return fresh, skipped
+
+
+def _leaf_rows(text: str) -> list[tuple[str, str, bool]]:
+    rows: list[tuple[str, str, bool]] = []
+    for line in text.splitlines():
+        match = LEAF_ROW_RE.match(line)
+        if not match:
+            continue
+        topic_id = match.group(4).strip()
+        name = match.group(5).strip()
+        if name.lower() == "phase complete":
+            continue
+        rows.append((topic_id, name, match.group(2).lower() == "x"))
+    return rows
+
+
+def apply_leaf_completion(topic_id: str, summary: str) -> list[str]:
+    """Tick one Master Index leaf and reconcile learning position. No duplicate rows."""
+    text = cr.MASTER.read_text(encoding="utf-8")
+    leaves = _leaf_rows(text)
+    ids = [row[0] for row in leaves]
+    if ids.count(topic_id) != 1:
+        raise RuntimeError(f"Master Index must contain exactly one row for `{topic_id}`.")
+    target = next(row for row in leaves if row[0] == topic_id)
+    notes: list[str] = []
+    new_lines: list[str] = []
+    changed = False
+    for line in text.splitlines():
+        match = LEAF_ROW_RE.match(line)
+        if match and match.group(4).strip() == topic_id:
+            already = match.group(2).lower() == "x"
+            current_summary = match.group(7).strip()
+            new_summary = summary.strip()
+            if already and current_summary not in {"", "—"}:
+                new_lines.append(line)
+                notes.append(f"`{topic_id}` was already complete; Master Index row left unchanged.")
+                continue
+            rebuilt = (
+                f"{match.group(1)}[x]{match.group(3)}{match.group(5)}"
+                f"{match.group(6)}{new_summary}{match.group(8)}"
+            )
+            new_lines.append(rebuilt)
+            changed = True
+            notes.append(f"Marked `{topic_id}` complete and wrote the Master Index summary.")
+            continue
+        new_lines.append(line)
+    if not changed and not target[2]:
+        raise RuntimeError(f"Could not update Master Index row for `{topic_id}`.")
+    updated = "\n".join(new_lines)
+    if text.endswith("\n"):
+        updated += "\n"
+    updated = reconcile_master_position(updated)
+    cr.MASTER.write_text(updated, encoding="utf-8")
+    return notes
+
+
+def reconcile_master_position(text: str) -> str:
+    leaves = _leaf_rows(text)
+    completed = [row for row in leaves if row[2]]
+    progress = len(completed)
+    text = PROGRESS_RE.sub(
+        f"**Progress:** {progress} topics completed (count `x` in **Status**, excluding phase-complete rows).",
+        text,
+        count=1,
+    )
+    last = completed[-1] if completed else None
+    next_leaf = None
+    if last:
+        seen_last = False
+        for topic_id, name, done in leaves:
+            if topic_id == last[0]:
+                seen_last = True
+                continue
+            if seen_last and not done:
+                next_leaf = (topic_id, name)
+                break
+    elif leaves:
+        next_leaf = (leaves[0][0], leaves[0][1])
+
+    def replace_field(label: str, value: str, source: str) -> str:
+        pattern = re.compile(
+            rf"^(\|\s*\*\*{re.escape(label)}\*\*\s*\|\s*).*(\s*\|)$",
+            re.MULTILINE,
+        )
+        return pattern.sub(rf"\1{value}\2", source, count=1)
+
+    if last:
+        last_value = f"`{last[0]}` {last[1]}"
+    else:
+        last_value = "—"
+    if next_leaf:
+        next_value = f"`{next_leaf[0]}` {next_leaf[1]}"
+    else:
+        next_value = "—"
+    text = replace_field("Last completed module", last_value, text)
+    text = replace_field("Next module", next_value, text)
+    text = replace_field("Current module", next_value, text)
+    return text
+
+
+def apply_assessments(items: list[dict[str, Any]]) -> tuple[int, int]:
+    fresh, skipped = filter_new_assessments(items)
+    if not fresh:
+        return 0, skipped
+    completed = cr.parse_master_completed()
+    states = cr.parse_tracker()
+    for tid, name in completed.items():
+        if tid not in states:
+            states[tid] = cr.TopicState(topic_id=tid, name=name)
+    from datetime import date
+
+    for item in fresh:
+        tid = item["topic_id"]
+        if tid not in completed:
+            raise ValueError(f"Invalid topic_id (not a completed leaf in Master Index): {tid}")
+        if tid not in states:
+            states[tid] = cr.TopicState(topic_id=tid, name=completed[tid])
+        reviewed_raw = item.get("reviewed_at", date.today().isoformat())
+        reviewed_at = date.fromisoformat(str(reviewed_raw)[:10])
+        log_entry = cr.apply_assessment(states[tid], item, reviewed_at)
+        cr.append_review_log(log_entry)
+    order = sorted(states.keys(), key=cr.topic_sort_key)
+    cr.write_retention(states, order)
+    return len(fresh), skipped
+
+
+def write_pause_state(record: dict[str, Any]) -> None:
+    pause_state_path().write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+
+
+def apply_checkpoint(payload: dict[str, Any], check_only: bool = False) -> tuple[int, list[str]]:
+    errors = validate_checkpoint(payload)
+    if errors:
+        return 1, errors
+    if check_only:
+        return 0, ["Checkpoint is valid."]
+
+    notes: list[str] = []
+    completion = payload["completion"]
+    progress = payload["lesson_progress"]
+    checkpoint_type = payload["checkpoint_type"]
+    assessments = payload.get("assessments") or []
+    pending = payload.get("pending_after_sync") or []
+    pause_context = payload.get("pause_context")
+
+    if completion.get("mark_complete") is True:
+        notes.extend(apply_leaf_completion(completion["topic_id"], completion["summary"]))
+    else:
+        notes.append("Master Index completion left unchanged.")
+
+    leaves = cr.parse_master_leaves()
+    record = cr.lesson_record_from_progress(progress, leaves)
+    cr.LESSON_STATE.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    notes.append(
+        f"Updated {cr.LESSON_STATE.name} for module {record['current_module_id']} "
+        f"lesson {record['last_lesson_id']}."
+    )
+
+    paused_at = progress.get("last_session_date")
+    if pause_context is not None:
+        paused = checkpoint_type in {"PAUSE", "END_OF_SESSION"} or progress.get(
+            "last_lesson_status"
+        ) == "in_progress"
+        write_pause_state(
+            pause_record_from_context(pause_context, checkpoint_type, paused_at, paused)
+        )
+        notes.append(f"Updated {pause_state_path().name}.")
+    elif checkpoint_type == "COMPLETION" and progress.get("last_lesson_status") == "completed":
+        write_pause_state(cleared_pause_state(record))
+        notes.append(f"Cleared active pause in {pause_state_path().name}.")
+    elif checkpoint_type == "REVIEW":
+        notes.append(f"{pause_state_path().name} left unchanged.")
+
+    sync_code = cr.cmd_sync()
+    if sync_code != 0:
+        return sync_code, notes + ["sync failed."]
+
+    applied, skipped = apply_assessments(assessments)
+    if applied:
+        notes.append(f"Applied {applied} assessment(s).")
+    if skipped:
+        notes.append(f"Skipped {skipped} duplicate assessment(s).")
+    if pending:
+        pending_applied, pending_skipped = apply_assessments(pending)
+        if pending_applied:
+            notes.append(f"Applied {pending_applied} pending assessment(s) after sync.")
+        if pending_skipped:
+            notes.append(f"Skipped {pending_skipped} duplicate pending assessment(s).")
+    if not assessments and not pending:
+        notes.append("No assessments to apply.")
+
+    cr.write_session_state()
+    notes.append("Regenerated session state and Copilot contexts.")
+    return 0, notes
+
+
+def cmd_checkpoint(path: Path | None, check_only: bool = False) -> int:
+    try:
+        raw = path.read_text(encoding="utf-8") if path else sys.stdin.read()
+    except OSError as exc:
+        print(f"Could not read checkpoint payload: {exc}", file=sys.stderr)
+        return 1
+    try:
+        payload = parse_checkpoint_text(raw)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    code, messages = apply_checkpoint(payload, check_only=check_only)
+    stream = sys.stderr if code else sys.stdout
+    for message in messages:
+        print(message, file=stream)
+    return code

@@ -6,6 +6,8 @@ on:
     paths:
       - "Curriculum-Master-Index.md"
       - "CURRICULUM_*.md"
+      - "CURRICULUM_LESSON_STATE.json"
+      - "CURRICULUM_PAUSE_STATE.json"
       - "COPILOT_LEARNING_CONTEXT.md"
       - "COPILOT_SESSION_CONTEXT.md"
       - "AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md"
@@ -13,6 +15,7 @@ on:
       - "scripts/build_curriculum_site.py"
       - "scripts/generate_copilot_context.py"
       - "scripts/curriculum_retention.py"
+      - "scripts/curriculum_checkpoint.py"
       - "requirements-pages.txt"
       - ".github/workflows/pages.yml"
   workflow_dispatch:

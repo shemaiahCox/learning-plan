@@ -5,7 +5,7 @@
 Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md).
 
 **Retention protocol version:** Option B v2  
-**Generated at:** 2026-12-22 14:24:17 UTC
+**Generated at:** 2026-12-22 14:33:04 UTC
 
 ---
 
@@ -32,6 +32,37 @@ Generated from `CURRICULUM_LESSON_STATE.json`. Lesson position is separate from 
 | **Last lesson status** | completed |
 | **Next lesson** | not determined |
 | **Last learning session** | 2026-12-22 |
+
+---
+
+## Pause and resume context
+
+Generated from `CURRICULUM_PAUSE_STATE.json`. This is the authoritative pause record. Copilot output is not stored until Cursor imports a checkpoint.
+
+| Field | Value |
+| --- | --- |
+| **Paused** | no |
+| **Checkpoint type** | — |
+| **Paused at** | — |
+| **Module** | `1.6.3` |
+| **Lesson** | `1.6.3.6` Class Inheritance Using extends (completed) |
+| **Next teaching action** | none recorded |
+
+### Concepts already covered
+
+_None recorded._
+
+### Unanswered exercises
+
+_None recorded._
+
+### Misconceptions requiring reinforcement
+
+_None recorded._
+
+### Assessment evidence already collected
+
+_None recorded._
 
 ---
 
@@ -100,4 +131,5 @@ Mastery `not_assessed` (retention not yet measured).
 | [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md) | Active retention tracker and scoring rules |
 | [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md) | Append-only assessment history |
 | [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json) | Exact lesson continuation; does not change Master Index completion |
+| [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json) | Pause/resume context; does not change Master Index completion |
 | [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md) | Option B tutor workflow for Copilot |

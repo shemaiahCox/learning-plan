@@ -595,6 +595,7 @@ def build_session_state_markdown(generated_at: datetime) -> str:
         lesson,
         lesson.current_module_id in completed,
     ).rstrip()
+    pause_md = _pause_section_markdown()
 
     return f"""# Curriculum session state
 
@@ -619,6 +620,10 @@ Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRIC
 ---
 
 {lesson_md}
+
+---
+
+{pause_md}
 
 ---
 
@@ -675,8 +680,19 @@ Mastery `not_assessed` (retention not yet measured).
 | [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md) | Active retention tracker and scoring rules |
 | [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md) | Append-only assessment history |
 | [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json) | Exact lesson continuation; does not change Master Index completion |
+| [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json) | Pause/resume context; does not change Master Index completion |
 | [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md) | Option B tutor workflow for Copilot |
 """
+
+
+def _pause_section_markdown() -> str:
+    import curriculum_checkpoint as checkpoint
+
+    try:
+        state = checkpoint.load_pause_state()
+    except checkpoint.PauseStateError as exc:
+        raise LessonStateError(str(exc)) from exc
+    return checkpoint.format_pause_section(state).rstrip()
 
 
 def write_session_state(generated_at: datetime | None = None) -> None:
@@ -895,7 +911,14 @@ def cmd_assess(path: Path | None) -> int:
         print("No assessments in payload.", file=sys.stderr)
         return 1
 
-    for item in items:
+    import curriculum_checkpoint as checkpoint
+
+    fresh, skipped = checkpoint.filter_new_assessments(items)
+    if not fresh:
+        print(f"Skipped {skipped} duplicate assessment(s).")
+        return 0
+
+    for item in fresh:
         tid = item["topic_id"]
         if tid not in completed:
             print(f"Invalid topic_id (not a completed leaf in Master Index): {tid}", file=sys.stderr)
@@ -910,7 +933,9 @@ def cmd_assess(path: Path | None) -> int:
     order = sorted(states.keys(), key=topic_sort_key)
     write_retention(states, order)
     cmd_session()
-    print(f"Applied {len(items)} assessment(s).")
+    print(f"Applied {len(fresh)} assessment(s).")
+    if skipped:
+        print(f"Skipped {skipped} duplicate assessment(s).")
     return 0
 
 
@@ -934,6 +959,16 @@ def main() -> int:
         action="store_true",
         help="Validate lesson_progress and do not write",
     )
+    checkpoint_p = sub.add_parser(
+        "checkpoint",
+        help="Validate and apply a consolidated Copilot checkpoint",
+    )
+    checkpoint_p.add_argument("file", nargs="?", type=Path)
+    checkpoint_p.add_argument(
+        "--check",
+        action="store_true",
+        help="Validate the checkpoint and do not write",
+    )
     args = parser.parse_args()
     if args.command == "sync":
         return cmd_sync()
@@ -943,6 +978,10 @@ def main() -> int:
         return cmd_assess(args.file)
     if args.command == "lesson":
         return cmd_lesson(args.file, check_only=args.check)
+    if args.command == "checkpoint":
+        import curriculum_checkpoint as checkpoint
+
+        return checkpoint.cmd_checkpoint(args.file, check_only=args.check)
     return 1
 
 

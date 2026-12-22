@@ -17,6 +17,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+import curriculum_checkpoint as checkpoint
 import curriculum_retention as cr
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -48,7 +49,15 @@ SESSION_GENERATED_RE = re.compile(
 PROGRESS_RE = re.compile(r"\*\*Progress:\*\*\s*(\d+)\s*topics completed")
 
 def source_files() -> tuple[Path, ...]:
-    return (MASTER, RETENTION, REVIEW_LOG, SESSION_STATE, PROTOCOL, cr.LESSON_STATE)
+    return (
+        MASTER,
+        RETENTION,
+        REVIEW_LOG,
+        SESSION_STATE,
+        PROTOCOL,
+        cr.LESSON_STATE,
+        checkpoint.pause_state_path(),
+    )
 
 
 class ContextGenerationError(RuntimeError):
@@ -422,6 +431,7 @@ Repository: https://github.com/shemaiahCox/learning-plan
 
 - **Curriculum Master Index** (`Curriculum-Master-Index.md`) is authoritative for topic IDs, completion `[x]` / `[ ]`, summaries, learning position, and progress.
 - **Lesson continuation** (`CURRICULUM_LESSON_STATE.json`) is authoritative for the exact lesson inside the current leaf. It does not change leaf completion.
+- **Pause context** (`CURRICULUM_PAUSE_STATE.json`) is authoritative for pause/resume details. It does not change leaf completion or retention scores.
 - **Retention tracker** (`CURRICULUM_RETENTION.md`) is authoritative for current mastery and review dates.
 - **Review log** (`CURRICULUM_REVIEW_LOG.md`) is append-only assessment history.
 - This generated file is **not** authoritative. If it conflicts with those sources, say so and follow the sources.
@@ -668,25 +678,19 @@ def _git_agent_rules() -> str:
 
 When Cursor receives a handoff:
 
-1. Read the latest authoritative repository files, including `CURRICULUM_LESSON_STATE.json`.
-2. Validate the requested topic IDs against Master Index **leaves**.
-3. Validate the completion decision and evidence.
-4. Confirm that any completion target is a leaf, not a parent grouping or `Phase complete` row.
-5. Validate `lesson_progress` before writing. `module_id` must be a leaf. `last_lesson_id` is that leaf or a sublesson under it. When `next_lesson_id` is null, `next_lesson_title` is null and `next_lesson_status` is `not_determined`. Do not invent the next lesson.
-6. Update the Master Index only where the completion assessment shows the **leaf** is complete. A completed sublesson does not tick the parent leaf.
-7. When ticking a leaf, use Copilot's `completion.summary` as the Master Index reminder. Cursor writes a fallback summary only if that field is missing.
-8. Preserve existing completion states and hierarchy. Do not renumber modules.
-9. Store lesson continuation with `py scripts/curriculum_retention.py lesson --check <file>` and then `py scripts/curriculum_retention.py lesson <file>`. Skip this when the handoff has no `lesson_progress`. The lesson command does not change completion, scores, or review history.
-10. Run `py scripts/curriculum_retention.py sync`.
-11. Run `py scripts/curriculum_retention.py assess` using the supplied JSON when the `assessments` array is non-empty. On Linux/macOS use `python3` instead of `py`. Do not pass `lesson_progress` to `assess`.
-12. Validate the generated tracker, review log, lesson state, and session state.
-13. Run `py scripts/generate_copilot_context.py` (also happens automatically after `lesson`, `sync`, `assess`, and `session`).
-14. Report all changes.
-15. Commit only after successful validation, and only when the learner asked to commit or push.
+1. Read the latest authoritative repository files, including `CURRICULUM_LESSON_STATE.json` and `CURRICULUM_PAUSE_STATE.json`.
+2. Save the consolidated checkpoint JSON to a file.
+3. Run `py scripts/curriculum_retention.py checkpoint --check <file>`. If validation fails, stop.
+4. Run `py scripts/curriculum_retention.py checkpoint <file>`.
+5. Confirm `py scripts/generate_copilot_context.py --check` succeeds.
+6. Report all changes, including pause context and any skipped duplicate assessments.
+7. Commit only after successful validation, and only when the learner asked to commit or push.
 
 Use the actual command-line interface supported by `scripts/curriculum_retention.py`:
 
 ```bash
+py scripts/curriculum_retention.py checkpoint --check path/to/checkpoint.json
+py scripts/curriculum_retention.py checkpoint path/to/checkpoint.json
 py scripts/curriculum_retention.py sync
 py scripts/curriculum_retention.py session
 py scripts/curriculum_retention.py assess path/to/assessment.json
@@ -694,11 +698,11 @@ py scripts/curriculum_retention.py lesson path/to/lesson_progress.json
 py scripts/generate_copilot_context.py
 ```
 
-Do not guess command arguments. `assess` and `lesson` read a JSON file path, or stdin if no file is given. `lesson --check` validates and does not write.
+Do not guess command arguments. `checkpoint`, `assess`, and `lesson` read a JSON file path, or stdin if no file is given. `checkpoint --check` validates and does not write. Do not pass `checkpoint_type` or `pause_context` to `lesson` or `assess`.
 
 If a validation fails, stop and report the problem. Do not apply a partial silent update.
 
-Retention `assess` accepts only completed leaves. Order is: validate completion and lesson_progress → Master Index tick (if justified) → `lesson` → `sync` → `assess`.
+The checkpoint importer updates the Master Index only when `completion.mark_complete` is true for the current leaf. A completed sublesson does not tick the parent leaf. Duplicate assessments are skipped.
 """
 
 
@@ -948,6 +952,7 @@ class LoadedCurriculum:
     states: dict[str, cr.TopicState]
     log_entries: list[ReviewLogEntry]
     lesson: cr.LessonState
+    pause: dict[str, Any]
     generated_at: str
     as_of: date
     fingerprint: str
@@ -988,6 +993,10 @@ def load_curriculum() -> LoadedCurriculum:
     try:
         lesson = cr.load_lesson_state()
     except cr.LessonStateError as exc:
+        raise ContextGenerationError(str(exc)) from exc
+    try:
+        pause = checkpoint.load_pause_state()
+    except checkpoint.PauseStateError as exc:
         raise ContextGenerationError(str(exc)) from exc
     lesson_leaf = find_leaf(index, lesson.current_module_id)
     if lesson_leaf is None:
@@ -1043,6 +1052,7 @@ def load_curriculum() -> LoadedCurriculum:
         states=states,
         log_entries=log_entries,
         lesson=lesson,
+        pause=pause,
         generated_at=generated_at,
         as_of=as_of,
         fingerprint=fingerprint,
@@ -1094,6 +1104,7 @@ def _render_full_context(data: LoadedCurriculum) -> str:
             "| `CURRICULUM_REVIEW_LOG.md` | Append-only assessment history |",
             "| `CURRICULUM_SESSION_STATE.md` | Generated session snapshot and timestamp |",
             "| `CURRICULUM_LESSON_STATE.json` | Exact lesson continuation inside the current leaf |",
+            "| `CURRICULUM_PAUSE_STATE.json` | Pause and resume context |",
             "| `CURRICULUM_TUTOR_PROTOCOL.md` | Option B teaching workflow |",
             "",
             "---",
@@ -1107,6 +1118,10 @@ def _render_full_context(data: LoadedCurriculum) -> str:
             "---",
             "",
             lesson_section.rstrip(),
+            "",
+            "---",
+            "",
+            checkpoint.format_pause_section(data.pause).rstrip(),
             "",
             "---",
             "",
@@ -1398,10 +1413,25 @@ A total of 0–6 exists only when all three dimensions are scored in the same re
 
 ### Pause and resume
 
-- If Shemaiah says pause, stop, or the session ends before the current subtopic is finished, emit a PAUSE checkpoint and stop teaching.
-- On resume, continue the unfinished subtopic when `last_lesson_status` is `in_progress`.
+- If Shemaiah says `Pause` or `Stop`, emit a PAUSE checkpoint and stop teaching.
+- Preserve the current module and subtopic. Record whether the subtopic is `in_progress` or `completed`.
+- Record concepts already covered, unanswered exercises, misconceptions requiring reinforcement, the exact next teaching action, and assessment evidence already collected.
+- If no subtopic has started, preserve the last completed subtopic and leave the next subtopic `not_determined`.
+- Do not mark incomplete topics as completed.
+- On resume, continue the unfinished subtopic when `last_lesson_status` is `in_progress`, using the recorded pause context.
 - When the last subtopic is `completed` and the next subtopic is `not_determined`, state where learning stopped and determine the next action without inventing an ID.
-- After each subtopic, emit a JSON checkpoint automatically. Do not wait to be asked.
+
+### Automatic checkpoint triggers
+
+Emit exactly one consolidated JSON checkpoint. Do not wait to be asked.
+
+- `Continue` or `Continue my curriculum`: resume from the exact recorded learning position. Do not emit a checkpoint merely because the session started.
+- `Pause`: generate a `PAUSE` checkpoint.
+- `Stop`: generate a `PAUSE` checkpoint.
+- Subtopic completed: generate a `COMPLETION` checkpoint.
+- Retention review completed: generate a `REVIEW` checkpoint.
+- Session ended: generate an `END_OF_SESSION` checkpoint.
+- After each subtopic, emit a JSON checkpoint automatically.
 
 ### Continue my curriculum
 
@@ -1409,6 +1439,24 @@ A total of 0–6 exists only when all three dimensions are scored in the same re
 
 A completed sublesson does not complete the parent Master Index leaf.
 """
+
+
+def _pause_list_cell(items: Any) -> str:
+    if not items:
+        return "None recorded."
+    return "; ".join(str(item) for item in items)
+
+
+def _pause_position_cell(pause: dict[str, Any], lesson: cr.LessonState) -> str:
+    if pause.get("paused") and pause.get("lesson_id") and pause.get("lesson_title"):
+        return (
+            f"Paused at `{pause['lesson_id']}` {pause['lesson_title']} "
+            f"({pause.get('lesson_status') or lesson.last_lesson_status})."
+        )
+    return (
+        f"No active pause. Last recorded lesson `{lesson.last_lesson_id}` "
+        f"{lesson.last_lesson_title} ({lesson.last_lesson_status})."
+    )
 
 
 def learning_stop_point(lesson: cr.LessonState) -> str:
@@ -1424,7 +1472,13 @@ def learning_stop_point(lesson: cr.LessonState) -> str:
     )
 
 
-def next_learning_action(lesson: cr.LessonState, leaf_complete: bool) -> str:
+def next_learning_action(
+    lesson: cr.LessonState,
+    leaf_complete: bool,
+    pause: dict[str, Any] | None = None,
+) -> str:
+    if pause and pause.get("paused") and pause.get("next_teaching_action"):
+        return str(pause["next_teaching_action"])
     if lesson.last_lesson_status == "in_progress":
         return (
             f"Continue the unfinished subtopic `{lesson.last_lesson_id}` "
@@ -1525,12 +1579,71 @@ def format_assessment_context(
     return "\n".join(lines)
 
 
+def _consolidated_checkpoint_schema() -> str:
+    return r'''### Consolidated checkpoint JSON
+
+Every checkpoint is one JSON object. Keep the existing `completion`, `assessments`, and `lesson_progress` schemas. Include `pause_context` for `PAUSE`, and for `END_OF_SESSION` when a subtopic is unfinished.
+
+```json
+{
+  "checkpoint_type": "PAUSE",
+  "completion": {
+    "topic_id": "CURRENT_LEAF_ID",
+    "mark_complete": false,
+    "summary": null,
+    "evidence": "Observed assessment evidence"
+  },
+  "assessments": [],
+  "lesson_progress": {
+    "module_id": "CURRENT_LEAF_ID",
+    "last_lesson_id": "CURRENT_LEAF_ID.SUBLESSON",
+    "last_lesson_title": "Actual lesson title",
+    "last_lesson_status": "in_progress",
+    "next_lesson_id": null,
+    "next_lesson_title": null,
+    "next_lesson_status": "not_determined",
+    "last_session_date": "YYYY-MM-DD"
+  },
+  "pause_context": {
+    "module_id": "CURRENT_LEAF_ID",
+    "lesson_id": "CURRENT_LEAF_ID.SUBLESSON",
+    "lesson_title": "Actual lesson title",
+    "lesson_status": "in_progress",
+    "concepts_covered": ["Concept actually taught"],
+    "unanswered_exercises": ["Exercise still unanswered"],
+    "misconceptions": ["Misconception that still needs reinforcement"],
+    "next_teaching_action": "Exact next teaching action on resume",
+    "assessment_evidence": ["Observed answer already collected"]
+  }
+}
+```
+
+This is an illustrative schema example, not the learner's current position. Use empty arrays when a pause list has no items. Do not invent concepts, exercises, scores, lesson IDs, or titles.
+
+Rules:
+
+- `checkpoint_type` is `REVIEW`, `COMPLETION`, `PAUSE`, or `END_OF_SESSION`.
+- `PAUSE` and `Stop` use `PAUSE`. Session end uses `END_OF_SESSION`.
+- `completion.mark_complete` is true only when the whole current leaf was demonstrated.
+- A completed subtopic does not set `mark_complete` to true.
+- `PAUSE` and `REVIEW` must keep `mark_complete` false.
+- Score only completed leaves in `assessments`. Omit untested dimensions.
+- Put a newly completed leaf review in `pending_after_sync` until that leaf is `[x]` and `sync` has run.
+'''
+
+
 def _session_handoff() -> str:
-    return r'''## Checkpoint instructions
+    return (
+        """## Checkpoint instructions
 
-GitHub remains the source of truth. These checkpoints are the portable handoff Cursor applies to the repository. They use the existing `scripts/curriculum_retention.py` schemas. Do not invent a different JSON shape.
+GitHub remains the source of truth. Microsoft 365 Copilot produces checkpoints. Cursor applies them to the repository. They use the existing `completion`, `assessments`, and `lesson_progress` schemas. Do not invent a different JSON shape.
 
-Emit a checkpoint automatically after each subtopic, and again when the session pauses or ends.
+Emit one consolidated JSON checkpoint automatically:
+
+- `Pause` or `Stop`: `PAUSE`
+- Subtopic completed: `COMPLETION`
+- Retention review completed: `REVIEW`
+- Session ended: `END_OF_SESSION`
 
 ### COMPLETION checkpoint
 
@@ -1542,10 +1655,12 @@ Use this when a subtopic or the parent leaf has been assessed.
 
 ### PAUSE checkpoint
 
-Use this when Shemaiah pauses, stops, or the session ends mid-subtopic.
+Use this when Shemaiah says `Pause` or `Stop`.
 
 - Set `last_lesson_status` to `in_progress` if the current subtopic is unfinished, or `completed` if that subtopic was finished.
-- Keep `completion.mark_complete` false unless the whole parent leaf was demonstrated.
+- Keep `completion.mark_complete` false.
+- Include `pause_context` with concepts covered, unanswered exercises, misconceptions, next teaching action, and assessment evidence already collected.
+- If no subtopic has started, preserve the last completed subtopic and leave the next subtopic `not_determined`.
 - If the next subtopic is unknown, set `next_lesson_id` and `next_lesson_title` to null and `next_lesson_status` to `not_determined`.
 - If no retention question was scored, use `"assessments": []`.
 
@@ -1558,10 +1673,14 @@ Use this after spaced-repetition questions.
 - Scores are integers 0–2. Do not invent scores or evidence.
 - A newly completed leaf may be assessed only after its checkbox is `[x]` and `sync` has run. Put that review in `pending_after_sync`.
 
+### END_OF_SESSION checkpoint
+
+Use this when the session ends. Include completion, assessments, and lesson progress. Include `pause_context` when a subtopic is unfinished.
+
 ## End-of-session handoff
 
-When assessment evidence is sufficient, generate the Git agent handoff automatically.
-Completion, retention, and lesson progress are separate. A completed sublesson does not set `mark_complete` to true.
+When a checkpoint trigger occurs, generate the Git agent handoff automatically.
+Completion, retention, lesson progress, and pause context are separate. A completed sublesson does not set `mark_complete` to true.
 
 Produce all of the following:
 
@@ -1569,13 +1688,14 @@ Produce all of the following:
 2. Completion decision for the current **leaf** (`complete` or `not complete`).
 3. Supporting assessment evidence from observed answers only.
 4. Master Index update instructions. Tick the leaf only when that leaf's understanding was demonstrated. Otherwise leave `[ ]` unchanged.
-5. Completion JSON.
-6. Retention assessment JSON for leaves that are already complete. If none were scored, use `"assessments": []`.
-7. Lesson progress JSON for the lesson just taught.
-8. Copy-ready Cursor agent instructions containing those JSON blocks and the commands below.
+5. One consolidated checkpoint JSON block containing `checkpoint_type`, `completion`, `assessments`, `lesson_progress`, and `pause_context` when applicable.
+6. Copy-ready Cursor agent instructions containing that JSON block and the checkpoint import command.
 
 A newly completed leaf may be assessed only after its checkbox is `[x]` and `sync` has run. Put that review in `pending_after_sync` with the same item fields as `assessments`. Do not put it in the primary `assessments` array until the leaf is already complete.
 
+"""
+        + _consolidated_checkpoint_schema()
+        + """
 ### Completion JSON schema
 
 Illustrative schema, not an actual completion decision. `mark_complete` is true only when the whole leaf was demonstrated. Then `summary` is one short reminder sentence. When `mark_complete` is false, `summary` is null.
@@ -1632,24 +1752,23 @@ Illustrative schema, not the stored lesson position. Read the exact lesson conti
 
 ### Applying checkpoints via Cursor
 
-Shemaiah pastes the checkpoint handoff into Cursor. Cursor reads the repository files, validates the JSON, and applies it with the commands below. A PAUSE or subtopic COMPLETION checkpoint updates lesson progress only. It does not tick the parent leaf. A REVIEW checkpoint is passed to `assess` only for completed leaves. Cursor regenerates this snapshot afterwards. Commit or push only when Shemaiah asks.
+Shemaiah pastes the checkpoint handoff into Cursor. Cursor reads the repository files, validates the JSON, and imports it with the checkpoint command below. A PAUSE or subtopic COMPLETION checkpoint updates lesson progress and pause context only. It does not tick the parent leaf. Cursor regenerates this snapshot afterwards. Commit or push only when Shemaiah asks.
 
 ### Cursor commands
 
-On Linux/macOS, use `python3` instead of `py`. Do not pass `lesson_progress` to `assess`. Do not rewrite historical assessment records. Commit or push only when Shemaiah asks.
+On Linux/macOS, use `python3` instead of `py`. Do not pass `checkpoint_type` or `pause_context` to `lesson` or `assess`. Do not rewrite historical assessment records. Commit or push only when Shemaiah asks.
 
 ```bash
-py scripts/curriculum_retention.py lesson --check <file>
-py scripts/curriculum_retention.py lesson <file>
-py scripts/curriculum_retention.py sync
-py scripts/curriculum_retention.py assess <file>
+py scripts/curriculum_retention.py checkpoint --check <file>
+py scripts/curriculum_retention.py checkpoint <file>
 py scripts/generate_copilot_context.py
 ```
 
-`generate_copilot_context.py` regenerates `COPILOT_LEARNING_CONTEXT.md` and `COPILOT_SESSION_CONTEXT.md`.
+`checkpoint --check` validates and does not write. `checkpoint` applies a valid consolidated checkpoint, skips duplicate assessments, and regenerates session state plus both Copilot contexts.
 
-Cursor then reads the authoritative repository files, validates completion and lesson progress, updates the Master Index only when the completion decision justifies it, stores lesson progress, syncs, applies eligible assessments, validates both generated contexts, and reports the changed files and assessment records.
-'''
+Cursor then reads the authoritative repository files, validates the consolidated checkpoint, updates the Master Index only when the completion decision justifies it, stores lesson progress and pause context, syncs, applies eligible assessments, validates both generated contexts, and reports the changed files and assessment records.
+"""
+    )
 
 
 def build_session_context() -> str:
@@ -1659,6 +1778,7 @@ def build_session_context() -> str:
 def _render_session_context(data: LoadedCurriculum) -> str:
     index = data.index
     lesson = data.lesson
+    pause = data.pause
     current_id = extract_module_id(index.current_module)
     current_leaf = find_leaf(index, current_id)
     current_title = current_leaf.name if current_leaf else "—"
@@ -1733,8 +1853,8 @@ def _render_session_context(data: LoadedCurriculum) -> str:
         "",
         "## Current learning position",
         "",
-        "Derived from `Curriculum-Master-Index.md` and `CURRICULUM_LESSON_STATE.json`. "
-        "Outstanding exercises are included only when the repository records them.",
+        "Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, "
+        "and `CURRICULUM_PAUSE_STATE.json`. Outstanding exercises come from the pause record.",
         "",
         "| Field | Value |",
         "| --- | --- |",
@@ -1746,8 +1866,11 @@ def _render_session_context(data: LoadedCurriculum) -> str:
         f"| **Last completed leaf** | {index.last_completed} |",
         f"| **Completed leaves** | {progress} |",
         f"| **Exact stop point** | {learning_stop_point(lesson)} |",
-        "| **Outstanding exercises** | None recorded in the repository. |",
-        f"| **Next learning action** | {next_learning_action(lesson, bool(current_leaf and current_leaf.completed))} |",
+        f"| **Outstanding exercises** | {_pause_list_cell(pause.get('unanswered_exercises'))} |",
+        f"| **Concepts already covered** | {_pause_list_cell(pause.get('concepts_covered'))} |",
+        f"| **Misconceptions requiring reinforcement** | {_pause_list_cell(pause.get('misconceptions'))} |",
+        f"| **Exact pause/resume position** | {_pause_position_cell(pause, lesson)} |",
+        f"| **Next learning action** | {next_learning_action(lesson, bool(current_leaf and current_leaf.completed), pause)} |",
         "",
         "### Relevant prerequisites",
         "",
@@ -1766,6 +1889,10 @@ def _render_session_context(data: LoadedCurriculum) -> str:
         "```",
         "",
         f"**Parent module complete:** {parent_complete}",
+        "",
+        "---",
+        "",
+        checkpoint.format_pause_section(pause).rstrip(),
         "",
         "---",
         "",

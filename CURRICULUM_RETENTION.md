@@ -99,6 +99,8 @@ Intervals start from the **review date** (`reviewed_at`), using the classificati
 **CLI (optional):** from repo root,
 
 ```bash
+py scripts/curriculum_retention.py checkpoint --check path/to/checkpoint.json
+py scripts/curriculum_retention.py checkpoint path/to/checkpoint.json
 py scripts/curriculum_retention.py sync
 py scripts/curriculum_retention.py session
 py scripts/curriculum_retention.py assess path/to/assessment.json
@@ -108,7 +110,7 @@ py scripts/generate_copilot_context.py
 
 On Linux/macOS, use `python3` instead of `py`.
 
-`sync` adds rows for newly completed Master Index topics without removing existing tracker rows. `lesson` stores exact lesson continuation in [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json). It does not change Master Index ticks, tracker scores, or this review history.
+`sync` adds rows for newly completed Master Index topics without removing existing tracker rows. `lesson` stores exact lesson continuation in [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json). It does not change Master Index ticks, tracker scores, or this review history. `checkpoint` imports one consolidated Copilot JSON object, stores pause context in [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json), and skips duplicate assessments.
 
 ---
 

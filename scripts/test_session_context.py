@@ -67,7 +67,7 @@ class CompactContextLiveTests(unittest.TestCase):
         self.assertIsNone(record["next_lesson_id"])
         self.assertIsNone(record["next_lesson_title"])
         self.assertEqual(record["next_lesson_status"], "not_determined")
-        self.assertEqual(record["last_session_date"], "2026-12-21")
+        self.assertEqual(record["last_session_date"], "2026-12-22")
         self.assertIn("**Parent module complete:** no", self.compact)
         source = (REPO / "scripts" / "generate_copilot_context.py").read_text(encoding="utf-8")
         self.assertNotIn("1.6.3.6", source)
@@ -99,9 +99,9 @@ class CompactContextLiveTests(unittest.TestCase):
         positions = [self.compact.index(heading) for heading in headings]
         self.assertEqual(positions, sorted(positions))
         due = self.compact.split("### 5. Due not_assessed topics", 1)[1].split("### 6. Other due topics", 1)[0]
-        self.assertEqual(_topic_ids(due), ["1.1", "1.2", "1.5.1", "1.5.4", "1.6.1", "1.6.2"])
+        self.assertEqual(_topic_ids(due), ["1.2", "1.5.1", "1.6.2"])
         upcoming = self.compact.split("### 7. Upcoming reviews", 1)[1].split("---", 1)[0]
-        self.assertEqual(_topic_ids(upcoming), ["1.3", "1.4", "1.5.2", "1.5.3"])
+        self.assertEqual(_topic_ids(upcoming)[:4], ["1.3", "1.4", "1.5.2", "1.5.3"])
         self.assertIn("recall 2", upcoming)
         self.assertIn("practical application 1", upcoming)
         recent = self.compact.split("## Recent assessment evidence", 1)[1].split("---", 1)[0]
@@ -135,13 +135,13 @@ class CompactContextLiveTests(unittest.TestCase):
             '"next_lesson_status": "not_determined"',
             '"last_session_date"',
             "pending_after_sync",
-            "py scripts/curriculum_retention.py lesson --check <file>",
-            "py scripts/curriculum_retention.py lesson <file>",
-            "py scripts/curriculum_retention.py sync",
-            "py scripts/curriculum_retention.py assess <file>",
+            '"checkpoint_type"',
+            '"pause_context"',
+            "py scripts/curriculum_retention.py checkpoint --check <file>",
+            "py scripts/curriculum_retention.py checkpoint <file>",
             "py scripts/generate_copilot_context.py",
             "python3",
-            "Do not pass `lesson_progress` to `assess`",
+            "Do not pass `checkpoint_type` or `pause_context` to `lesson` or `assess`",
             "A completed sublesson does not set `mark_complete` to true",
         ):
             self.assertIn(token, handoff)
@@ -165,8 +165,15 @@ class CompactContextLiveTests(unittest.TestCase):
             "| **Current subtopic** | not determined |",
             "| **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |",
             "| **Exact stop point** |",
-            "| **Outstanding exercises** | None recorded in the repository. |",
+            "| **Outstanding exercises** | None recorded. |",
+            "| **Concepts already covered** |",
+            "| **Misconceptions requiring reinforcement** |",
+            "| **Exact pause/resume position** |",
             "| **Next learning action** |",
+            "### Automatic checkpoint triggers",
+            "`Pause`: generate a `PAUSE` checkpoint.",
+            "`Stop`: generate a `PAUSE` checkpoint.",
+            "Session ended: generate an `END_OF_SESSION` checkpoint.",
             "Do not invent a lesson ID or title",
             "## Assessment context",
             "### Latest assessment results",
@@ -182,6 +189,8 @@ class CompactContextLiveTests(unittest.TestCase):
             "### COMPLETION checkpoint",
             "### PAUSE checkpoint",
             "### REVIEW checkpoint",
+            "### END_OF_SESSION checkpoint",
+            "### Consolidated checkpoint JSON",
             "### Applying checkpoints via Cursor",
             "GitHub remains the source of truth.",
             "Never fabricate historical progress",

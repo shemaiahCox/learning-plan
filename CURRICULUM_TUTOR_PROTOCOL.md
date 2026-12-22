@@ -11,11 +11,11 @@ Preferred workflow: one paste into Copilot, one handoff back into Cursor.
 1. Open [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) for an everyday lesson. Use [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md) when you need the whole curriculum and history. The [GitHub Pages site](https://shemaiahcox.github.io/learning-plan/) publishes the Master Index, retention tracker, and compact session context.
 2. Paste the document into Microsoft 365 Copilot. The compact paste is enough when it includes the learning position, lesson continuation, completed leaves, retention priorities, and handoff schemas.
 3. Say `Continue my curriculum` to resume the exact recorded lesson. Say `Continue Module [ID]` (for example `Continue Module 1.6.3`) when you want a named Master Index leaf. The pasted context already tells Copilot to use that document and follow the Option B protocol.
-4. Complete the lesson. Copilot assesses understanding and emits a Git agent handoff automatically, including a `completion.summary` sentence when the leaf is complete and a separate `lesson_progress` object for the exact lesson.
-5. Paste that handoff into Cursor. Cursor validates topic IDs, stores lesson continuation, updates the Master Index only when a leaf is complete, then runs `sync` and `assess`.
+4. Complete the lesson, review, pause, or stop. Microsoft 365 Copilot emits **one consolidated JSON checkpoint**. Cursor applies that checkpoint to the repository.
+5. Paste that handoff into Cursor. Cursor validates the checkpoint and imports it with `py scripts/curriculum_retention.py checkpoint`.
 6. Cursor regenerates both contexts. Copy the compact file for the next session.
 
-`COPILOT_SESSION_CONTEXT.md` and `COPILOT_LEARNING_CONTEXT.md` are generated. Neither is an authoritative source. Completion stays in [Curriculum-Master-Index.md](Curriculum-Master-Index.md). Exact lesson position stays in [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json). Scores stay in [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md). History stays in [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md).
+`COPILOT_SESSION_CONTEXT.md` and `COPILOT_LEARNING_CONTEXT.md` are generated. Neither is an authoritative source. Completion stays in [Curriculum-Master-Index.md](Curriculum-Master-Index.md). Exact lesson position stays in [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json). Pause/resume details stay in [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json). Scores stay in [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md). History stays in [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md).
 
 Generate or refresh the snapshot:
 
@@ -36,6 +36,7 @@ Fetch these via GitHub **raw** URLs (or the same files in a cloned repo). Verify
 | --- | --- |
 | Session state | https://raw.githubusercontent.com/shemaiahCox/learning-plan/main/CURRICULUM_SESSION_STATE.md |
 | Lesson continuation | https://raw.githubusercontent.com/shemaiahCox/learning-plan/main/CURRICULUM_LESSON_STATE.json |
+| Pause context | https://raw.githubusercontent.com/shemaiahCox/learning-plan/main/CURRICULUM_PAUSE_STATE.json |
 | Retention tracker | https://raw.githubusercontent.com/shemaiahCox/learning-plan/main/CURRICULUM_RETENTION.md |
 | Master Index | https://raw.githubusercontent.com/shemaiahCox/learning-plan/main/Curriculum-Master-Index.md |
 | Review log | https://raw.githubusercontent.com/shemaiahCox/learning-plan/main/CURRICULUM_REVIEW_LOG.md |
@@ -50,13 +51,13 @@ On disk the Master Index is `Curriculum-Master-Index.md` (kebab-case). Topic IDs
 ## Synchronisation checklist (start of every lesson)
 
 0. Prefer a pasted [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) when it contains the position, lesson, completed leaves, and retention priorities. Use [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md) for the full curriculum and history. Otherwise retrieve the files below.
-1. Retrieve [CURRICULUM_SESSION_STATE.md](CURRICULUM_SESSION_STATE.md) and [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json) (module position and exact lesson).
+1. Retrieve [CURRICULUM_SESSION_STATE.md](CURRICULUM_SESSION_STATE.md), [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json), and [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json) (module position, exact lesson, and pause/resume context).
 2. Retrieve [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md) (scoring rules and tracker).
 3. Retrieve [Curriculum-Master-Index.md](Curriculum-Master-Index.md) when you need summaries or tick state.
 4. **Verify** retrieved files mention curriculum topic IDs, learning position, and retention protocol **Option B v2**.
 5. **Never** treat [AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md) or [README.md](README.md) as the curriculum tracker or completion record.
 6. Read **learning position** from session state or Master Index (current, next, last completed).
-7. Read **Exact Lesson Continuation State** for the last lesson and the next lesson, when one is recorded.
+7. Read **Exact Lesson Continuation State** for the last lesson and the next lesson, when one is recorded. Read the pause record for concepts covered, unanswered exercises, misconceptions, and the next teaching action.
 8. Offer a **brief, skippable** refresher tied to the current or last-completed module.
 9. Select **2–3 historical revision topics** from **completed** modules, including topics **unrelated** to today’s lesson.
 10. **Prioritise** overdue topics, `needs_reinforcement`, then spaced `not_assessed` / due items.
@@ -77,19 +78,40 @@ When Shemaiah pastes the compact session context and says **Continue** or **Cont
 
 1. Identify the current Master Index leaf.
 2. Read the exact lesson continuation state.
-3. Resume from the recorded next lesson if `next_lesson_id` and `next_lesson_title` are known.
-4. If the next lesson is unknown (`next_lesson_status` is `not_determined`), explain the last completed lesson and determine the next appropriate lesson from the verified Master Index leaves in the paste, or ask Shemaiah. Do not invent a lesson ID or title.
+3. Resume from the recorded next lesson if `next_lesson_id` and `next_lesson_title` are known. If the pause record shows an unfinished subtopic, continue that subtopic from the recorded concepts, exercises, and next teaching action.
+4. If the next lesson is unknown (`next_lesson_status` is `not_determined`), explain the last completed lesson and determine the next appropriate lesson from the verified Master Index leaves in the paste, or ask Shemaiah. Do not invent a lesson ID or title. If no subtopic has started, preserve the last completed subtopic and leave the next subtopic undetermined.
 5. Provide a brief, skippable refresher.
 6. Ask 2–3 historical review questions from completed topics.
 7. Teach interactively.
 8. Assess only demonstrated understanding. Score recall, technical reasoning, and practical application only when tested.
-9. Generate the completion, retention, and lesson-progress handoff automatically.
+9. Generate one consolidated checkpoint automatically.
 
 Treat the pasted compact context as the primary session context. Do not require additional instructions when it contains the tutor protocol, learning position, assessment context, retention context, and checkpoint schemas. GitHub remains the source of truth.
 
 `Continue Module [ID]` still starts that Master Index leaf. When the ID is the module in the lesson continuation state, resume at the recorded next lesson.
 
 Completing a sublesson never marks the parent Master Index leaf complete. Do not add a Master Index row for a sublesson such as `1.6.3.6`.
+
+## Automatic checkpoint triggers
+
+Microsoft 365 Copilot produces checkpoints. Cursor applies them. Every checkpoint is one JSON object with `checkpoint_type`, `completion`, `assessments`, `lesson_progress`, and `pause_context` when applicable.
+
+| Learner action or event | Checkpoint type |
+| --- | --- |
+| `Continue` / `Continue my curriculum` | Resume only. Do not emit a checkpoint merely because the session started. |
+| `Pause` | `PAUSE` |
+| `Stop` | `PAUSE` |
+| Subtopic completed | `COMPLETION` |
+| Retention review completed | `REVIEW` |
+| Session ended | `END_OF_SESSION` |
+
+On `Pause` or `Stop`:
+
+- Preserve the current module and subtopic.
+- Record whether the subtopic is `in_progress` or `completed`.
+- Record concepts already covered, unanswered exercises, misconceptions requiring reinforcement, the exact next teaching action, and assessment evidence already collected.
+- Do not mark incomplete topics as completed.
+- If no subtopic has started, preserve the last completed subtopic and leave the next subtopic undetermined.
 
 ---
 
@@ -118,6 +140,7 @@ Score only dimensions you actually tested (each **0–2**):
 - **Never** change Master Index `[x]` / `[ ]` or AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md phase checkboxes based on retention.
 - An operator or agent runs `assess` and commits; the review log is **append-only**.
 - Lesson continuation is a separate `lesson_progress` object. It is not an assessment and it does not tick the Master Index.
+- Pause details belong in `pause_context`. Cursor stores them in `CURRICULUM_PAUSE_STATE.json`.
 
 Example lesson-progress payload after a completed sublesson whose next lesson is not yet known:
 
@@ -161,12 +184,23 @@ Example complete assessment payload:
 ## Maintainer commands (repo root)
 
 ```bash
+py scripts/curriculum_retention.py checkpoint --check checkpoint.json
+py scripts/curriculum_retention.py checkpoint checkpoint.json
 py scripts/curriculum_retention.py sync
 py scripts/curriculum_retention.py session
 py scripts/curriculum_retention.py assess assessment.json
 py scripts/curriculum_retention.py lesson lesson_progress.json
 py scripts/generate_copilot_context.py
 ```
+
+Import a consolidated Copilot checkpoint with:
+
+```bash
+py scripts/curriculum_retention.py checkpoint --check checkpoint.json
+py scripts/curriculum_retention.py checkpoint checkpoint.json
+```
+
+`checkpoint --check` validates and does not write. Do not pass `checkpoint_type` or `pause_context` to `lesson` or `assess`.
 
 `session` regenerates [CURRICULUM_SESSION_STATE.md](CURRICULUM_SESSION_STATE.md) without modifying the Master Index, retention tracker, review log, or lesson state. `lesson` updates lesson state only, then regenerates session state and both Copilot contexts. `sync` and `assess` also regenerate session state after they run. Those commands also regenerate [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) and [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md).
 

@@ -4,8 +4,8 @@
 > This file is the full audit snapshot for Microsoft 365 Copilot. Authoritative sources remain the Master Index, lesson continuation state, retention tracker, and review log.
 > Everyday paste: `COPILOT_SESSION_CONTEXT.md`.
 
-**Generated at:** 2026-12-22 14:24:17 UTC  
-**Source fingerprint:** `e2a070f38756ad409b3577223305f4f4cfb43a826cbbda3afd42458bb2faefa9`  
+**Generated at:** 2026-12-22 14:33:04 UTC  
+**Source fingerprint:** `8fd8e12c29d582f566c99d62f007d435aa8d0208e302f811236eb896f3e325f7`  
 **Retention protocol version:** Option B v2
 
 ### Source files
@@ -17,6 +17,7 @@
 | `CURRICULUM_REVIEW_LOG.md` | Append-only assessment history |
 | `CURRICULUM_SESSION_STATE.md` | Generated session snapshot and timestamp |
 | `CURRICULUM_LESSON_STATE.json` | Exact lesson continuation inside the current leaf |
+| `CURRICULUM_PAUSE_STATE.json` | Pause and resume context |
 | `CURRICULUM_TUTOR_PROTOCOL.md` | Option B teaching workflow |
 
 ---
@@ -38,6 +39,7 @@ Repository: https://github.com/shemaiahCox/learning-plan
 
 - **Curriculum Master Index** (`Curriculum-Master-Index.md`) is authoritative for topic IDs, completion `[x]` / `[ ]`, summaries, learning position, and progress.
 - **Lesson continuation** (`CURRICULUM_LESSON_STATE.json`) is authoritative for the exact lesson inside the current leaf. It does not change leaf completion.
+- **Pause context** (`CURRICULUM_PAUSE_STATE.json`) is authoritative for pause/resume details. It does not change leaf completion or retention scores.
 - **Retention tracker** (`CURRICULUM_RETENTION.md`) is authoritative for current mastery and review dates.
 - **Review log** (`CURRICULUM_REVIEW_LOG.md`) is append-only assessment history.
 - This generated file is **not** authoritative. If it conflicts with those sources, say so and follow the sources.
@@ -128,6 +130,37 @@ Generated from `CURRICULUM_LESSON_STATE.json`. Lesson position is separate from 
 | **Last lesson status** | completed |
 | **Next lesson** | not determined |
 | **Last learning session** | 2026-12-22 |
+
+---
+
+## Pause and resume context
+
+Generated from `CURRICULUM_PAUSE_STATE.json`. This is the authoritative pause record. Copilot output is not stored until Cursor imports a checkpoint.
+
+| Field | Value |
+| --- | --- |
+| **Paused** | no |
+| **Checkpoint type** | — |
+| **Paused at** | — |
+| **Module** | `1.6.3` |
+| **Lesson** | `1.6.3.6` Class Inheritance Using extends (completed) |
+| **Next teaching action** | none recorded |
+
+### Concepts already covered
+
+_None recorded._
+
+### Unanswered exercises
+
+_None recorded._
+
+### Misconceptions requiring reinforcement
+
+_None recorded._
+
+### Assessment evidence already collected
+
+_None recorded._
 
 ---
 
@@ -600,25 +633,19 @@ Never mark an incomplete module as complete. Never treat a completed sublesson a
 
 When Cursor receives a handoff:
 
-1. Read the latest authoritative repository files, including `CURRICULUM_LESSON_STATE.json`.
-2. Validate the requested topic IDs against Master Index **leaves**.
-3. Validate the completion decision and evidence.
-4. Confirm that any completion target is a leaf, not a parent grouping or `Phase complete` row.
-5. Validate `lesson_progress` before writing. `module_id` must be a leaf. `last_lesson_id` is that leaf or a sublesson under it. When `next_lesson_id` is null, `next_lesson_title` is null and `next_lesson_status` is `not_determined`. Do not invent the next lesson.
-6. Update the Master Index only where the completion assessment shows the **leaf** is complete. A completed sublesson does not tick the parent leaf.
-7. When ticking a leaf, use Copilot's `completion.summary` as the Master Index reminder. Cursor writes a fallback summary only if that field is missing.
-8. Preserve existing completion states and hierarchy. Do not renumber modules.
-9. Store lesson continuation with `py scripts/curriculum_retention.py lesson --check <file>` and then `py scripts/curriculum_retention.py lesson <file>`. Skip this when the handoff has no `lesson_progress`. The lesson command does not change completion, scores, or review history.
-10. Run `py scripts/curriculum_retention.py sync`.
-11. Run `py scripts/curriculum_retention.py assess` using the supplied JSON when the `assessments` array is non-empty. On Linux/macOS use `python3` instead of `py`. Do not pass `lesson_progress` to `assess`.
-12. Validate the generated tracker, review log, lesson state, and session state.
-13. Run `py scripts/generate_copilot_context.py` (also happens automatically after `lesson`, `sync`, `assess`, and `session`).
-14. Report all changes.
-15. Commit only after successful validation, and only when the learner asked to commit or push.
+1. Read the latest authoritative repository files, including `CURRICULUM_LESSON_STATE.json` and `CURRICULUM_PAUSE_STATE.json`.
+2. Save the consolidated checkpoint JSON to a file.
+3. Run `py scripts/curriculum_retention.py checkpoint --check <file>`. If validation fails, stop.
+4. Run `py scripts/curriculum_retention.py checkpoint <file>`.
+5. Confirm `py scripts/generate_copilot_context.py --check` succeeds.
+6. Report all changes, including pause context and any skipped duplicate assessments.
+7. Commit only after successful validation, and only when the learner asked to commit or push.
 
 Use the actual command-line interface supported by `scripts/curriculum_retention.py`:
 
 ```bash
+py scripts/curriculum_retention.py checkpoint --check path/to/checkpoint.json
+py scripts/curriculum_retention.py checkpoint path/to/checkpoint.json
 py scripts/curriculum_retention.py sync
 py scripts/curriculum_retention.py session
 py scripts/curriculum_retention.py assess path/to/assessment.json
@@ -626,8 +653,8 @@ py scripts/curriculum_retention.py lesson path/to/lesson_progress.json
 py scripts/generate_copilot_context.py
 ```
 
-Do not guess command arguments. `assess` and `lesson` read a JSON file path, or stdin if no file is given. `lesson --check` validates and does not write.
+Do not guess command arguments. `checkpoint`, `assess`, and `lesson` read a JSON file path, or stdin if no file is given. `checkpoint --check` validates and does not write. Do not pass `checkpoint_type` or `pause_context` to `lesson` or `assess`.
 
 If a validation fails, stop and report the problem. Do not apply a partial silent update.
 
-Retention `assess` accepts only completed leaves. Order is: validate completion and lesson_progress → Master Index tick (if justified) → `lesson` → `sync` → `assess`.
+The checkpoint importer updates the Master Index only when `completion.mark_complete` is true for the current leaf. A completed sublesson does not tick the parent leaf. Duplicate assessments are skipped.

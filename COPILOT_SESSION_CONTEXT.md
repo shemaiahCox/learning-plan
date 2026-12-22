@@ -3,8 +3,8 @@
 > **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.
 > Preferred paste for a new Microsoft 365 Copilot conversation. The full audit snapshot remains `COPILOT_LEARNING_CONTEXT.md`.
 
-**Generated at:** 2026-12-22 14:24:17 UTC  
-**Source fingerprint:** `e2a070f38756ad409b3577223305f4f4cfb43a826cbbda3afd42458bb2faefa9`  
+**Generated at:** 2026-12-22 14:33:04 UTC  
+**Source fingerprint:** `8fd8e12c29d582f566c99d62f007d435aa8d0208e302f811236eb896f3e325f7`  
 **Retention protocol version:** Option B v2
 
 ---
@@ -63,10 +63,25 @@ A total of 0–6 exists only when all three dimensions are scored in the same re
 
 ### Pause and resume
 
-- If Shemaiah says pause, stop, or the session ends before the current subtopic is finished, emit a PAUSE checkpoint and stop teaching.
-- On resume, continue the unfinished subtopic when `last_lesson_status` is `in_progress`.
+- If Shemaiah says `Pause` or `Stop`, emit a PAUSE checkpoint and stop teaching.
+- Preserve the current module and subtopic. Record whether the subtopic is `in_progress` or `completed`.
+- Record concepts already covered, unanswered exercises, misconceptions requiring reinforcement, the exact next teaching action, and assessment evidence already collected.
+- If no subtopic has started, preserve the last completed subtopic and leave the next subtopic `not_determined`.
+- Do not mark incomplete topics as completed.
+- On resume, continue the unfinished subtopic when `last_lesson_status` is `in_progress`, using the recorded pause context.
 - When the last subtopic is `completed` and the next subtopic is `not_determined`, state where learning stopped and determine the next action without inventing an ID.
-- After each subtopic, emit a JSON checkpoint automatically. Do not wait to be asked.
+
+### Automatic checkpoint triggers
+
+Emit exactly one consolidated JSON checkpoint. Do not wait to be asked.
+
+- `Continue` or `Continue my curriculum`: resume from the exact recorded learning position. Do not emit a checkpoint merely because the session started.
+- `Pause`: generate a `PAUSE` checkpoint.
+- `Stop`: generate a `PAUSE` checkpoint.
+- Subtopic completed: generate a `COMPLETION` checkpoint.
+- Retention review completed: generate a `REVIEW` checkpoint.
+- Session ended: generate an `END_OF_SESSION` checkpoint.
+- After each subtopic, emit a JSON checkpoint automatically.
 
 ### Continue my curriculum
 
@@ -78,7 +93,7 @@ A completed sublesson does not complete the parent Master Index leaf.
 
 ## Current learning position
 
-Derived from `Curriculum-Master-Index.md` and `CURRICULUM_LESSON_STATE.json`. Outstanding exercises are included only when the repository records them.
+Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, and `CURRICULUM_PAUSE_STATE.json`. Outstanding exercises come from the pause record.
 
 | Field | Value |
 | --- | --- |
@@ -90,7 +105,10 @@ Derived from `Curriculum-Master-Index.md` and `CURRICULUM_LESSON_STATE.json`. Ou
 | **Last completed leaf** | `1.6.2` Constructors |
 | **Completed leaves** | 10 |
 | **Exact stop point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-22. Next subtopic: not determined. |
-| **Outstanding exercises** | None recorded in the repository. |
+| **Outstanding exercises** | None recorded. |
+| **Concepts already covered** | None recorded. |
+| **Misconceptions requiring reinforcement** | None recorded. |
+| **Exact pause/resume position** | No active pause. Last recorded lesson `1.6.3.6` Class Inheritance Using extends (completed). |
 | **Next learning action** | The last recorded subtopic `1.6.3.6` Class Inheritance Using extends is completed, and the next subtopic is not determined. Stay inside `1.6.3` Classes. Ask Shemaiah for the next lesson, or choose the next appropriate lesson from verified material. Do not invent a lesson ID or title, and do not start the next Master Index leaf while this leaf is incomplete. |
 
 ### Relevant prerequisites
@@ -121,6 +139,37 @@ Stored record from `CURRICULUM_LESSON_STATE.json`. Do not invent a next lesson. 
 ```
 
 **Parent module complete:** no
+
+---
+
+## Pause and resume context
+
+Generated from `CURRICULUM_PAUSE_STATE.json`. This is the authoritative pause record. Copilot output is not stored until Cursor imports a checkpoint.
+
+| Field | Value |
+| --- | --- |
+| **Paused** | no |
+| **Checkpoint type** | — |
+| **Paused at** | — |
+| **Module** | `1.6.3` |
+| **Lesson** | `1.6.3.6` Class Inheritance Using extends (completed) |
+| **Next teaching action** | none recorded |
+
+### Concepts already covered
+
+_None recorded._
+
+### Unanswered exercises
+
+_None recorded._
+
+### Misconceptions requiring reinforcement
+
+_None recorded._
+
+### Assessment evidence already collected
+
+_None recorded._
 
 ---
 
@@ -256,9 +305,14 @@ A short selection from the review log. This is not the full append-only history.
 
 ## Checkpoint instructions
 
-GitHub remains the source of truth. These checkpoints are the portable handoff Cursor applies to the repository. They use the existing `scripts/curriculum_retention.py` schemas. Do not invent a different JSON shape.
+GitHub remains the source of truth. Microsoft 365 Copilot produces checkpoints. Cursor applies them to the repository. They use the existing `completion`, `assessments`, and `lesson_progress` schemas. Do not invent a different JSON shape.
 
-Emit a checkpoint automatically after each subtopic, and again when the session pauses or ends.
+Emit one consolidated JSON checkpoint automatically:
+
+- `Pause` or `Stop`: `PAUSE`
+- Subtopic completed: `COMPLETION`
+- Retention review completed: `REVIEW`
+- Session ended: `END_OF_SESSION`
 
 ### COMPLETION checkpoint
 
@@ -270,10 +324,12 @@ Use this when a subtopic or the parent leaf has been assessed.
 
 ### PAUSE checkpoint
 
-Use this when Shemaiah pauses, stops, or the session ends mid-subtopic.
+Use this when Shemaiah says `Pause` or `Stop`.
 
 - Set `last_lesson_status` to `in_progress` if the current subtopic is unfinished, or `completed` if that subtopic was finished.
-- Keep `completion.mark_complete` false unless the whole parent leaf was demonstrated.
+- Keep `completion.mark_complete` false.
+- Include `pause_context` with concepts covered, unanswered exercises, misconceptions, next teaching action, and assessment evidence already collected.
+- If no subtopic has started, preserve the last completed subtopic and leave the next subtopic `not_determined`.
 - If the next subtopic is unknown, set `next_lesson_id` and `next_lesson_title` to null and `next_lesson_status` to `not_determined`.
 - If no retention question was scored, use `"assessments": []`.
 
@@ -286,10 +342,14 @@ Use this after spaced-repetition questions.
 - Scores are integers 0–2. Do not invent scores or evidence.
 - A newly completed leaf may be assessed only after its checkbox is `[x]` and `sync` has run. Put that review in `pending_after_sync`.
 
+### END_OF_SESSION checkpoint
+
+Use this when the session ends. Include completion, assessments, and lesson progress. Include `pause_context` when a subtopic is unfinished.
+
 ## End-of-session handoff
 
-When assessment evidence is sufficient, generate the Git agent handoff automatically.
-Completion, retention, and lesson progress are separate. A completed sublesson does not set `mark_complete` to true.
+When a checkpoint trigger occurs, generate the Git agent handoff automatically.
+Completion, retention, lesson progress, and pause context are separate. A completed sublesson does not set `mark_complete` to true.
 
 Produce all of the following:
 
@@ -297,12 +357,60 @@ Produce all of the following:
 2. Completion decision for the current **leaf** (`complete` or `not complete`).
 3. Supporting assessment evidence from observed answers only.
 4. Master Index update instructions. Tick the leaf only when that leaf's understanding was demonstrated. Otherwise leave `[ ]` unchanged.
-5. Completion JSON.
-6. Retention assessment JSON for leaves that are already complete. If none were scored, use `"assessments": []`.
-7. Lesson progress JSON for the lesson just taught.
-8. Copy-ready Cursor agent instructions containing those JSON blocks and the commands below.
+5. One consolidated checkpoint JSON block containing `checkpoint_type`, `completion`, `assessments`, `lesson_progress`, and `pause_context` when applicable.
+6. Copy-ready Cursor agent instructions containing that JSON block and the checkpoint import command.
 
 A newly completed leaf may be assessed only after its checkbox is `[x]` and `sync` has run. Put that review in `pending_after_sync` with the same item fields as `assessments`. Do not put it in the primary `assessments` array until the leaf is already complete.
+
+### Consolidated checkpoint JSON
+
+Every checkpoint is one JSON object. Keep the existing `completion`, `assessments`, and `lesson_progress` schemas. Include `pause_context` for `PAUSE`, and for `END_OF_SESSION` when a subtopic is unfinished.
+
+```json
+{
+  "checkpoint_type": "PAUSE",
+  "completion": {
+    "topic_id": "CURRENT_LEAF_ID",
+    "mark_complete": false,
+    "summary": null,
+    "evidence": "Observed assessment evidence"
+  },
+  "assessments": [],
+  "lesson_progress": {
+    "module_id": "CURRENT_LEAF_ID",
+    "last_lesson_id": "CURRENT_LEAF_ID.SUBLESSON",
+    "last_lesson_title": "Actual lesson title",
+    "last_lesson_status": "in_progress",
+    "next_lesson_id": null,
+    "next_lesson_title": null,
+    "next_lesson_status": "not_determined",
+    "last_session_date": "YYYY-MM-DD"
+  },
+  "pause_context": {
+    "module_id": "CURRENT_LEAF_ID",
+    "lesson_id": "CURRENT_LEAF_ID.SUBLESSON",
+    "lesson_title": "Actual lesson title",
+    "lesson_status": "in_progress",
+    "concepts_covered": ["Concept actually taught"],
+    "unanswered_exercises": ["Exercise still unanswered"],
+    "misconceptions": ["Misconception that still needs reinforcement"],
+    "next_teaching_action": "Exact next teaching action on resume",
+    "assessment_evidence": ["Observed answer already collected"]
+  }
+}
+```
+
+This is an illustrative schema example, not the learner's current position. Use empty arrays when a pause list has no items. Do not invent concepts, exercises, scores, lesson IDs, or titles.
+
+Rules:
+
+- `checkpoint_type` is `REVIEW`, `COMPLETION`, `PAUSE`, or `END_OF_SESSION`.
+- `PAUSE` and `Stop` use `PAUSE`. Session end uses `END_OF_SESSION`.
+- `completion.mark_complete` is true only when the whole current leaf was demonstrated.
+- A completed subtopic does not set `mark_complete` to true.
+- `PAUSE` and `REVIEW` must keep `mark_complete` false.
+- Score only completed leaves in `assessments`. Omit untested dimensions.
+- Put a newly completed leaf review in `pending_after_sync` until that leaf is `[x]` and `sync` has run.
 
 ### Completion JSON schema
 
@@ -360,20 +468,18 @@ Illustrative schema, not the stored lesson position. Read the exact lesson conti
 
 ### Applying checkpoints via Cursor
 
-Shemaiah pastes the checkpoint handoff into Cursor. Cursor reads the repository files, validates the JSON, and applies it with the commands below. A PAUSE or subtopic COMPLETION checkpoint updates lesson progress only. It does not tick the parent leaf. A REVIEW checkpoint is passed to `assess` only for completed leaves. Cursor regenerates this snapshot afterwards. Commit or push only when Shemaiah asks.
+Shemaiah pastes the checkpoint handoff into Cursor. Cursor reads the repository files, validates the JSON, and imports it with the checkpoint command below. A PAUSE or subtopic COMPLETION checkpoint updates lesson progress and pause context only. It does not tick the parent leaf. Cursor regenerates this snapshot afterwards. Commit or push only when Shemaiah asks.
 
 ### Cursor commands
 
-On Linux/macOS, use `python3` instead of `py`. Do not pass `lesson_progress` to `assess`. Do not rewrite historical assessment records. Commit or push only when Shemaiah asks.
+On Linux/macOS, use `python3` instead of `py`. Do not pass `checkpoint_type` or `pause_context` to `lesson` or `assess`. Do not rewrite historical assessment records. Commit or push only when Shemaiah asks.
 
 ```bash
-py scripts/curriculum_retention.py lesson --check <file>
-py scripts/curriculum_retention.py lesson <file>
-py scripts/curriculum_retention.py sync
-py scripts/curriculum_retention.py assess <file>
+py scripts/curriculum_retention.py checkpoint --check <file>
+py scripts/curriculum_retention.py checkpoint <file>
 py scripts/generate_copilot_context.py
 ```
 
-`generate_copilot_context.py` regenerates `COPILOT_LEARNING_CONTEXT.md` and `COPILOT_SESSION_CONTEXT.md`.
+`checkpoint --check` validates and does not write. `checkpoint` applies a valid consolidated checkpoint, skips duplicate assessments, and regenerates session state plus both Copilot contexts.
 
-Cursor then reads the authoritative repository files, validates completion and lesson progress, updates the Master Index only when the completion decision justifies it, stores lesson progress, syncs, applies eligible assessments, validates both generated contexts, and reports the changed files and assessment records.
+Cursor then reads the authoritative repository files, validates the consolidated checkpoint, updates the Master Index only when the completion decision justifies it, stores lesson progress and pause context, syncs, applies eligible assessments, validates both generated contexts, and reports the changed files and assessment records.
