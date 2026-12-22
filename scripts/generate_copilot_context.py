@@ -425,7 +425,7 @@ Repository: https://github.com/shemaiahCox/learning-plan
 - **Retention tracker** (`CURRICULUM_RETENTION.md`) is authoritative for current mastery and review dates.
 - **Review log** (`CURRICULUM_REVIEW_LOG.md`) is append-only assessment history.
 - This generated file is **not** authoritative. If it conflicts with those sources, say so and follow the sources.
-- Never use README roadmap phase checkboxes as curriculum completion state.
+- Never use AI Software Systems Engineer Roadmap phase checkboxes as curriculum completion state.
 - Completing a sublesson does not mark the parent Master Index leaf complete.
 
 ### Teaching protocol

@@ -1,8 +1,8 @@
 # Curriculum Master Index
 
-Knowledge companion to the [AI Software Systems Engineer Roadmap](README.md). Study happens elsewhere; this file records **what you learned**, **what’s next**, and short **reminders**. It does **not** block roadmap checkboxes.
+Knowledge companion to the [AI Software Systems Engineer Roadmap](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md). Study happens elsewhere; this file records **what you learned**, **what’s next**, and short **reminders**. It does **not** block roadmap checkboxes.
 
-**Topic IDs:** `Phase.Module.Submodule` in the Topic column (e.g. `1.6.2` Constructors). **Roadmap** = optional [README](README.md) build phase link; `—` = none.
+**Topic IDs:** `Phase.Module.Submodule` in the Topic column (e.g. `1.6.2` Constructors). **Roadmap** = optional [career roadmap](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md) build phase link; `—` = none.
 
 **Progress:** 10 topics completed (count `x` in **Status**, excluding phase-complete rows).
 
@@ -71,7 +71,7 @@ Update whenever you tick a topic (so you or an AI can resume exactly here).
 
 | Status | Topic | Summary | Roadmap |
 | :---: | --- | --- | --- |
-| [ ] | `2.1` Big O Notation | — | [Phase 2 — Performance](README.md#phase-2-performance) |
+| [ ] | `2.1` Big O Notation | — | [Phase 2 — Performance](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-2-performance) |
 | [ ] | `2.2` Arrays | — | — |
 | [ ] | `2.3` Hash Tables | — | — |
 | [ ] | `2.4` Stacks & Queues | — | — |
@@ -88,21 +88,21 @@ Update whenever you tick a topic (so you or an AI can resume exactly here).
 
 | Status | Topic | Summary | Roadmap |
 | :---: | --- | --- | --- |
-| [ ] | `3.1` Data Composition | — | [Phase 1 — Application architecture](README.md#phase-1-application-architecture) |
+| [ ] | `3.1` Data Composition | — | [Phase 1 — Application architecture](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-1-application-architecture) |
 | [ ] | `3.2` SQL Fundamentals | — | — |
 | [ ] | `3.3` SELECT Statements | — | — |
 | [ ] | `3.4` Filtering & Sorting | — | — |
 | [ ] | `3.5` Joins | — | — |
 | [ ] | `3.6` Aggregations | — | — |
 | [ ] | `3.7` Subqueries | — | — |
-| [ ] | `3.8` Indexes | — | [Phase 2 — Performance](README.md#phase-2-performance) |
+| [ ] | `3.8` Indexes | — | [Phase 2 — Performance](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-2-performance) |
 | [ ] | `3.9` Transactions | — | — |
 | [ ] | `3.10` Isolation Levels | — | — |
-| [ ] | `3.11` Query Optimisation | — | [Phase 2 — Performance](README.md#phase-2-performance) |
-| [ ] | `3.12` Database Design | — | [Phase 1 — Application architecture](README.md#phase-1-application-architecture) |
-| [ ] | `3.13` Data Quality | — | [Phase 1 — Application architecture](README.md#phase-1-application-architecture) |
+| [ ] | `3.11` Query Optimisation | — | [Phase 2 — Performance](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-2-performance) |
+| [ ] | `3.12` Database Design | — | [Phase 1 — Application architecture](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-1-application-architecture) |
+| [ ] | `3.13` Data Quality | — | [Phase 1 — Application architecture](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-1-application-architecture) |
 | [ ] | `3.14` Concurrency & Locking | — | — |
-| [ ] | `3.15` Data at Scale | — | [Phase 1 — Application architecture](README.md#phase-1-application-architecture) |
+| [ ] | `3.15` Data at Scale | — | [Phase 1 — Application architecture](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-1-application-architecture) |
 | [ ] | Phase complete | All leaf topics above checked. | — |
 
 ---
@@ -136,7 +136,7 @@ Update whenever you tick a topic (so you or an AI can resume exactly here).
 | [ ] | `5.4` OOP Fundamentals | — | — |
 | [ ] | `5.5` Packages & Virtual Environments | — | — |
 | [ ] | `5.6` AsyncIO | — | — |
-| [ ] | `5.7` Testing | — | [Phase 1 — Application architecture](README.md#phase-1-application-architecture) |
+| [ ] | `5.7` Testing | — | [Phase 1 — Application architecture](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-1-application-architecture) |
 | [ ] | `5.8` FastAPI | — | — |
 | [ ] | `5.9` Production Python | — | — |
 | [ ] | Phase complete | All leaf topics above checked. | — |
@@ -149,14 +149,14 @@ Update whenever you tick a topic (so you or an AI can resume exactly here).
 | :---: | --- | --- | --- |
 | [ ] | `6.1` HTTP Fundamentals | — | — |
 | [ ] | `6.2` REST APIs | — | — |
-| [ ] | `6.3` Authentication | — | [Phase 1 — Application architecture](README.md#phase-1-application-architecture) |
-| [ ] | `6.4` Authorization | — | [Phase 1 — Application architecture](README.md#phase-1-application-architecture) |
+| [ ] | `6.3` Authentication | — | [Phase 1 — Application architecture](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-1-application-architecture) |
+| [ ] | `6.4` Authorization | — | [Phase 1 — Application architecture](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-1-application-architecture) |
 | [ ] | `6.5` Sessions & Cookies | — | — |
-| [ ] | `6.6` JWT | — | [Phase 1 — Application architecture](README.md#phase-1-application-architecture) |
-| [ ] | `6.7` OAuth | — | [Phase 1 — Application architecture](README.md#phase-1-application-architecture) |
-| [ ] | `6.8` Caching | — | [Phase 2 — Performance](README.md#phase-2-performance) |
-| [ ] | `6.9` Message Queues | — | [Phase 6 — Integration](README.md#phase-6-integration) |
-| [ ] | `6.10` Event-Driven Architecture | — | [Phase 6 — Integration](README.md#phase-6-integration) |
+| [ ] | `6.6` JWT | — | [Phase 1 — Application architecture](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-1-application-architecture) |
+| [ ] | `6.7` OAuth | — | [Phase 1 — Application architecture](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-1-application-architecture) |
+| [ ] | `6.8` Caching | — | [Phase 2 — Performance](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-2-performance) |
+| [ ] | `6.9` Message Queues | — | [Phase 6 — Integration](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-6-integration) |
+| [ ] | `6.10` Event-Driven Architecture | — | [Phase 6 — Integration](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-6-integration) |
 | [ ] | Phase complete | All leaf topics above checked. | — |
 
 ---
@@ -165,7 +165,7 @@ Update whenever you tick a topic (so you or an AI can resume exactly here).
 
 | Status | Topic | Summary | Roadmap |
 | :---: | --- | --- | --- |
-| [ ] | `7.1` Scalability | — | [Phase 2 — Performance](README.md#phase-2-performance) |
+| [ ] | `7.1` Scalability | — | [Phase 2 — Performance](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-2-performance) |
 | [ ] | `7.2` Load Balancing | — | — |
 | [ ] | `7.3` Distributed Systems | — | — |
 | [ ] | `7.4` CAP Theorem | — | — |
@@ -180,14 +180,14 @@ Update whenever you tick a topic (so you or an AI can resume exactly here).
 
 | Status | Topic | Summary | Roadmap |
 | :---: | --- | --- | --- |
-| [ ] | `8.1` Docker | — | [Phase 3 — Azure](README.md#phase-3-azure) |
-| [ ] | `8.2` Containers | — | [Phase 3 — Azure](README.md#phase-3-azure) |
-| [ ] | `8.3` Azure Fundamentals | — | [Phase 3 — Azure](README.md#phase-3-azure) |
-| [ ] | `8.4` Azure Identity | — | [Phase 3 — Azure](README.md#phase-3-azure) |
+| [ ] | `8.1` Docker | — | [Phase 3 — Azure](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-3-azure) |
+| [ ] | `8.2` Containers | — | [Phase 3 — Azure](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-3-azure) |
+| [ ] | `8.3` Azure Fundamentals | — | [Phase 3 — Azure](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-3-azure) |
+| [ ] | `8.4` Azure Identity | — | [Phase 3 — Azure](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-3-azure) |
 | [ ] | `8.5` Azure Functions | — | — |
-| [ ] | `8.6` Azure Container Apps | — | [Phase 3 — Azure](README.md#phase-3-azure) |
+| [ ] | `8.6` Azure Container Apps | — | [Phase 3 — Azure](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-3-azure) |
 | [ ] | `8.7` Azure AI Search | — | — |
-| [ ] | `8.8` Infrastructure as Code | — | [Phase 4 — Delivery](README.md#phase-4-delivery) |
+| [ ] | `8.8` Infrastructure as Code | — | [Phase 4 — Delivery](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-4-delivery) |
 | [ ] | Phase complete | All leaf topics above checked. | — |
 
 ---
@@ -196,16 +196,16 @@ Update whenever you tick a topic (so you or an AI can resume exactly here).
 
 | Status | Topic | Summary | Roadmap |
 | :---: | --- | --- | --- |
-| [ ] | `9.1` LLM Fundamentals | — | [Phase 5 — AI](README.md#phase-5-ai) |
-| [ ] | `9.2` Prompt Engineering | — | [Phase 5 — AI](README.md#phase-5-ai) |
-| [ ] | `9.3` Document Preparation | — | [Phase 5 — AI](README.md#phase-5-ai) |
-| [ ] | `9.4` Embeddings | — | [Phase 5 — AI](README.md#phase-5-ai) |
-| [ ] | `9.5` Vector Search | — | [Phase 5 — AI](README.md#phase-5-ai) |
-| [ ] | `9.6` RAG | — | [Phase 5 — AI](README.md#phase-5-ai) |
-| [ ] | `9.7` Agent Design | — | [Phase 5 — AI](README.md#phase-5-ai) |
-| [ ] | `9.8` Evaluation | — | [Phase 5 — AI](README.md#phase-5-ai) |
-| [ ] | `9.9` AI Safety | — | [Phase 5 — AI](README.md#phase-5-ai) |
-| [ ] | `9.10` MCP | — | [Phase 5 — AI](README.md#phase-5-ai) |
+| [ ] | `9.1` LLM Fundamentals | — | [Phase 5 — AI](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-5-ai) |
+| [ ] | `9.2` Prompt Engineering | — | [Phase 5 — AI](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-5-ai) |
+| [ ] | `9.3` Document Preparation | — | [Phase 5 — AI](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-5-ai) |
+| [ ] | `9.4` Embeddings | — | [Phase 5 — AI](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-5-ai) |
+| [ ] | `9.5` Vector Search | — | [Phase 5 — AI](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-5-ai) |
+| [ ] | `9.6` RAG | — | [Phase 5 — AI](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-5-ai) |
+| [ ] | `9.7` Agent Design | — | [Phase 5 — AI](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-5-ai) |
+| [ ] | `9.8` Evaluation | — | [Phase 5 — AI](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-5-ai) |
+| [ ] | `9.9` AI Safety | — | [Phase 5 — AI](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-5-ai) |
+| [ ] | `9.10` MCP | — | [Phase 5 — AI](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-5-ai) |
 | [ ] | Phase complete | All leaf topics above checked. | — |
 
 ---
@@ -216,8 +216,8 @@ Update whenever you tick a topic (so you or an AI can resume exactly here).
 | :---: | --- | --- | --- |
 | [ ] | `10.1` Git Internals | — | — |
 | [ ] | `10.2` Testing Strategies | — | — |
-| [ ] | `10.3` CI/CD | — | [Phase 4 — Delivery](README.md#phase-4-delivery) |
-| [ ] | `10.4` Observability | — | [Phase 4 — Delivery](README.md#phase-4-delivery) |
+| [ ] | `10.3` CI/CD | — | [Phase 4 — Delivery](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-4-delivery) |
+| [ ] | `10.4` Observability | — | [Phase 4 — Delivery](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-4-delivery) |
 | [ ] | `10.5` Monitoring & Incident Response | — | — |
 | [ ] | Phase complete | All leaf topics above checked. | — |
 
@@ -232,19 +232,19 @@ Understand how data is collected, structured, validated, analysed, interpreted, 
 | [ ] | `11.1` Data Literacy Fundamentals | — | — |
 | [ ] | `11.2` Types of Data | — | — |
 | [ ] | `11.3` Data Sources & Collection | — | — |
-| [ ] | `11.4` Data Structures & Formats | — | [Phase 1 — Application architecture](README.md#phase-1-application-architecture) |
-| [ ] | `11.5` Data Quality & Validation | — | [Phase 1 — Application architecture](README.md#phase-1-application-architecture) |
-| [ ] | `11.6` Data Cleaning & Preparation | — | [Phase 5 — AI](README.md#phase-5-ai) |
+| [ ] | `11.4` Data Structures & Formats | — | [Phase 1 — Application architecture](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-1-application-architecture) |
+| [ ] | `11.5` Data Quality & Validation | — | [Phase 1 — Application architecture](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-1-application-architecture) |
+| [ ] | `11.6` Data Cleaning & Preparation | — | [Phase 5 — AI](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-5-ai) |
 | [ ] | `11.7` Descriptive Statistics | — | — |
 | [ ] | `11.8` Probability Fundamentals | — | — |
 | [ ] | `11.9` Statistical Reasoning | — | — |
 | [ ] | `11.10` Data Exploration & Analysis | — | — |
 | [ ] | `11.11` Data Visualisation | — | — |
-| [ ] | `11.12` Metrics, KPIs & Measurement | — | [Phase 4 — Delivery](README.md#phase-4-delivery) |
+| [ ] | `11.12` Metrics, KPIs & Measurement | — | [Phase 4 — Delivery](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-4-delivery) |
 | [ ] | `11.13` Correlation vs Causation | — | — |
-| [ ] | `11.14` Bias & Misleading Data | — | [Phase 5 — AI](README.md#phase-5-ai) |
+| [ ] | `11.14` Bias & Misleading Data | — | [Phase 5 — AI](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-5-ai) |
 | [ ] | `11.15` Data Interpretation & Decision-Making | — | — |
 | [ ] | `11.16` Data Storytelling & Communication | — | — |
-| [ ] | `11.17` Data Governance & Privacy | — | [Phase 1 — Application architecture](README.md#phase-1-application-architecture) |
-| [ ] | `11.18` Data Literacy for AI Systems | — | [Phase 5 — AI](README.md#phase-5-ai) |
+| [ ] | `11.17` Data Governance & Privacy | — | [Phase 1 — Application architecture](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-1-application-architecture) |
+| [ ] | `11.18` Data Literacy for AI Systems | — | [Phase 5 — AI](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-5-ai) |
 | [ ] | Phase complete | All leaf topics above checked. | — |

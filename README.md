@@ -1,827 +1,505 @@
-# AI Software Systems Engineer Roadmap
+﻿# Learning Plan
 
-Version 5.2. One evolving application from local development to Azure, production AI, and workflow integration — the portfolio spine for an **AI Software Systems Engineer**.
+Repository documentation for the software-engineering learning platform in [shemaiahCox/learning-plan](https://github.com/shemaiahCox/learning-plan).
 
----
+This repository now holds two separate tracks:
 
-## Contents
+- A structured **software-engineering curriculum**, with progress, retention, Copilot tutoring, and JSON checkpoints.
+- A separate **career roadmap** for becoming an AI Software Systems Engineer.
 
-- [How to use this plan](#how-to-use-this-plan)
-- [Curriculum Master Index](Curriculum-Master-Index.md) — progress & summaries (parallel track)
-- [Industry context (2026 onwards)](#industry-context-2026-onwards)
-- [Career target: AI Software Systems Engineer](#career-target-ai-software-systems-engineer)
-- [Current status](#current-status)
-- [Progress](#progress)
-- [Phases](#phases)
-- [Portfolio](#portfolio)
-- [Career fit](#career-fit)
-- [Monthly review](#monthly-review)
+The curriculum records what has been learned. The career roadmap records long-term build and portfolio goals. Neither track ticks the other.
 
----
-
-## How to use this plan
-
-Work on **one portfolio application** across all phases. Finish a phase’s **Build** and **Evidence** before you open the next phase. There is no week-by-week schedule.
-
-- Tick items as you complete them and **commit** progress to Git.
-- Tick **Phase complete** only when every required **Build** and **Evidence** item in that phase is done.
-- Out of scope: specialist algorithms, a second cloud, Kubernetes until a real workload needs a cluster, and warehouse or Spark data engineering unless a role requires it.
-- **Phase 6** is where **n8n** becomes the primary orchestration tool (webhooks, retries, human approval, integration with APIM and Service Bus). Phases 1–5 focus on the application, Azure, delivery, and AI.
-
-**Enterprise iPaaS (optional):** The Phase 6 patterns (idempotency, queues, API gateway, observability) transfer directly to products such as **Boomi**. You do not need Boomi to complete this roadmap unless an employer requires it.
-
-**Pace:** aim for **8–12 hours/week** over **~18–24 months**, alongside paid work. Keep any **five-module software engineering programme** you are already on; this README is the **systems portfolio spine**, not a replacement.
-
-Phases finish on **evidence**, not calendar weeks.
-
-**Parallel track:** [Curriculum-Master-Index.md](Curriculum-Master-Index.md) records what you’ve learned, short summaries, and what’s next. Follow roadmap phases in order; study curriculum topics when you have time. Nothing in the curriculum blocks roadmap checkboxes.
-
-**Copilot lessons:** paste [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) and say **Continue my curriculum** to resume the exact lesson. [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md) remains the full snapshot. After the lesson, paste Copilot’s Git agent handoff into Cursor. Details: [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md#quick-start).
-
----
-
-## Industry context (2026 onwards)
-
-Software engineering is shifting from spending all day **writing code** to **designing, building, integrating, deploying, and operating whole systems** — with AI accelerating the change.
-
-These are **labour-market signals**, not guarantees. [LEARNING-PLAN-SCAN.md](LEARNING-PLAN-SCAN.md) revisits UK evidence monthly.
-
-| Signal | What it suggests | Sources (examples) |
+| Document | Audience | Purpose |
 | --- | --- | --- |
-| Overall UK postings below pre-pandemic peaks | General hiring is still soft | [Indeed Hiring Lab UK](https://uk.hiringlab.org/) |
-| Entry-level Software Engineer hiring down sharply YoY | Junior-titled roles are scarce; bar is higher | [GOV.UK digital skills / employment analysis](https://www.gov.uk/government/organisations/department-for-science-innovation-and-technology) |
-| Tech vacancies and **AI-related** roles growing faster than wider tech | Demand is uneven — AI and platforms vs routine coding | APSCo / CV-Library (Q2 2026 reports, cited in industry summaries) |
-| Very few ads titled “junior” | Portfolio, tests, and measurable outcomes matter more than course certificates | Independent job-ad analyses (e.g. Qarera, 2026) |
+| [README.md](README.md) | Maintainers, developers, coding agents | Repository setup, architecture, scripts, workflows |
+| [AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md) | The learner | Career roadmap and portfolio phases |
+| [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) | Microsoft Copilot | Portable paste for continuing a lesson |
 
-**Implication for this plan:** become someone who can **define requirements, design the system, verify AI-generated changes, and own production outcomes** — not only type features.
+Public learning pages: [https://shemaiahcox.github.io/learning-plan/](https://shemaiahcox.github.io/learning-plan/)
 
 ---
 
-## Career target: AI Software Systems Engineer
+## 1. Project overview
 
-**Long-term direction:** design complex software systems, build applications, **integrate AI**, deploy on **scalable cloud**, and orchestrate **workflows** — in one coherent skill set.
+The learning platform supports interactive software-engineering study with Microsoft 365 Copilot, then records the result in Git.
 
-You are aiming to be capable of **all three**:
-
-1. Design and build **complete AI-powered software systems**
-2. **Architect** production-shaped, scalable applications
-3. Build **advanced agents** and intelligent automation
-
-You also care about **technical depth**, **employability**, and **building products** — not picking only one.
-
-### Four pillars
-
-| Pillar | You learn it here | Typical tools in this plan |
-| --- | --- | --- |
-| **Software architecture** | Phases 1–2 | Modular monolith, APIs, SQL, cache, ADRs, performance |
-| **AI engineering** | Phases 1 + 5 | LangGraph, RAG, eval in CI, safety, MCP, cost/latency |
-| **Cloud engineering** | Phases 3–4 | Azure, Docker, Container Apps, Terraform, GitHub Actions, OIDC |
-| **Integration engineering** | Phase 6 | n8n, APIM, Service Bus; Boomi optional transfer |
-
-### How external “stages” map to this README
-
-| Stage (18–24 month narrative) | README phase(s) |
+| Piece | Role |
 | --- | --- |
-| 1 Advanced software engineering | Roadmap Phase 1 + [Curriculum](Curriculum-Master-Index.md) phases 1–5 (optional depth) |
-| 2 Software architecture | Phases 1–2 |
-| 3 Cloud engineering | Phases 3–4 |
-| 4 AI engineering | Phase 5 |
-| 5 Agentic systems | Phases 1 + 5 + 6 |
-| 6 Production engineering | Phases 3–6 |
+| Curriculum | Hierarchical topics in [Curriculum-Master-Index.md](Curriculum-Master-Index.md). A **leaf** such as `1.6.3` is the completion unit. A **sublesson** such as `1.6.3.6` is lesson continuation only. |
+| Career roadmap | [AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md). Portfolio phases, builds, and evidence. It does not store curriculum ticks. |
+| Retention | Option B v2 spaced repetition in [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md) and [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md). |
+| Copilot tutoring | Everyday paste: [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md). Full audit snapshot: [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md). |
+| JSON checkpoints | Copilot emits completion, pause, review, and lesson-progress JSON. Cursor applies them with the Python scripts. |
+| GitHub Pages | Read-only HTML for the Master Index, retention tracker, and session context. |
 
-### Prioritisation (do not rush the stack)
-
-1. Runtime depth — [Curriculum phases 1–5](Curriculum-Master-Index.md) when you have time; Python execution via roadmap Phase 1 build
-2. Backend, databases, **migrations** — Phase 1
-3. Architecture and measurement — Phases 1–2
-4. Cloud and delivery — Phases 3–4
-5. AI and agents — Phase 5 (**after** Phases 1–4 evidence)
-6. Integration and orchestration — Phase 6 (**n8n** + APIM)
-
-Do not treat LangGraph or Kubernetes as the first milestone; finish the Phase 1–4 builds first.
-
-### Data engineering boundary
-
-Learn **data for the application**: schemas, migrations, indexing for RAG, transactional outbox, events. The four reads below are literacy, in study order. **Warehouse / Spark-first data engineering** is out of scope unless a role explicitly requires it.
-
-| Order | Concept | Where to study |
-| --- | --- | --- |
-| 1 | **Composition** — what a record is made of, and which store fits | Phase 1, curriculum `3.1`. [Understand data store models](https://learn.microsoft.com/en-us/azure/architecture/data-guide/technology-choices/understand-data-store-models) |
-| 2 | **Quality** — constraints and validation; reject bad input | Phase 1, curriculum `3.13`. [PostgreSQL constraints](https://www.postgresql.org/docs/current/ddl-constraints.html) |
-| 3 | **Scale** — OLTP versus warehouse, lake, batch, and stream | Phase 1 sizing, applied in Phase 2, curriculum `3.15`. [OLTP](https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/online-transaction-processing) · [Big data architectures](https://learn.microsoft.com/en-us/azure/architecture/data-guide/big-data/) |
-| 4 | **Document preparation** — clean and chunk text before embeddings | Phase 5, before RAG, curriculum `9.3`. [Chunk documents](https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents) |
-
-For analytical depth — statistics, bias, metrics, and how to read a result — use [curriculum phase 11](Curriculum-Master-Index.md#11--data-literacy--analytical-thinking) alongside the build. It does not add a roadmap phase or a data-engineering course.
+GitHub is the source of truth. Generated Copilot files and Pages HTML are snapshots. Pushing to `main` can publish Pages; it does not apply lesson checkpoints by itself.
 
 ---
 
-## Current status
+## 2. Repository structure
 
-| Item | Status |
+There is no `CURRICULUM_SESSION_STATE.json`. Exact lesson position is stored in `CURRICULUM_LESSON_STATE.json`. Session state for tutors is the generated Markdown file `CURRICULUM_SESSION_STATE.md`.
+
+### Authoritative source documents
+
+| File | Responsibility |
 | --- | --- |
-| **Active phase** | [Phase 1 — Application architecture](#phase-1-application-architecture) |
-| [Docker Get Started workshop](https://docs.docker.com/get-started/workshop/) | Done (training) |
-| **n8n** | In progress (learning) |
-| **Phase 1 application packaged in Docker** | Not done yet — training ≠ packaged app |
+| [Curriculum-Master-Index.md](Curriculum-Master-Index.md) | Topic IDs, completion `[x]` / `[ ]`, summaries, learning position, progress count |
+| [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md) | Current mastery, scores, and next-review dates for completed leaves |
+| [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json) | Exact lesson inside the current leaf. Does not complete the parent leaf |
+| [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md) | Permanent Option B teaching workflow |
+| [AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md) | Career roadmap. Former repository `README.md`. Content was preserved on rename |
 
-**Next focus:** Python API, tests, migrations, LangGraph in the app, then a `Dockerfile` and Compose for local run.
+### Historical records
+
+| File | Responsibility |
+| --- | --- |
+| [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md) | Append-only assessment history. Do not edit or delete past entries |
+
+### Generated outputs
+
+| File | Responsibility |
+| --- | --- |
+| [CURRICULUM_SESSION_STATE.md](CURRICULUM_SESSION_STATE.md) | Regenerated session snapshot. Do not edit by hand |
+| [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) | Compact Copilot paste. Portable snapshot, not the historical record |
+| [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md) | Full Copilot snapshot, including curriculum and history |
+| `pages_build/` | Local/CI HTML output. Ignored by Git |
+
+### Automation, configuration, and supporting docs
+
+| Path | Responsibility |
+| --- | --- |
+| `scripts/` | Retention CLI, context generator, Pages builder, tests |
+| `pages/` | Pages CSS and copy-button JavaScript |
+| `.github/workflows/pages.yml` | Build and deploy GitHub Pages |
+| `.cursor/rules/` | Cursor rules for retention, handoff, and Master Index commit reconciliation |
+| [LEARNING-PLAN-SCAN.md](LEARNING-PLAN-SCAN.md) | Monthly advisory audit brief for the career roadmap |
+| [devpulse-agent.md](devpulse-agent.md) | Daily Slack refresher brief. Not published on Pages |
+| [requirements-pages.txt](requirements-pages.txt) | Pages build dependency: `markdown>=3.5,<4` |
+| `.markdownlint.jsonc` | Markdown lint settings |
+| `.gitignore` | Local caches, virtualenvs, env files, and `pages_build/` |
+
+`scripts/curriculum_retention.py` and `scripts/generate_copilot_context.py` use the Python standard library only. The Pages builder also needs the `markdown` package.
 
 ---
 
-## Progress
-
-Tick when the phase is fully complete (all required Build + Evidence).
-
-- [ ] [Phase 1 — Application architecture](#phase-1-application-architecture)
-- [ ] [Phase 2 — Performance](#phase-2-performance)
-- [ ] [Phase 3 — Azure](#phase-3-azure)
-- [ ] [Phase 4 — Delivery](#phase-4-delivery)
-- [ ] [Phase 5 — AI](#phase-5-ai)
-- [ ] [Phase 6 — Integration](#phase-6-integration)
-
----
-
-## Phases
-
-Each phase follows: **Outcome → Learn → Courses → Build → Evidence → Phase complete**. Open the section for detail.
-
----
-
-### Phase 1: Application architecture
-
-<details open>
-<summary>Phase 1 — one application you can change without splitting it</summary>
-
-#### Outcome
-
-One deployable **Python API** with clear module boundaries, **auth**, **migrations**, **tests**, and a **LangGraph** workflow inside the same app.
-
-**Done when:** a change in one module does not force a rewrite of the others; secrets and credentials are not in source control; you have an ADR explaining why the app stays a modular monolith.
-
-#### Learn
-
-##### Modular monolith
-
-One deployable app, divided into modules. SOLID and dependency injection keep boundaries replaceable.
-
-- **Why:** Change a part without splitting into services prematurely.
-- **When:** This phase’s API. Revisit split only if Phase 6 proves independent deployability is worth the cost.
-- **Trade-off:** Modules are not deployed separately; boundaries need discipline.
-- **Learn more:** [Architecture styles](https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/)
-
-##### API contract
-
-REST, validation, pagination, idempotency. The contract is what **n8n** (Phase 6) and APIM will call.
-
-- **Why:** Predictable send, retry, and error behaviour for integrators.
-- **When:** Every endpoint.
-- **Trade-off:** Versioning, validation, and duplicate detection add work.
-- **Learn more:** [Web API design best practices](https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design)
-
-##### Data composition
-
-What a record is made of (entities, attributes, relationships) and which store fits: relational, document, key-value, search, or file.
-
-- **Why:** The schema and later RAG both start from the shape of the data.
-- **When:** Before the first migration.
-- **Trade-off:** One store is the system of record; add another only with a written reason.
-- **Learn more:** [Understand data store models](https://learn.microsoft.com/en-us/azure/architecture/data-guide/technology-choices/understand-data-store-models)
-
-##### Data and migrations
-
-Schema, transactions, indexes, and store choice. **Migrations** version the schema the same way Git versions code.
-
-- **Why:** The API needs a reliable system of record; deploys must not rely on manual SQL.
-- **When:** Relational for relational data; other stores only with a written reason.
-- **Trade-off:** Migrations must be backward-compatible or coordinated with deploys.
-- **Learn more:** [Understand data store models](https://learn.microsoft.com/en-us/azure/architecture/data-guide/technology-choices/understand-data-store-models)
-
-##### Data quality
-
-Types, nulls, and **constraints** in the database, and validation on the request. Reject incomplete or contradictory input when it arrives.
-
-- **Why:** Bad rows become bad retrieval and bad answers later.
-- **When:** With the schema, on every write path.
-- **Trade-off:** Strict constraints block some imports; fix the input, or record a deliberate exception.
-- **Learn more:** [PostgreSQL constraints](https://www.postgresql.org/docs/current/ddl-constraints.html)
-
-##### Authentication and authorization
-
-Who may call the API (authN) and what they may do (authZ). Start simple (API keys or JWT); grow with Entra in Phase 3.
-
-- **Why:** Unauthenticated APIs are not production-shaped.
-- **When:** Before you expose the app beyond localhost.
-- **Trade-off:** Token handling and role design take ongoing care.
-- **Learn more:** [Microsoft identity platform](https://learn.microsoft.com/en-us/entra/identity-platform/v2-overview)
-
-##### Where state lives
-
-The HTTP layer stays stateless. State lives in the database or LangGraph checkpoint store.
-
-- **Why:** Replace an instance without losing work.
-- **When:** From the first version.
-- **Trade-off:** The store is a hard dependency.
-- **Learn more:** [Design principles](https://learn.microsoft.com/en-us/azure/architecture/guide/design-principles/)
-
-##### Testing pyramid
-
-Unit tests for logic, integration tests for DB and HTTP, contract tests for stable API shapes.
-
-- **Why:** Refactoring and later phases depend on fast feedback.
-- **When:** As you build each feature, not at the end.
-- **Trade-off:** Integration tests need fixtures and isolation.
-- **Learn more:** [pytest documentation](https://docs.pytest.org/en/stable/)
-
-##### AI-assisted development (bounded)
-
-Use coding agents only after **acceptance or contract tests** exist for the change. Review diffs; reject unsafe or untested suggestions.
-
-- **Why:** Agents speed typing, not judgment; tests define what “done” means.
-- **When:** Optional for Phase 1 features once the test pyramid is in place.
-- **Trade-off:** More upfront test work; less rework from bad merges.
-
-##### Packaging: Dockerfile and Compose
-
-A **Dockerfile** defines the app image. **Docker Compose** runs the app plus local dependencies (database, cache) for development.
-
-- **Why:** Same artefact locally and in Azure later.
-- **When:** After the app runs on the host; Compose wires dependencies.
-- **Trade-off:** Compose is for dev; production host comes in Phase 3.
-- **Learn more:** [Docker Get Started workshop](https://docs.docker.com/get-started/workshop/)
-
-##### Quality gates locally
-
-Format, lint, and type-check before commit or in CI later.
-
-- **Why:** Consistent style and fewer silent type bugs.
-- **When:** Before the first shared branch or PR.
-- **Trade-off:** Tooling setup once; rules must stay enforced.
-- **Learn more:** [Python typing](https://docs.python.org/3/library/typing.html)
-
-##### Latency, throughput, and rough sizing
-
-Estimate RPS, storage, and bandwidth before adding cache, queue, or scale-out.
-
-- **Why:** Designs you cannot size are guesses.
-- **When:** Before Phase 2 infrastructure additions.
-- **Trade-off:** Estimates go stale; avoid false precision.
-- **Learn more:** [Latency versus throughput](https://github.com/donnemartin/system-design-primer#latency-vs-throughput)
-
-##### When data outgrows the app database
-
-The app database is the transactional store (**OLTP**): small records, enforced schema, current state. A **warehouse**, **lake**, or stream processor is a different system, for history, aggregates, or unbounded events. **Batch** processes data at rest; a **stream** processes it as it arrives.
-
-- **Why:** So you can name when volume needs another system, and leave that system unbuilt here.
-- **When:** While sizing storage and throughput, before Phase 2 adds components.
-- **Trade-off:** A second store adds lag and another system to operate.
-- **Learn more:** [Online transaction processing (OLTP)](https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/online-transaction-processing) · [Big data architectures](https://learn.microsoft.com/en-us/azure/architecture/data-guide/big-data/)
-
-##### Architecture decision record (ADR)
-
-Short note: context, choice, consequences. First ADR: why this stays one deployable application.
-
-- **Learn more:** [Architecture decision records](https://adr.github.io/)
-
-#### Courses
-
-- [ ] [Shell Scripts for Beginners (KodeKloud)](https://kodekloud.com/courses/shell-scripts-for-beginners/) — paid
-- [ ] [Introduction to Git (Microsoft Learn)](https://learn.microsoft.com/en-us/training/modules/intro-to-git/)
-- [x] [Docker Get Started workshop](https://docs.docker.com/get-started/workshop/)
-- [ ] [Foundation: Introduction to LangGraph – Python (LangChain Academy)](https://academy.langchain.com/courses/intro-to-langgraph)
-
-#### Build
-
-- [ ] Local setup scripts (shell)
-- [ ] Python API with modular structure and dependency injection at boundaries
-- [ ] Database schema with **versioned migrations**
-- [ ] **Constraints** and request validation that reject bad or incomplete writes
-- [ ] **Authentication** on protected routes; document who may call what
-- [ ] **Unit**, **integration**, and **API contract** tests for main behaviour
-- [ ] **Lint, format, and type-check** in the repo (document how to run)
-- [ ] LangGraph workflow inside the same application
-- [ ] **`Dockerfile`** for the API image
-- [ ] **Docker Compose** for local app + database (and dependencies)
-- [ ] ADR: stay a modular monolith
-- [ ] Code on GitHub
-- [ ] For **one** feature: write acceptance/API tests **before** asking a coding agent to implement; review the diff critically
-
-#### Evidence
-
-- [ ] Short README: run locally, run tests, run with Compose
-- [ ] Link or path to first ADR in the repo
-- [ ] One paragraph: module boundaries and what you refused to split
-- [ ] **Acceptance note:** one defect the tests caught that the agent missed; one agent suggestion you **rejected** and why
-
-#### Phase complete
-
-- [ ] **Phase 1 complete**
-
-</details>
-
----
-
-### Phase 2: Performance
-
-<details>
-<summary>Phase 2 — a measured fix, not extra infrastructure by habit</summary>
-
-#### Outcome
-
-Find the slow path in the Phase 1 app and fix what measurement points at. Add cache, CDN, or scale-out only when the numbers justify it.
-
-**Done when:** you cite a profile or benchmark, name the bottleneck, and explain why the fix matches it.
-
-#### Learn
-
-##### Bottlenecks
-
-Profile before new components. Slowness may be query, chatty IO, or per-request work. Stay on the transactional store. A warehouse or stream processor belongs here only when the profile shows the OLTP database is the wrong tool.
-
-- **Learn more:** [Performance versus scalability](https://github.com/donnemartin/system-design-primer#performance-vs-scalability) · [Big data architectures](https://learn.microsoft.com/en-us/azure/architecture/data-guide/big-data/)
-
-##### Queries and connections
-
-Indexes for real queries; connection pooling instead of connect-per-request.
-
-- **Learn more:** [SQL Server index design guide](https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-index-design-guide)
-
-##### Cache after measurement
-
-Cache-aside, TTL, invalidation. HTTP cache and CDN for public/static content.
-
-- **Learn more:** [Cache-Aside pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside)
-
-##### Stateless instances and load balancing
-
-Scale app processes only when session state is externalised.
-
-- **Learn more:** [Design to scale out](https://learn.microsoft.com/en-us/azure/architecture/guide/design-principles/scale-out)
-
-##### Rate limiting and backpressure
-
-429, `Retry-After`, token bucket — protect your API and upstream dependencies.
-
-- **Learn more:** [Rate Limiting pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/rate-limiting-pattern)
-
-#### Courses
-
-No new course. Measure the Phase 1 application.
-
-#### Build
-
-- [ ] Profile one slow request; write the bottleneck
-- [ ] Fix bottleneck in code or query
-- [ ] Add cache **only if** justified; document TTL and invalidation
-
-#### Evidence
-
-- [ ] Before/after numbers (latency or throughput) in the repo or ADR
-- [ ] Note what you **did not** add and why measurement did not require it
-
-#### Phase complete
-
-- [ ] **Phase 2 complete**
-
-</details>
-
----
-
-### Phase 3: Azure
-
-<details>
-<summary>Phase 3 — Container Apps, identity, secrets, and monitoring</summary>
-
-#### Outcome
-
-Run the same container on **Azure Container Apps** with **managed identity**, secrets in **Key Vault**, observable logs, and **cost controls**. One intentional manual deploy before Terraform in Phase 4.
-
-**Done when:** the app runs in Azure with no long-lived secrets in config; you can read health-related logs; budget or teardown steps are documented.
-
-#### Learn
-
-##### Identity and least privilege
-
-Entra ID for callers and services; RBAC scoped to what the app actually uses.
-
-- **Learn more:** [Microsoft identity platform](https://learn.microsoft.com/en-us/entra/identity-platform/v2-overview)
-
-##### Secrets and managed identity
-
-Key Vault + managed identity instead of connection strings in settings.
-
-- **Learn more:** [Managed identities](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview)
-
-##### Managed database
-
-Move the system of record to a managed offering (e.g. Azure Database for PostgreSQL).
-
-- **Learn more:** [Understand data store models](https://learn.microsoft.com/en-us/azure/architecture/data-guide/technology-choices/understand-data-store-models)
-
-##### Container Apps
-
-Host for this roadmap’s container image. AKS only in Phase 6 if required.
-
-- **Learn more:** [Deploy containers to Azure Container Apps](https://learn.microsoft.com/en-us/training/modules/deploy-containers-azure-container-apps/)
-
-##### Azure Monitor and cost
-
-Logs and metrics for deploy verification; **budgets, tags, and a teardown checklist** so lab spend stays controlled.
-
-- **Learn more:** [Azure Monitor overview](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/overview) · [Cost management](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/cost-mgt-best-practices)
-
-##### Well-Architected review
-
-Reliability, security, cost, operations, performance — after first deploy and again after Phase 4.
-
-- **Learn more:** [Azure Well-Architected Framework](https://learn.microsoft.com/en-us/azure/well-architected/)
-
-#### Courses
-
-- [ ] [Describe cloud concepts](https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/)
-- [ ] [Describe Azure architecture and services](https://learn.microsoft.com/en-us/training/paths/azure-fundamentals-describe-azure-architecture-services/)
-- [ ] [Configure and secure Azure Key Vault](https://learn.microsoft.com/en-us/training/modules/configure-secure-key-vault/)
-- [ ] [Secure your Azure resources with Azure RBAC](https://learn.microsoft.com/en-us/training/modules/secure-azure-resources-with-rbac/)
-- [ ] [Deploy containers to Azure Container Apps](https://learn.microsoft.com/en-us/training/modules/deploy-containers-azure-container-apps/)
-- [ ] [Introduction to the Azure Well-Architected Framework](https://learn.microsoft.com/en-us/training/modules/azure-well-architected-introduction/)
-
-#### Build
-
-- [ ] Azure CLI, resource group, **resource tags**
-- [ ] Key Vault secrets; app reads them via **managed identity**
-- [ ] Least-privilege **RBAC** for the app identity
-- [ ] Managed database; run Phase 1 **migrations** against it
-- [ ] Deploy API container to **Container Apps**
-- [ ] **Entra-secured** or documented auth for the deployed API
-- [ ] Logs in **Azure Monitor**; note where to check after a deploy
-- [ ] **Budget alert** or documented cost cap; **teardown** steps for lab resources
-
-#### Evidence
-
-- [ ] Screenshot or CLI transcript: successful deploy without secrets in repo
-- [ ] Checklist: which identity can access which resource
-- [ ] Well-Architected notes (even brief) for security and cost pillars
-
-#### Phase complete
-
-- [ ] **Phase 3 complete**
-
-</details>
-
----
-
-### Phase 4: Delivery
-
-<details>
-<summary>Phase 4 — pipeline, staging, rollback, and recovery</summary>
-
-#### Outcome
-
-**GitHub Actions** builds, tests, and deploys to Azure using **OIDC** (no long-lived pipeline secrets). Environment is **Terraform-managed**. Staging or slot-based deploy, **safe migrations**, rollback path, observability, load test, and a written recovery for one broken dependency.
-
-**Done when:** a merge to main can deploy through the pipeline; you have load-test numbers; you have a recovery note; health checks and Application Insights serve different purposes and both exist.
-
-#### Learn
-
-##### CI/CD with GitHub Actions
-
-Build, test, deploy on every change. This plan standardises on **GitHub Actions** (not Azure Pipelines) unless your employer mandates otherwise.
-
-- **Learn more:** [Introduction to GitHub Actions](https://learn.microsoft.com/en-us/training/modules/introduction-to-github-actions/) · [Use GitHub Actions to connect to Azure](https://learn.microsoft.com/en-us/azure/developer/github/connect-from-azure)
-
-##### Infrastructure as code
-
-Terraform for resource group, registry, Key Vault, Container Apps environment — after you understood Phase 3 manually.
-
-- **Learn more:** [Terraform Get Started on Azure (HashiCorp)](https://developer.hashicorp.com/terraform/tutorials/azure-get-started)
-
-##### Health probes vs telemetry
-
-**Liveness/readiness probes** tell the platform whether to route traffic. **Application Insights** (metrics, traces, logs) tells you what happened in production. Both are required; neither replaces the other.
-
-- **Learn more:** [Health Endpoint Monitoring pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring) · [Enable Azure Monitor OpenTelemetry](https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-enable)
-
-##### Staging, rollback, and migrations
-
-Deploy to a non-production revision or environment first. **Rollback** = previous image revision. **Migrations** run in a controlled step; document backward-compatible rules.
-
-- **Learn more:** [What is continuous delivery?](https://learn.microsoft.com/en-us/devops/deliver/what-is-continuous-delivery)
-
-##### Retries, timeouts, circuit breaking
-
-Every outbound call has a timeout; retries only where idempotent.
-
-- **Learn more:** [Transient fault handling](https://learn.microsoft.com/en-us/azure/architecture/best-practices/transient-faults)
-
-##### Backup, load, and cost
-
-RPO/RTO awareness; load test; know monthly run cost.
-
-- **Learn more:** [Disaster recovery](https://learn.microsoft.com/en-us/azure/well-architected/reliability/disaster-recovery)
-
-#### Courses
-
-- [ ] [Introduction to GitHub Actions](https://learn.microsoft.com/en-us/training/modules/introduction-to-github-actions/)
-- [ ] [Terraform Get Started on Azure (HashiCorp)](https://developer.hashicorp.com/terraform/tutorials/azure-get-started)
-- [ ] [Enable Azure Monitor OpenTelemetry](https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-enable)
-
-#### Build
-
-- [ ] Tests on pull requests (same gates as local)
-- [ ] **OIDC** federated credential; pipeline deploys without stored Azure client secret
-- [ ] Build and push image to **Azure Container Registry**
-- [ ] **Terraform** recreates Phase 3 environment
-- [ ] Pipeline: **staging** deploy → smoke test → **production** deploy (or documented equivalent)
-- [ ] **Rollback** procedure documented and exercised once
-- [ ] **Migration step** in pipeline or runbook
-- [ ] **Health endpoints** wired to Container Apps probes
-- [ ] **Application Insights**: logs, metrics, traces; at least one alert
-- [ ] Container **image vulnerability scan** (registry or workflow)
-- [ ] Load-test the API; break one dependency; write **recovery** steps
-
-#### Evidence
-
-- [ ] Link to a green pipeline run from a merge
-- [ ] Load-test summary (RPS, p95 latency, or error rate)
-- [ ] Recovery note for the dependency you broke
-- [ ] ADR or doc: GitHub Actions + OIDC vs stored secrets
-
-#### Phase complete
-
-- [ ] **Phase 4 complete**
-
-</details>
-
----
-
-### Phase 5: AI
-
-<details>
-<summary>Phase 5 — retrieval, grounded answers, evaluation, and AI safety</summary>
-
-#### Outcome
-
-Add **RAG** and **Azure OpenAI** to the existing LangGraph agent. Call models with **managed identity**. Measure retrieval and answer quality on a **small labelled set**. Address **prompt injection**, **document-level permissions**, and **tool least privilege**.
-
-**Done when:** answers cite your data; a **CI regression command** enforces your labelled eval set (grounding, safety, latency, cost); you document what an attacker could not do via the agent.
-
-#### Learn
-
-##### Agents and tool calling
-
-LangGraph for visible steps and state; restrict tools to minimum required operations.
-
-- **Learn more:** [LangGraph overview](https://docs.langchain.com/oss/python/langgraph/overview)
-
-##### Document preparation
-
-Clean source text before you embed it. Drop empty and duplicate documents, keep source and permission metadata, then chunk so each piece fits the model and still means something.
-
-- **Why:** Retrieval quality follows what you indexed.
-- **When:** Before the first embedding or index build.
-- **Trade-off:** Heavy cleaning drops context; oversized chunks dilute search.
-- **Learn more:** [Chunk documents for RAG](https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents)
-
-##### Retrieval-augmented generation
-
-Fetch relevant text into the prompt; handle indexing and refresh.
-
-- **Learn more:** [Retrieval augmented generation overview](https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview)
-
-##### Vector search
-
-Azure AI Search vs PGVector — choose and record in an ADR.
-
-- **Learn more:** [Vector search overview](https://learn.microsoft.com/en-us/azure/search/vector-search-overview)
-
-##### Evaluation and cost
-
-Labelled questions: retrieval quality, groundedness, safety cases, **latency**, **tokens**, and **estimated cost** per answer. Treat the set as a **regression gate** in CI, not a one-off demo.
-
-- **Learn more:** [Select, deploy, and evaluate models](https://learn.microsoft.com/en-us/training/modules/model-catalog-evaluate/)
-
-##### Human approval and MCP tools
-
-**Interrupt** before any tool that **writes** (database, file, external API). Expose at least one **read-only** tool via **MCP** so retrieval context stays inspectable without widening the write surface.
-
-- **Why:** UK AI Engineer roles increasingly expect governance, tooling boundaries, and eval-driven delivery.
-- **When:** Phase 5 agent path, before you call the feature production-shaped.
-- **Learn more:** [Model Context Protocol specification](https://modelcontextprotocol.io/specification/2026-07-28) · [Microsoft Agent Framework 1.0](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/)
-
-##### AI safety for production
-
-Prompt injection mitigations, per-user document ACLs, no secrets in prompts, audit logging for tool calls.
-
-- **Learn more:** [Azure OpenAI safety](https://learn.microsoft.com/en-us/azure/ai-foundry/openai/concepts/safety-system-message-templates)
-
-##### Where the model runs
-
-Azure OpenAI for this system; document quota and cost.
-
-- **Learn more:** [Develop a generative AI chat app with Microsoft Foundry](https://learn.microsoft.com/en-us/training/modules/foundry-sdk/)
-
-#### Courses
-
-- [ ] [Develop a generative AI chat app with Microsoft Foundry](https://learn.microsoft.com/en-us/training/modules/foundry-sdk/)
-- [ ] [Optimize generative AI model performance with Microsoft Foundry](https://learn.microsoft.com/en-us/training/modules/optimize-generative-ai-model-performance/) — includes RAG
-- [ ] [Select, deploy, and evaluate Microsoft Foundry models](https://learn.microsoft.com/en-us/training/modules/model-catalog-evaluate/)
-
-#### Build
-
-- [ ] Terraform: Azure OpenAI + search (or PGVector path documented)
-- [ ] **Document preparation** before indexing: drop empties and duplicates, keep source and permission metadata, chunk to the model limit
-- [ ] Retrieval path into LangGraph agent
-- [ ] Model calls via **managed identity** (no API keys in app settings)
-- [ ] **10–20 labelled questions** with expected sources or answer traits and pass/fail thresholds
-- [ ] **`eval` command** (or Makefile target) that runs the set locally and in **CI**; pipeline **fails** when thresholds are not met
-- [ ] Output records per question: retrieval hit, groundedness score (or judge), **p95 latency**, **input/output tokens**, **estimated cost**
-- [ ] **Human approval interrupt** before any write-capable LangGraph tool (tested in pytest)
-- [ ] One **read-only MCP tool** (e.g. fetch document metadata or search index status); document auth and scope
-- [ ] **Prompt-injection** test case documented (what you tried, what happened)
-- [ ] **Document permissions** enforced in retrieval path
-- [ ] Write-capable tools limited to required scopes; log all tool invocations
-
-#### Evidence
-
-- [ ] Published evaluation summary + latest CI eval run (green) in repo or linked from README
-- [ ] ADR: search technology and model host
-- [ ] Security note: trust boundaries for user content vs system prompts
-- [ ] Short note: cost/latency trade-off for one representative question
-
-#### Phase complete
-
-- [ ] **Phase 5 complete**
-
-</details>
-
----
-
-### Phase 6: Integration
-
-<details>
-<summary>Phase 6 — n8n, APIM, queues, failures; AKS only if required</summary>
-
-#### Outcome
-
-Accept external work through **Azure API Management**, orchestrate with **n8n**, and keep the system of record consistent with **Service Bus** where async is required. Survive slow or failing partners with retries, idempotency, and monitored dead letters.
-
-**Done when:** the API is behind APIM with auth and rate limits; an **n8n** workflow calls the LangGraph API and writes back; failed partner calls are visible and retryable; dead-letter path is monitored; C4 context diagram exists.
-
-**AKS** only if a second independently deployed service truly requires a cluster.
-
-#### Learn
-
-##### Sync, async, and queues
-
-- **Learn more:** [Asynchronous messaging options](https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/messaging)
-
-##### Idempotency, retries, dead letters
-
-- **Learn more:** [Service Bus dead-letter queues](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues)
-
-##### Saga and transactional outbox
-
-Multi-step flows and reliable publish-after-commit.
-
-- **Learn more:** [Transactional outbox pattern](https://microservices.io/patterns/data/transactional-outbox.html)
-
-##### n8n and webhooks
-
-**n8n** is the primary workflow tool: webhooks in, HTTP calls to APIM or the API, branches for timeout/retry, human approval where needed, error paths.
-
-- **Learn more:** [n8n documentation](https://docs.n8n.io/) · [Event-driven architecture style](https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven)
-
-##### Azure API Management
-
-Put the public integration surface on **APIM**: Entra/OAuth validation, rate limits (reuse Phase 2 thinking), request/response policies, and one place to observe partner traffic.
-
-- **Learn more:** [Azure API Management](https://learn.microsoft.com/en-us/azure/api-management/api-management-key-concepts)
-
-##### AKS when needed
-
-Stay on Container Apps until cluster ops are justified.
-
-- **Learn more:** [Microservices](https://martinfowler.com/articles/microservices.html)
-
-##### Copies of data (when measured)
-
-Replication and partitioning only after evidence — not before first Azure deploy.
-
-- **Learn more:** [Sharding pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding)
-
-#### Courses
-
-- [ ] [Queue and process AI operations with Azure Service Bus](https://learn.microsoft.com/en-us/training/modules/queue-process-operations-service-bus/)
-- [ ] [API Management key concepts](https://learn.microsoft.com/en-us/azure/api-management/api-management-key-concepts)
-- [ ] n8n — follow [docs](https://docs.n8n.io/) for webhooks, error workflows, and credentials *(in progress in Current status)*
-- [ ] [Learn Kubernetes basics](https://kubernetes.io/docs/tutorials/kubernetes-basics/) — *if* AKS build applies
-- [ ] [Deploy a containerized application on Azure Kubernetes Service](https://learn.microsoft.com/en-us/training/modules/aks-deploy-container-app/1-introduction) — *if* AKS build applies
-
-#### Build
-
-- [ ] **Azure API Management** in front of the API: Entra/OAuth, **rate-limit** policy, logging
-- [ ] **n8n** workflow: webhook in → APIM → LangGraph API → write to system of record
-- [ ] n8n **retry** branches and error workflow; document human approval if a step writes
-- [ ] **Service Bus** queue/topic with **idempotent** consumer where work must be async
-- [ ] **Transactional outbox** or documented alternative for publish-after-DB-write
-- [ ] Monitor dead-letter queue (Service Bus and/or n8n error executions); **runbook** for reprocessing
-- [ ] **AKS:** deploy only if required; else **ADR** — Container Apps remains sufficient
-- [ ] [C4 context](https://c4model.com/) diagram for the full flow
-- [ ] *Optional:* reproduce the same flow in **Boomi** or another enterprise iPaaS if a role requires it — not required for phase completion
-
-#### Evidence
-
-- [ ] Trace or screenshot: one message through success and one through retry/DLQ
-- [ ] ADR: sync vs async boundary; AKS yes/no
-- [ ] C4 diagram committed
-
-#### Phase complete
-
-- [ ] **Phase 6 complete**
-
-</details>
-
----
-
-## Portfolio
-
-**One codebase, three stories** — do not build three separate tutorial apps. Maturity of the **same** system supports different interview narratives.
-
-| Story you tell | What it proves | Roughly when |
+## 3. System architecture
+
+```
+Curriculum
+    |
+Interactive lesson
+    |
+Assessment
+    |
+JSON checkpoint
+    |
+Cursor / Python checkpoint processor
+    |
+Curriculum and retention updates
+    |
+Generated Copilot session context
+    |
+Next learning session
+```
+
+| Step | Automatic? | What actually happens |
 | --- | --- | --- |
-| **AI-powered SaaS application** | Full-stack shape, auth, API, database, AI assistant, cloud deploy | Portfolio Stage 1–2 |
-| **Autonomous business workflow** | Agents, tools, n8n, APIM, human approval | Portfolio Stage 2–3 |
-| **Scalable distributed application** | Queues, cache, observability, pipeline, failure handling | Phases 1–4 + Stage 3 |
+| Copilot lesson | Manual start | Learner pastes `COPILOT_SESSION_CONTEXT.md` and says `Continue` |
+| Assessment and checkpoint JSON | Copilot, during the lesson | Copilot writes completion, pause, review, and `lesson_progress` JSON |
+| Apply checkpoint | Manual | Learner pastes the handoff into Cursor. Cursor validates and runs the scripts |
+| Master Index tick | Manual / Cursor, only when a **leaf** is complete | `curriculum_retention.py` does **not** tick Master Index rows |
+| `sync`, `assess`, `lesson`, `session` | Scripted after Cursor starts them | Updates tracker, log, lesson JSON, and generated session files |
+| Context regeneration | Scripted | `generate_copilot_context.py` rewrites both Copilot Markdown files |
+| Git commit / push | Manual | Only when the learner asks |
+| GitHub Pages | Automatic after a matching push to `main` | Workflow rebuilds and deploys the public site |
 
-### Three stages (evidence checkpoints)
-
-Do not start a stage until its phases are done. After **each phase**, you may commit incremental evidence (diagram snippet, ADR, or metric) — you do not need to wait until Stage 1.
-
-**Every stage includes:** problem statement, diagram, ADR for the big choice, measured result, and “first place I look when unhealthy” (log, metric, or alert).
-
-### Incremental evidence (tick as you go)
-
-- [ ] Phase 1: local run + ADR in repo
-- [ ] Phase 2: before/after performance note
-- [ ] Phase 3: Azure architecture one-pager or diagram
-- [ ] Phase 4: pipeline + load-test + recovery note
-- [ ] Phase 5: evaluation summary + CI eval gate green + cost/latency note
-- [ ] Phase 6: C4 context + APIM/n8n integration failure story
-
-### Stage 1: The running application
-
-**After:** Phases 1–4.
-
-API, data, Container Apps, GitHub Actions pipeline, load test, recovery note.
-
-- [ ] **Stage 1 portfolio complete**
-
-### Stage 2: Retrieval and agents
-
-**After:** Phase 5.
-
-Same system plus RAG, Azure OpenAI, managed identity, **CI eval gate**, cost/latency evidence, human approval and MCP boundaries.
-
-- [ ] **Stage 2 portfolio complete**
-
-### Stage 3: The integration
-
-**After:** Phase 6.
-
-APIM, **n8n** workflow, Service Bus where needed, handled failure, AKS or stay-on-Container-Apps ADR.
-
-- [ ] **Stage 3 portfolio complete**
+A completed sublesson never completes the parent Master Index leaf.
 
 ---
 
-## Career fit
+## 4. Getting started
 
-This plan targets **[AI Software Systems Engineer](#career-target-ai-software-systems-engineer)**. Job titles that commonly match the same evidence:
+### Prerequisites
 
-- **AI Engineer** / **Applied AI Engineer**
-- **Software Engineer** / **Full-stack Engineer** (Azure, APIs, tests, CI/CD)
-- **Cloud Engineer** / **Platform-leaning engineer**
-- **Integration or Solutions Engineer** (APIM, events, n8n)
-- **Application-focused Forward Deployed Engineer** — same delivery pattern without a separate travel-heavy track
+- Git
+- Python 3.12 or later. GitHub Pages CI uses 3.12. Local `py` on this Windows machine currently reports 3.14.
+- For Pages builds: the `markdown` package from `requirements-pages.txt`
 
-**Out of scope unless you pivot:** ML infrastructure roles (training/serving at GPU scale), warehouse or Spark data engineering, pure **Boomi-only** iPaaS admin.
+No application virtualenv is required. Retention and context generation use the standard library.
 
-### Interview artefacts (optional)
+### Optional virtual environment
 
-Useful across Stages 1–3; not required to tick a phase:
+Windows PowerShell:
 
-- [ ] Discovery brief: problem, user/workflow, acceptance criteria
-- [ ] Demo: end-to-end through APIM/n8n to the agent
-- [ ] Measured outcome (latency, cost, errors, time saved)
-- [ ] Runbook + reusable pattern you would repeat on the next deployment
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+py -m pip install -r requirements-pages.txt
+```
 
-See [Industry context](#industry-context-2026-onwards) for why portfolio evidence matters in a tight junior market.
+Linux/macOS:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements-pages.txt
+```
+
+### Everyday commands
+
+From the repository root.
+
+Windows PowerShell:
+
+```powershell
+py scripts/curriculum_retention.py session
+py scripts/generate_copilot_context.py
+py scripts/generate_copilot_context.py --check
+py scripts/build_curriculum_site.py --output pages_build
+```
+
+Linux/macOS:
+
+```bash
+python3 scripts/curriculum_retention.py session
+python3 scripts/generate_copilot_context.py
+python3 scripts/generate_copilot_context.py --check
+python3 scripts/build_curriculum_site.py --output pages_build
+```
+
+`session`, `sync`, `assess`, and `lesson` also regenerate `CURRICULUM_SESSION_STATE.md`, `COPILOT_SESSION_CONTEXT.md`, and `COPILOT_LEARNING_CONTEXT.md`.
+
+There is no separate initial configuration file. The scripts read the Markdown and JSON records in the repository root.
 
 ---
 
-## Monthly review
+## 5. Copilot learning workflow
 
-Industry and roadmap audits are **advisory only**. They do not edit this file automatically.
+Option B v2 is the retention protocol. Copilot scores only completed Master Index leaves, using recall, technical reasoning, and practical application from 0 to 2. A total exists only when all three dimensions are scored. Completing a sublesson does not complete the parent leaf. Full teaching rules live in [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md) and are also embedded in the compact session context.
 
-Point your automation at **[LEARNING-PLAN-SCAN.md](LEARNING-PLAN-SCAN.md)**. It reads this `README.md`, posts a short Slack summary with numbered recommendations, and waits for you to approve changes via a PR.
+1. **Start a session.** Open [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md), or use **Copy Copilot Context** on [GitHub Pages](https://shemaiahcox.github.io/learning-plan/). The Pages button prefixes the clipboard with `Continue`.
+2. **Copy** the complete generated session context. Do not paste a hand-edited copy.
+3. **Paste** it into a new Microsoft 365 Copilot conversation.
+4. **Say** `Continue` or `Continue my curriculum`.
+5. **Resume** the recorded subtopic from `CURRICULUM_LESSON_STATE.json`. If the next subtopic is unknown, Copilot must leave it `not_determined` and must not invent an ID.
+6. **Complete assessments** from observed answers only.
+7. **Generate completion JSON** at the end of a subtopic or leaf. `mark_complete` is true only when the whole leaf was demonstrated.
+8. **Pause** with a pause checkpoint if the lesson stops early. Unfinished work stays `in_progress`.
+9. **Generate pause JSON** with the same `lesson_progress` schema. Unknown next lesson stays `null` / `not_determined`.
+10. **Apply checkpoints through Cursor** by pasting Copilot’s Git agent handoff. Cursor validates IDs, stores lesson progress, ticks a leaf only when justified, then runs `sync` and `assess`.
+11. **Regenerate** with `py scripts/generate_copilot_context.py`, then copy the new session context for the next lesson.
 
-[Curriculum-Master-Index.md](Curriculum-Master-Index.md) is a separate knowledge tracker — not part of the monthly roadmap audit.
+If the pasted snapshot conflicts with the repository files, GitHub wins.
+
+---
+
+## 6. JSON checkpoint processing
+
+COMPLETION, PAUSE, and REVIEW are Copilot handoff types. They are not extra CLI commands. The implemented CLI is:
+
+```text
+py scripts/curriculum_retention.py sync
+py scripts/curriculum_retention.py session
+py scripts/curriculum_retention.py assess [file]
+py scripts/curriculum_retention.py lesson [file]
+py scripts/curriculum_retention.py lesson --check [file]
+```
+
+`assess` and `lesson` read stdin when no file is given.
+
+### COMPLETION
+
+Copilot emits a `completion` object. Cursor ticks the Master Index leaf only when `mark_complete` is true and understanding of that leaf was demonstrated. Then Cursor writes the summary, reconciles learning position, and runs `sync`.
+
+```json
+{
+  "completion": {
+    "topic_id": "1.6.3",
+    "mark_complete": false,
+    "summary": null,
+    "evidence": "Observed assessment evidence"
+  }
+}
+```
+
+Required in practice: `topic_id`, `mark_complete`. When `mark_complete` is true, `summary` is one short sentence. When it is false, `summary` is null. The Python retention CLI does not apply this object.
+
+### PAUSE
+
+A pause uses `lesson_progress`. Validate first, then store:
+
+```powershell
+py scripts/curriculum_retention.py lesson --check path/to/lesson_progress.json
+py scripts/curriculum_retention.py lesson path/to/lesson_progress.json
+```
+
+```json
+{
+  "lesson_progress": {
+    "module_id": "1.6.3",
+    "last_lesson_id": "1.6.3.6",
+    "last_lesson_title": "Class Inheritance Using extends",
+    "last_lesson_status": "completed",
+    "next_lesson_id": null,
+    "next_lesson_title": null,
+    "next_lesson_status": "not_determined",
+    "last_session_date": "2026-12-21"
+  }
+}
+```
+
+Required `lesson_progress` fields:
+
+- `module_id`: a Master Index leaf
+- `last_lesson_id`, `last_lesson_title`
+- `last_lesson_status`: `completed` or `in_progress`
+- `next_lesson_id`: a real ID, or `null`
+- `next_lesson_title`: required when a next ID is named; must be `null` when the next ID is `null`
+- `next_lesson_status`: `not_determined` when the next ID is `null`; otherwise `not_started` or `in_progress`
+- `last_session_date`: `YYYY-MM-DD`
+
+A bare object with `module_id` is also accepted. Parent groupings such as `1.6` are rejected. `lesson` does not change Master Index ticks, scores, or the review log.
+
+### REVIEW
+
+Pass only completed-leaf assessments to `assess`. Do not pass `lesson_progress` to `assess`. Skip `assess` when `assessments` is empty.
+
+```json
+{
+  "assessments": [
+    {
+      "topic_id": "1.3",
+      "reviewed_at": "2026-12-21",
+      "recall": 2,
+      "technical_reasoning": 2,
+      "practical_application": 2,
+      "source": "copilot",
+      "notes": "Observed assessment evidence"
+    }
+  ]
+}
+```
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `topic_id` | Yes | Must be a completed Master Index leaf |
+| `reviewed_at` | No | Defaults to today if omitted. Uses the first 10 characters |
+| `recall`, `technical_reasoning`, `practical_application` | At least one | Integers 0–2. Omit an untested dimension |
+| `source` | No | Defaults to `copilot` |
+| `notes` | No | Stored in the review log when present |
+
+A payload may also be a JSON list of those assessment objects.
+
+Scoring:
+
+- All three dimensions present: total 0–6. `0–2` needs reinforcement, `3–4` developing, `5–6` strong.
+- One or two dimensions: mastery `incomplete`, no total, next review in 1 day.
+- Strong reviews increase consecutive strong and lengthen the interval: 7, 14, 30, then 60 days.
+
+`assess` validates each `topic_id` against completed leaves, appends one review-log block per item, rewrites the tracker tables, then regenerates session state and both Copilot contexts.
+
+A newly completed leaf can be assessed only after it is `[x]` and `sync` has run. Copilot puts that review in `pending_after_sync`. The `assess` command does not read `pending_after_sync`; Cursor must apply those items after `sync`.
+
+### Duplicate checkpoints and errors
+
+`assess` does **not** detect duplicate submissions. Re-running the same review appends another log entry and updates the tracker again.
+
+`lesson` overwrites `CURRICULUM_LESSON_STATE.json` with the new validated record.
+
+Invalid `topic_id` values fail `assess` with a non-zero exit. Invalid lesson JSON fails `lesson --check` and does not write. `assess` currently lets invalid JSON raise `json.loads` errors rather than a custom message.
+
+Do not hand-edit tracker scores or historical review-log entries.
+
+---
+
+## 7. Session context generation
+
+`scripts/generate_copilot_context.py` writes both:
+
+- `COPILOT_LEARNING_CONTEXT.md`
+- `COPILOT_SESSION_CONTEXT.md`
+
+Source files:
+
+- `Curriculum-Master-Index.md`
+- `CURRICULUM_RETENTION.md`
+- `CURRICULUM_REVIEW_LOG.md`
+- `CURRICULUM_SESSION_STATE.md`
+- `CURRICULUM_TUTOR_PROTOCOL.md`
+- `CURRICULUM_LESSON_STATE.json`
+
+Learning position comes from the Master Index. Exact lesson position comes from the lesson JSON. Retention priorities come from the tracker and review log. The generator uses the session-state `Generated at` timestamp as the as-of date.
+
+Assessments appear as latest results, weak areas, and recent evidence. Review selection prefers overdue, weak, incomplete, developing, due unassessed, other due, then upcoming reviews, with caps in the generator.
+
+Regenerate after:
+
+- Master Index completion changes, after `sync`
+- `assess` or `lesson` if those commands did not already regenerate
+- Tutor protocol or other fingerprint source edits
+- `py scripts/generate_copilot_context.py --check` reporting a stale file
+
+Verify:
+
+```powershell
+py scripts/generate_copilot_context.py --check
+```
+
+The session context is a portable snapshot. It is not the authoritative historical record. Outstanding exercises are included only when the repository records them; the current generator states that none are recorded.
+
+Optional generator flags:
+
+```text
+py scripts/generate_copilot_context.py --check
+py scripts/generate_copilot_context.py --output path/to/COPILOT_LEARNING_CONTEXT.md
+```
+
+If `--output` is not the default full-context path, the compact file is written beside it as `COPILOT_SESSION_CONTEXT.md`.
+
+---
+
+## 8. GitHub Pages
+
+Website: [https://shemaiahcox.github.io/learning-plan/index.html](https://shemaiahcox.github.io/learning-plan/index.html)
+
+The public interface currently publishes three documents:
+
+1. Curriculum Master Index
+2. Curriculum Retention Tracker
+3. Copilot Session Context
+
+**Copy Copilot Context** is the primary action. It fetches the published `COPILOT_SESSION_CONTEXT.md`, prefixes the clipboard with `Continue`, and keeps the Markdown.
+
+### Source files
+
+- `scripts/build_curriculum_site.py`
+- `pages/assets/site.css`
+- `pages/assets/copy-context.js`
+- The three Markdown sources above
+- `requirements-pages.txt`
+
+Other curriculum files remain in the repository. They are not linked from the public homepage.
+
+### Local preview
+
+```powershell
+py -m pip install -r requirements-pages.txt
+py scripts/generate_copilot_context.py --check
+py scripts/build_curriculum_site.py --output pages_build
+py -m http.server 8765 --directory pages_build
+```
+
+Then open `http://127.0.0.1:8765/index.html`.
+
+Linux/macOS: use `python3` instead of `py`.
+
+### Deployment
+
+`.github/workflows/pages.yml` runs on pushes to `main` when watched curriculum, Pages, or script paths change, and on `workflow_dispatch`.
+
+The workflow:
+
+1. Checks out the repo
+2. Sets up Python 3.12
+3. Installs `requirements-pages.txt`
+4. Runs `generate_copilot_context.py --check`
+5. Builds `pages_build/`
+6. Runs `python -m unittest discover -s scripts -p "test_*.py" -v`
+7. Uploads and deploys the Pages artifact
+
+A README-only change does not trigger this workflow. A Master Index, retention, session-context, Pages asset, or listed script change does.
+
+### Pages troubleshooting
+
+- Stale Copilot context: regenerate, commit, and push the generated files.
+- Missing `markdown` package: install `requirements-pages.txt`.
+- Copy button fails: confirm `COPILOT_SESSION_CONTEXT.md` was published beside `index.html`.
+- Old pages still visible: wait for the Pages workflow, then hard-refresh.
+
+---
+
+## 9. Testing
+
+Run tests from the `scripts` directory so local imports resolve:
+
+Windows PowerShell:
+
+```powershell
+cd scripts
+py -m unittest test_copilot_context.py test_curriculum_retention.py test_curriculum_site.py test_session_context.py -v
+py -m unittest discover -p "test_*.py" -v
+```
+
+From the repository root, CI uses:
+
+```powershell
+py -m unittest discover -s scripts -p "test_*.py" -v
+```
+
+Linux/macOS: use `python3` instead of `py`.
+
+| File | Covers |
+| --- | --- |
+| `test_curriculum_retention.py` | Session generation and Copilot instruction markers |
+| `test_copilot_context.py` | Full context generation, assessment schema, lesson validation |
+| `test_session_context.py` | Compact session context |
+| `test_curriculum_site.py` | Pages build, three-document homepage, copy button |
+
+Expected result: `OK`. `test_curriculum_site.py` skips if `markdown` is not installed.
+
+Some tests write generated session files or apply assessments against temporary copies. After a full test run, check `git status`. If `CURRICULUM_SESSION_STATE.md` only changed its generated timestamp, restore it unless you intended to regenerate session state.
+
+These tests do not deploy Pages and do not talk to Microsoft Copilot.
+
+---
+
+## 10. Troubleshooting
+
+**Python dependency errors.** Retention and context generation need only Python. Pages builds need `markdown`. Install with `py -m pip install -r requirements-pages.txt`. If `py` is missing on Linux/macOS, use `python3`.
+
+**Invalid JSON checkpoints.** `lesson --check` reports validation errors. `assess` requires `topic_id` and at least the assessment object shape described above. Pretty-print the JSON and confirm it is not wrapped in extra commentary.
+
+**Failed checkpoint validation.** Parent IDs such as `1.6`, incomplete leaves, invented next-lesson titles, and `module_id` / `assessment_scores` payloads are rejected. Use `assessments` with `topic_id`.
+
+**Incorrect completion status.** Sublesson completion must not tick the parent leaf. Only a demonstrated leaf completion may change `[ ]` to `[x]`. Retention scores never change ticks.
+
+**Missing retention history.** `sync` adds newly completed leaves. It does not recreate deleted review-log entries. Restore history from Git; do not invent scores.
+
+**Outdated Copilot session context.** Run `py scripts/generate_copilot_context.py --check`. If it fails, regenerate and use the new file.
+
+**Failed context generation.** The generator stops if a source file is missing, the tracker cannot be parsed, Option B is missing from the protocol, or lesson state does not match a Master Index leaf.
+
+**GitHub Pages deployment failures.** Read the Actions log. Common causes: stale generated context, failing unit tests, or a missing Pages permission. The workflow must be allowed to deploy to the `github-pages` environment.
+
+**Broken Markdown links.** After the roadmap rename, career-phase links should point at `AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md`, not the new technical README.
+
+**Duplicate checkpoint submissions.** `assess` appends every accepted review. If the same handoff is applied twice, inspect `CURRICULUM_REVIEW_LOG.md` and restore from Git rather than editing history by hand.
+
+---
+
+## 11. Maintenance
+
+**Add curriculum topics** in `Curriculum-Master-Index.md` using the existing hierarchical IDs. Do not add sublesson IDs as Master Index rows. After a new leaf is completed, run `sync`.
+
+**Preserve numbering.** Keep `Phase.Module.Submodule` IDs stable. Do not renumber completed topics.
+
+**Update retention safely.** Use `assess`. Do not hand-edit tracker scores or past review-log sections.
+
+**Modify tutor instructions** in `CURRICULUM_TUTOR_PROTOCOL.md`, then regenerate both Copilot contexts. Keep `COPILOT_SESSION_CONTEXT.md` focused on lesson continuity.
+
+**Regenerate session context** with `py scripts/curriculum_retention.py session` or `py scripts/generate_copilot_context.py`.
+
+**Modify scripts** in `scripts/`, then run the unit tests. Pages changes also need a local site build.
+
+**Before committing,** run:
+
+```powershell
+py scripts/generate_copilot_context.py --check
+cd scripts
+py -m unittest discover -p "test_*.py" -v
+```
+
+Do not commit `pages_build/`, `.venv/`, or `__pycache__/`. Commit generated Copilot and session files when they change, because Copilot and Pages read them from Git.
+
+Career-roadmap edits belong in [AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md). The monthly scan brief is [LEARNING-PLAN-SCAN.md](LEARNING-PLAN-SCAN.md).

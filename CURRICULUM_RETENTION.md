@@ -1,6 +1,6 @@
 # Curriculum Retention Tracker (v1)
 
-Persistent knowledge-retention companion to [Curriculum-Master-Index.md](Curriculum-Master-Index.md). Tracks **recall** of completed leaf topics only. **Never** changes Master Index completion status (`[x]` / `[ ]`) or the [AI Software Systems Engineer Roadmap](README.md) checkboxes.
+Persistent knowledge-retention companion to [Curriculum-Master-Index.md](Curriculum-Master-Index.md). Tracks **recall** of completed leaf topics only. **Never** changes Master Index completion status (`[x]` / `[ ]`) or the [AI Software Systems Engineer Roadmap](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md) checkboxes.
 
 **Tracked topics:** 10 (completed leaf topics from Master Index)
 

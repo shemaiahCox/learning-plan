@@ -4,8 +4,8 @@
 > This file is the full audit snapshot for Microsoft 365 Copilot. Authoritative sources remain the Master Index, lesson continuation state, retention tracker, and review log.
 > Everyday paste: `COPILOT_SESSION_CONTEXT.md`.
 
-**Generated at:** 2026-12-21 23:24:47 UTC  
-**Source fingerprint:** `d4611ceecd6ba48527ca4db6e3ef3917b126f1a0108ea3a2658fcade83b74a95`  
+**Generated at:** 2026-12-22 10:14:48 UTC  
+**Source fingerprint:** `8bf01b6718c6a65225ef2bb6b9963958015503a18d67123a38df42112c1e3431`  
 **Retention protocol version:** Option B v2
 
 ### Source files
@@ -41,7 +41,7 @@ Repository: https://github.com/shemaiahCox/learning-plan
 - **Retention tracker** (`CURRICULUM_RETENTION.md`) is authoritative for current mastery and review dates.
 - **Review log** (`CURRICULUM_REVIEW_LOG.md`) is append-only assessment history.
 - This generated file is **not** authoritative. If it conflicts with those sources, say so and follow the sources.
-- Never use README roadmap phase checkboxes as curriculum completion state.
+- Never use AI Software Systems Engineer Roadmap phase checkboxes as curriculum completion state.
 - Completing a sublesson does not mark the parent Master Index leaf complete.
 
 ### Teaching protocol
@@ -328,7 +328,7 @@ Understand how data is collected, structured, validated, analysed, interpreted, 
 
 Scores and dates below come from `CURRICULUM_RETENTION.md` and `CURRICULUM_REVIEW_LOG.md`. Missing values stay `—`. Nothing here is invented.
 
-**As of session-state date:** 2026-12-21
+**As of session-state date:** 2026-12-22
 
 ### Completed leaf topics eligible for assessment
 

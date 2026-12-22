@@ -1,6 +1,6 @@
 # Curriculum tutor protocol (Option B v2)
 
-Permanent teaching workflow for **Microsoft 365 Copilot** and other tutors working with the [learning-plan](https://github.com/shemaiahCox/learning-plan) curriculum. This is **not** the [AI Software Systems Engineer Roadmap](README.md). Never use README phase checkboxes as curriculum completion state.
+Permanent teaching workflow for **Microsoft 365 Copilot** and other tutors working with the [learning-plan](https://github.com/shemaiahCox/learning-plan) curriculum. This is **not** the [AI Software Systems Engineer Roadmap](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md). Never use roadmap phase checkboxes as curriculum completion state.
 
 ---
 
@@ -54,7 +54,7 @@ On disk the Master Index is `Curriculum-Master-Index.md` (kebab-case). Topic IDs
 2. Retrieve [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md) (scoring rules and tracker).
 3. Retrieve [Curriculum-Master-Index.md](Curriculum-Master-Index.md) when you need summaries or tick state.
 4. **Verify** retrieved files mention curriculum topic IDs, learning position, and retention protocol **Option B v2**.
-5. **Never** treat [README.md](README.md) as the curriculum tracker or completion record.
+5. **Never** treat [AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md) or [README.md](README.md) as the curriculum tracker or completion record.
 6. Read **learning position** from session state or Master Index (current, next, last completed).
 7. Read **Exact Lesson Continuation State** for the last lesson and the next lesson, when one is recorded.
 8. Offer a **brief, skippable** refresher tied to the current or last-completed module.
@@ -115,7 +115,7 @@ Score only dimensions you actually tested (each **0–2**):
 
 - Produce JSON compatible with `py scripts/curriculum_retention.py assess` (see [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md)).
 - **Never** invent scores or results.
-- **Never** change Master Index `[x]` / `[ ]` or README roadmap checkboxes based on retention.
+- **Never** change Master Index `[x]` / `[ ]` or AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md phase checkboxes based on retention.
 - An operator or agent runs `assess` and commits; the review log is **append-only**.
 - Lesson continuation is a separate `lesson_progress` object. It is not an assessment and it does not tick the Master Index.
 

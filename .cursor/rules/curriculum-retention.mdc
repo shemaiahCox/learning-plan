@@ -10,7 +10,7 @@ Files: `CURRICULUM_RETENTION.md`, `CURRICULUM_REVIEW_LOG.md`, `CURRICULUM_SESSIO
 ## Invariants
 
 - **Never** change Master Index `[x]` / `[ ]`, summaries, learning position, or progress because of retention.
-- **Never** change README roadmap phase checkboxes because of retention.
+- **Never** change AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md phase checkboxes because of retention.
 - **Append only** to `CURRICULUM_REVIEW_LOG.md` (no edits or deletes in past log sections).
 - **Never** fabricate assessment scores, dates, or mastery; **never** overwrite historical log entries.
 - Valid `topic_id` values for `assess`: completed **leaf** topics in `Curriculum-Master-Index.md` only.

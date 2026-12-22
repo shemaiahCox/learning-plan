@@ -3,8 +3,8 @@
 > **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.
 > Preferred paste for a new Microsoft 365 Copilot conversation. The full audit snapshot remains `COPILOT_LEARNING_CONTEXT.md`.
 
-**Generated at:** 2026-12-21 23:24:47 UTC  
-**Source fingerprint:** `d4611ceecd6ba48527ca4db6e3ef3917b126f1a0108ea3a2658fcade83b74a95`  
+**Generated at:** 2026-12-22 10:14:48 UTC  
+**Source fingerprint:** `8bf01b6718c6a65225ef2bb6b9963958015503a18d67123a38df42112c1e3431`  
 **Retention protocol version:** Option B v2
 
 ---
@@ -161,7 +161,7 @@ The next leaves in Master Index order, for orientation. These are not sublesson 
 
 Use this order when choosing 2–3 historical questions from **completed** leaves. Include an unrelated topic when the list allows. High-priority groups are complete. Capped groups report how many topics were omitted.
 
-**As of:** 2026-12-21
+**As of:** 2026-12-22
 
 ### 1. Overdue reviews
 

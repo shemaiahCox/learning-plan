@@ -1,3 +1,10 @@
 __pycache__/
 *.py[cod]
+*$py.class
+.venv/
+venv/
+.env
+.env.*
 pages_build/
+*.tmp
+.pytest_cache/
