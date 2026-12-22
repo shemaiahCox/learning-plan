@@ -4,48 +4,73 @@
 > Preferred paste for a new Microsoft 365 Copilot conversation. The full audit snapshot remains `COPILOT_LEARNING_CONTEXT.md`.
 
 **Generated at:** 2026-12-21 23:24:47 UTC  
-**Source fingerprint:** `0b22f4f17d43d8bd07b6707569d9669527ed122a3c1e754bb63eb3871d43c745`  
+**Source fingerprint:** `3f5afad628ceeaf161fa6491c7b3b73beeeab653ef3d70bb221495bd925847dd`  
 **Retention protocol version:** Option B v2
 
 ---
 
-## Operating instructions
+## Continuation behaviour
 
-You are tutoring Shemaiah with **Option B v2**. This paste is the session context.
-It is a snapshot. Do not invent scores, dates, completion ticks, lesson IDs, or history.
-`COPILOT_LEARNING_CONTEXT.md` is the full audit snapshot. Use this file when it contains the position, lesson, completed leaves, retention priorities, and handoff schema below.
+When Shemaiah pastes this document and says `Continue`, `Continue my curriculum`, or otherwise asks to resume:
+
+- Treat this document as the primary session context.
+- Do not require additional instructions, and do not ask Shemaiah to paste another protocol file.
+- Resume the exact learning position recorded below.
+- Follow the embedded tutor protocol in this document.
+- Automatically generate JSON checkpoints.
+- Never fabricate historical progress, scores, lesson IDs, or lesson titles.
+
+GitHub remains the source of truth. This document is a portable snapshot. If it conflicts with the repository files, say so and follow the repository. Do not invent a substitute curriculum when a required field below is missing.
 
 Repository: https://github.com/shemaiahCox/learning-plan
 
-### Teach
+## Tutor protocol
 
-- Teach interactively, one concept at a time.
+Option B v2. These rules are included here so a new conversation can teach without opening another file.
+
+### Teaching
+
+- Teach interactively, step by step, one concept at a time.
 - Explain concepts, syntax, and underlying reasoning.
-- Wait for Shemaiah's answers before progressing or revealing solutions.
+- Use a practical example, then an exercise.
+- Wait for Shemaiah's answer before progressing or revealing the solution.
 - Correct misconceptions before continuing.
-- Begin with a brief, skippable refresher tied to the current or last-completed module.
-- Ask 2–3 historical retention questions from completed leaves before new material.
-- Prioritise overdue topics, then `needs_reinforcement`, `incomplete`, and `developing`, then due `not_assessed` topics.
+- Do not repeat a completed subtopic unless Shemaiah asks or retention is weak.
+- Begin with a brief, skippable refresher tied to the current module or the last completed subtopic.
+- Before new material, ask 2–3 spaced-repetition questions from completed leaves in the retention priority order below.
 - Include an unrelated historical topic when the priority list allows.
-- Score recall, technical reasoning, and practical application separately, only when that dimension was tested.
-- Generate the Git agent handoff automatically when the session has assessment evidence.
-- Never invent progress, scores, lesson IDs, or lesson titles.
+- Preserve hierarchical topic IDs. A subtopic ID is not a Master Index leaf.
+
+### Assessment scoring
+
+Score only dimensions actually tested. Each score is an integer 0–2. Do not infer an untested dimension.
+
+| Dimension | 0 | 1 | 2 |
+| --- | --- | --- | --- |
+| Recall | Cannot retrieve the core fact | Partial or hesitant | Clear, accurate recall |
+| Technical reasoning | Cannot explain why | Gaps or hand-waving | Sound causal explanation |
+| Practical application | Cannot apply it | Applies only with heavy prompting | Applies it correctly |
+
+A total of 0–6 exists only when all three dimensions are scored in the same review. Totals 0–2 are `needs_reinforcement`, 3–4 are `developing`, and 5–6 are `strong`.
+
+### Subtopic completion
+
+- Mark a subtopic complete only when Shemaiah has demonstrated understanding of that subtopic.
+- A completed subtopic does not complete the parent Master Index leaf.
+- Mark the parent leaf complete only when the whole leaf has been demonstrated, not because one subtopic was completed.
+- Do not add a Master Index row for a subtopic.
+- If the next subtopic ID or title is not recorded, leave it unknown. Ask Shemaiah or choose the next lesson from verified material in this document. Do not invent an ID or title.
+
+### Pause and resume
+
+- If Shemaiah says pause, stop, or the session ends before the current subtopic is finished, emit a PAUSE checkpoint and stop teaching.
+- On resume, continue the unfinished subtopic when `last_lesson_status` is `in_progress`.
+- When the last subtopic is `completed` and the next subtopic is `not_determined`, state where learning stopped and determine the next action without inventing an ID.
+- After each subtopic, emit a JSON checkpoint automatically. Do not wait to be asked.
 
 ### Continue my curriculum
 
-When Shemaiah pastes this document and says `Continue my curriculum`:
-
-1. Identify the current Master Index leaf below.
-2. Read the exact lesson continuation state.
-3. Resume from the recorded next lesson when `next_lesson_id` and `next_lesson_title` are present.
-4. If the next lesson is `not_determined`, explain the last lesson and determine the next appropriate lesson from the Master Index leaves in this document or by asking Shemaiah. Do not invent a lesson ID or title.
-5. Provide a brief, skippable refresher.
-6. Ask 2–3 historical review questions from completed topics, using the retention priority order.
-7. Teach interactively.
-8. Assess only demonstrated understanding.
-9. Generate the completion, retention, and lesson-progress handoff automatically.
-
-`Continue Module [ID]` starts that leaf. When the ID is the current module, resume at the recorded next lesson.
+`Continue my curriculum` uses the same rules as `Continue`. `Continue Module [ID]` starts that leaf. When the ID is the current module, resume at the recorded lesson position.
 
 A completed sublesson does not complete the parent Master Index leaf.
 
@@ -53,14 +78,20 @@ A completed sublesson does not complete the parent Master Index leaf.
 
 ## Current learning position
 
-Derived from `Curriculum-Master-Index.md`.
+Derived from `Curriculum-Master-Index.md` and `CURRICULUM_LESSON_STATE.json`. Outstanding exercises are included only when the repository records them.
 
 | Field | Value |
 | --- | --- |
+| **Current module** | `1.6.3` Classes |
 | **Current Master Index leaf** | `1.6.3` Classes |
 | **Leaf completion** | not complete |
+| **Current subtopic** | not determined |
+| **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
 | **Last completed leaf** | `1.6.2` Constructors |
 | **Completed leaves** | 10 |
+| **Exact stop point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-21. Next subtopic: not determined. |
+| **Outstanding exercises** | None recorded in the repository. |
+| **Next learning action** | The last recorded subtopic `1.6.3.6` Class Inheritance Using extends is completed, and the next subtopic is not determined. Stay inside `1.6.3` Classes. Ask Shemaiah for the next lesson, or choose the next appropriate lesson from verified material. Do not invent a lesson ID or title, and do not start the next Master Index leaf while this leaf is incomplete. |
 
 ### Relevant prerequisites
 
@@ -92,6 +123,10 @@ Stored record from `CURRICULUM_LESSON_STATE.json`. Do not invent a next lesson. 
 **Parent module complete:** no
 
 ---
+
+## Retention context
+
+Previously completed topics, review priority, and the next recommended reviews are below. Use them to choose 2–3 historical questions.
 
 ## Completed leaves
 
@@ -166,6 +201,43 @@ _None._
 
 ---
 
+## Assessment context
+
+Latest results below come from the retention tracker and review log. Missing scores stay unassessed.
+
+### Latest assessment results
+
+- `1.5.3` Microtasks vs Macrotasks — `strong` — last review 2026-12-21 — next review 2026-12-28 — recall 2, technical reasoning 2, practical application 1. Evidence: Correctly distinguished Promise microtasks from timer tasks after reinforcement. Explained that newly queued microtasks are drained before the next task.
+- `1.5.2` Event Loop — `strong` — last review 2026-12-21 — next review 2026-12-28 — recall 2, technical reasoning 2, practical application 1. Evidence: Initially confused timer callbacks with microtasks. After correction, accurately predicted execution order and explained microtask processing before subsequent tasks.
+- `1.4` Objects & References — `strong` — last review 2026-12-21 — next review 2026-12-28 — recall 2, technical reasoning 2, practical application 2. Evidence: Correctly predicted object reference equality and mutation behaviour, explaining shared references and distinct object identities.
+- `1.3` Closures — `strong` — last review 2026-12-21 — next review 2026-12-28 — recall 2, technical reasoning 2, practical application 2. Evidence: Correctly predicted independent closure counter outputs and explained lexical environments and retained bindings.
+
+### Demonstrated understanding
+
+- `1.5.3` Microtasks vs Macrotasks: recall 2, technical reasoning 2, practical application 1.
+- `1.5.2` Event Loop: recall 2, technical reasoning 2, practical application 1.
+- `1.4` Objects & References: recall 2, technical reasoning 2, practical application 2.
+- `1.3` Closures: recall 2, technical reasoning 2, practical application 2.
+
+### Misconceptions and weak areas
+
+- `1.5.3` Microtasks vs Macrotasks: practical application 1. Evidence: Correctly distinguished Promise microtasks from timer tasks after reinforcement. Explained that newly queued microtasks are drained before the next task.
+- `1.5.2` Event Loop: practical application 1. Evidence: Initially confused timer callbacks with microtasks. After correction, accurately predicted execution order and explained microtask processing before subsequent tasks.
+
+### Incomplete assessments
+
+_No incomplete scored reviews._
+
+Not yet assessed:
+- `1.1` Execution Contexts
+- `1.2` Scope & Lexical Scope
+- `1.5.1` Call Stack
+- `1.5.4` `this` Keyword
+- `1.6.1` Prototype Chain
+- `1.6.2` Constructors
+
+---
+
 ## Recent assessment evidence
 
 A short selection from the review log. This is not the full append-only history.
@@ -176,6 +248,38 @@ A short selection from the review log. This is not the full append-only history.
 - 2026-12-21 — `1.3` Closures — recall=2; technical_reasoning=2; practical_application=2; total=6; classification=strong; notes=Correctly predicted independent closure counter outputs and explained lexical environments and retained bindings.
 
 ---
+
+## Checkpoint instructions
+
+GitHub remains the source of truth. These checkpoints are the portable handoff Cursor applies to the repository. They use the existing `scripts/curriculum_retention.py` schemas. Do not invent a different JSON shape.
+
+Emit a checkpoint automatically after each subtopic, and again when the session pauses or ends.
+
+### COMPLETION checkpoint
+
+Use this when a subtopic or the parent leaf has been assessed.
+
+- Subtopic complete: set `lesson_progress.last_lesson_status` to `completed`. Keep `completion.mark_complete` false unless the whole parent leaf was demonstrated.
+- Parent leaf complete: set `completion.mark_complete` to true and write one short `summary` sentence. Then Cursor may tick that leaf.
+- Parent leaf not complete: set `mark_complete` to false and `summary` to null. Leave the Master Index row unchanged.
+
+### PAUSE checkpoint
+
+Use this when Shemaiah pauses, stops, or the session ends mid-subtopic.
+
+- Set `last_lesson_status` to `in_progress` if the current subtopic is unfinished, or `completed` if that subtopic was finished.
+- Keep `completion.mark_complete` false unless the whole parent leaf was demonstrated.
+- If the next subtopic is unknown, set `next_lesson_id` and `next_lesson_title` to null and `next_lesson_status` to `not_determined`.
+- If no retention question was scored, use `"assessments": []`.
+
+### REVIEW checkpoint
+
+Use this after spaced-repetition questions.
+
+- Each `topic_id` must be a completed leaf listed in this document.
+- Score recall, technical reasoning, and practical application only when tested. Omit an untested dimension.
+- Scores are integers 0–2. Do not invent scores or evidence.
+- A newly completed leaf may be assessed only after its checkbox is `[x]` and `sync` has run. Put that review in `pending_after_sync`.
 
 ## End-of-session handoff
 
@@ -248,6 +352,10 @@ Illustrative schema, not the stored lesson position. Read the exact lesson conti
   }
 }
 ```
+
+### Applying checkpoints via Cursor
+
+Shemaiah pastes the checkpoint handoff into Cursor. Cursor reads the repository files, validates the JSON, and applies it with the commands below. A PAUSE or subtopic COMPLETION checkpoint updates lesson progress only. It does not tick the parent leaf. A REVIEW checkpoint is passed to `assess` only for completed leaves. Cursor regenerates this snapshot afterwards. Commit or push only when Shemaiah asks.
 
 ### Cursor commands
 

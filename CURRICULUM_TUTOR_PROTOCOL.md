@@ -73,7 +73,7 @@ If retrieval fails:
 
 ## Continue my curriculum
 
-When Shemaiah pastes the compact session context and says **Continue my curriculum**:
+When Shemaiah pastes the compact session context and says **Continue** or **Continue my curriculum**:
 
 1. Identify the current Master Index leaf.
 2. Read the exact lesson continuation state.
@@ -85,7 +85,7 @@ When Shemaiah pastes the compact session context and says **Continue my curricul
 8. Assess only demonstrated understanding. Score recall, technical reasoning, and practical application only when tested.
 9. Generate the completion, retention, and lesson-progress handoff automatically.
 
-Do not require the full context when the compact context contains this information.
+Treat the pasted compact context as the primary session context. Do not require additional instructions when it contains the tutor protocol, learning position, assessment context, retention context, and checkpoint schemas. GitHub remains the source of truth.
 
 `Continue Module [ID]` still starts that Master Index leaf. When the ID is the module in the lesson continuation state, resume at the recorded next lesson.
 

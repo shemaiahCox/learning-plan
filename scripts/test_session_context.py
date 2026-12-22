@@ -148,6 +148,51 @@ class CompactContextLiveTests(unittest.TestCase):
         self.assertIn("Continue my curriculum", self.compact)
         self.assertIn("A completed sublesson does not complete the parent Master Index leaf.", self.compact)
 
+    def test_session_context_is_self_contained_for_a_new_conversation(self) -> None:
+        required = (
+            "## Continuation behaviour",
+            "Treat this document as the primary session context.",
+            "Do not require additional instructions",
+            "says `Continue`",
+            "## Tutor protocol",
+            "brief, skippable refresher",
+            "2–3 spaced-repetition questions",
+            "| Recall |",
+            "integer 0–2",
+            "After each subtopic, emit a JSON checkpoint automatically.",
+            "### Pause and resume",
+            "### Subtopic completion",
+            "| **Current subtopic** | not determined |",
+            "| **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |",
+            "| **Exact stop point** |",
+            "| **Outstanding exercises** | None recorded in the repository. |",
+            "| **Next learning action** |",
+            "Do not invent a lesson ID or title",
+            "## Assessment context",
+            "### Latest assessment results",
+            "recall 2",
+            "### Demonstrated understanding",
+            "### Misconceptions and weak areas",
+            "practical application 1",
+            "### Incomplete assessments",
+            "_No incomplete scored reviews._",
+            "## Retention context",
+            "### 1. Overdue reviews",
+            "## Checkpoint instructions",
+            "### COMPLETION checkpoint",
+            "### PAUSE checkpoint",
+            "### REVIEW checkpoint",
+            "### Applying checkpoints via Cursor",
+            "GitHub remains the source of truth.",
+            "Never fabricate historical progress",
+        )
+        for token in required:
+            self.assertIn(token, self.compact)
+        self.assertNotIn("See CURRICULUM_TUTOR_PROTOCOL.md for the teaching rules", self.compact)
+        action = self.compact.split("| **Next learning action** |", 1)[1].split("|", 1)[0]
+        self.assertIn("not determined", action)
+        self.assertNotIn("1.6.3.7", action)
+
     def test_full_and_compact_contexts_share_authoritative_position(self) -> None:
         self.assertIn("`1.6.3`", self.full)
         self.assertIn("**Parent module complete** | no", self.full)
