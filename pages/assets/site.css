@@ -95,6 +95,35 @@ a {
   color: var(--muted);
 }
 
+.home-cards {
+  display: grid;
+  gap: 1rem;
+  margin: 1.25rem 0 1.75rem;
+}
+
+.home-card {
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 1rem 1.1rem 0.85rem;
+}
+
+.home-card h2 {
+  font-size: 1.2rem;
+  margin: 0 0 0.4rem;
+}
+
+.home-card p {
+  margin: 0.4rem 0;
+}
+
+.home-card-primary {
+  border-color: var(--link);
+}
+
+.doc-body pre {
+  overflow-x: auto;
+}
+
 .doc-list li {
   margin-bottom: 1rem;
 }
@@ -186,5 +215,9 @@ a {
 
   .copy-context-primary {
     width: 100%;
+  }
+
+  .home-card {
+    padding: 0.9rem 0.9rem 0.75rem;
   }
 }

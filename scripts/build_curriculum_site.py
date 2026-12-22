@@ -13,6 +13,7 @@ from pathlib import Path
 try:
     import markdown
     from markdown.extensions.tables import TableExtension
+    from markdown.extensions.toc import TocExtension
 except ImportError as exc:  # pragma: no cover
     raise SystemExit(
         "Install build deps: py -m pip install -r requirements-pages.txt"
@@ -24,30 +25,54 @@ GITHUB_REPO = "https://github.com/shemaiahCox/learning-plan"
 SITE_BASE = "https://shemaiahcox.github.io/learning-plan"
 
 SESSION_CONTEXT_MD = "COPILOT_SESSION_CONTEXT.md"
+ROADMAP_MD = "AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md"
+HREF_RE = re.compile(r'href="([^"]*)"')
 
 PAGES: list[dict[str, str]] = [
+    {
+        "slug": "session-context",
+        "source": SESSION_CONTEXT_MD,
+        "title": "Copilot Session Context",
+        "description": "Latest generated paste for a Microsoft 365 Copilot lesson.",
+    },
     {
         "slug": "curriculum",
         "source": "Curriculum-Master-Index.md",
         "title": "Curriculum Master Index",
-        "description": "Topic IDs, completion status, and learning position.",
+        "description": "Topic IDs, hierarchical numbering, completion status, and learning position.",
     },
     {
         "slug": "retention",
         "source": "CURRICULUM_RETENTION.md",
         "title": "Curriculum Retention Tracker",
-        "description": "Retention scores, intervals, and assessment rules.",
+        "description": "Retention scores, review history, weak areas, and assessment rules.",
     },
     {
-        "slug": "session-context",
-        "source": SESSION_CONTEXT_MD,
-        "title": "COPILOT_SESSION_CONTEXT.md",
-        "description": "Latest generated paste for a Microsoft 365 Copilot lesson.",
+        "slug": "roadmap",
+        "source": ROADMAP_MD,
+        "title": "AI Software Systems Engineer Roadmap",
+        "description": "Career roadmap and portfolio phases. Independent from curriculum completion.",
     },
 ]
 
+PUBLISHED_SOURCES = {page["source"]: page["slug"] for page in PAGES}
+
+
+def github_slugify(value: str, separator: str = "-") -> str:
+    """Match GitHub heading anchors used in the source Markdown files."""
+    slug = value.strip().lower()
+    slug = re.sub(r"[^\w\- ]", "", slug, flags=re.UNICODE)
+    return slug.replace(" ", separator)
+
+
 MD = markdown.Markdown(
-    extensions=[TableExtension(), "fenced_code", "sane_lists", "nl2br"],
+    extensions=[
+        TableExtension(),
+        TocExtension(slugify=github_slugify, permalink=False),
+        "fenced_code",
+        "sane_lists",
+        "nl2br",
+    ],
     output_format="html5",
 )
 
@@ -55,6 +80,38 @@ MD = markdown.Markdown(
 def convert_markdown(text: str) -> str:
     MD.reset()
     return MD.convert(text)
+
+
+def repo_root_filename(href_path: str) -> str | None:
+    cleaned = href_path.replace("\\", "/").lstrip("./")
+    if not cleaned or "/" in cleaned:
+        return None
+    return cleaned
+
+
+def rewrite_href(href: str, depth: int) -> str:
+    if not href or href.startswith(("#", "mailto:", "http://", "https://")):
+        return href
+    path, fragment = (href.split("#", 1) + [None])[:2]
+    path = path.split("?", 1)[0]
+    name = repo_root_filename(path)
+    if name is None:
+        return href
+    suffix = f"#{fragment}" if fragment else ""
+    root = "../" * depth if depth else ""
+    slug = PUBLISHED_SOURCES.get(name)
+    if slug:
+        return f"{root}{slug}/{suffix}"
+    if name.endswith((".md", ".json")):
+        return f"{github_source_url(name)}{suffix}"
+    return href
+
+
+def rewrite_markdown_links(body_html: str, depth: int) -> str:
+    def replace(match: re.Match[str]) -> str:
+        return f'href="{html.escape(rewrite_href(html.unescape(match.group(1)), depth), quote=True)}"'
+
+    return HREF_RE.sub(replace, body_html)
 
 
 def extract_h1(md_text: str, fallback: str) -> str:
@@ -121,8 +178,8 @@ def wrap_page(
 </head>
 <body>
   <header class="site-header">
-    <p class="site-brand"><a href="{root}index.html">Software Engineering Curriculum</a></p>
-    <nav aria-label="Curriculum documents">
+    <p class="site-brand"><a href="{root}index.html">Learning plan</a></p>
+    <nav aria-label="Learning plan documents">
       <ul class="site-nav">
         {nav_items}
       </ul>
@@ -143,31 +200,38 @@ def wrap_page(
 """
 
 
+def homepage_card(page: dict[str, str], *, primary: bool = False) -> str:
+    extra = copy_toolbar(0, SESSION_CONTEXT_MD) if primary else ""
+    action = "Open session context" if primary else f"Open {page['title']}"
+    card_class = "home-card home-card-primary" if primary else "home-card"
+    return f"""      <section class="{card_class}">
+        <h2>{html.escape(page["title"])}</h2>
+        <p>{html.escape(page["description"])}</p>
+        {extra}
+        <p><a href="{html.escape(page["slug"])}/">{html.escape(action)}</a></p>
+        <p><small>Source: <code>{html.escape(page["source"])}</code></small></p>
+      </section>"""
+
+
 def build_homepage(generated_at: datetime) -> str:
-    links = "\n".join(
-        f"""      <li>
-        <a href="{p["slug"]}/"><strong>{html.escape(p["title"])}</strong></a>
-        <span> — {html.escape(p["description"])}</span>
-        <br><small>Source: <code>{html.escape(p["source"])}</code></small>
-      </li>"""
-        for p in PAGES
+    cards = "\n".join(
+        homepage_card(page, primary=page["slug"] == "session-context")
+        for page in PAGES
     )
     body = f"""
-    <h1>Curriculum learning</h1>
-    <p>Copy the latest Copilot session context, paste it into Microsoft 365 Copilot, and continue the recorded lesson.</p>
-    {copy_toolbar(0, SESSION_CONTEXT_MD)}
-    <h2>Documents</h2>
-    <ul class="doc-list">
-{links}
-    </ul>
+    <h1>Learning plan</h1>
+    <p>Copy the latest Copilot session context, then open the curriculum, retention tracker, or career roadmap.</p>
+    <div class="home-cards">
+{cards}
+    </div>
     <h2>Publication</h2>
     <p>Site base: <a href="{SITE_BASE}/">{SITE_BASE}/</a></p>
     <p>Repository: <a href="{GITHUB_REPO}">{GITHUB_REPO}</a></p>
 """
     return wrap_page(
         body_html=body,
-        page_title="Curriculum learning",
-        description="Copy the Copilot session context and open the Master Index or retention tracker.",
+        page_title="Learning plan",
+        description="Copy the Copilot session context and open the Master Index, retention tracker, or career roadmap.",
         source_file="(homepage)",
         generated_at=generated_at,
         depth=0,
@@ -211,7 +275,7 @@ def build(output_dir: Path) -> None:
             raise FileNotFoundError(src_path)
         md_text = src_path.read_text(encoding="utf-8")
         h1 = extract_h1(md_text, page["title"])
-        body = convert_markdown(md_text)
+        body = rewrite_markdown_links(convert_markdown(md_text), depth=1)
         if not re.search(r"<h1", body, re.I):
             body = f"<h1>{html.escape(h1)}</h1>\n{body}"
         page_dir = output_dir / page["slug"]

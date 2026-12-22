@@ -30,7 +30,7 @@ The learning platform supports interactive software-engineering study with Micro
 | Retention | Option B v2 spaced repetition in [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md) and [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md). |
 | Copilot tutoring | Everyday paste: [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md). Full audit snapshot: [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md). |
 | JSON checkpoints | Copilot emits completion, pause, review, and lesson-progress JSON. Cursor applies them with the Python scripts. |
-| GitHub Pages | Read-only HTML for the Master Index, retention tracker, and session context. |
+| GitHub Pages | Read-only HTML for the session context, Master Index, retention tracker, and career roadmap. |
 
 GitHub is the source of truth. Generated Copilot files and Pages HTML are snapshots. Pushing to `main` can publish Pages; it does not apply lesson checkpoints by itself.
 
@@ -363,20 +363,23 @@ If `--output` is not the default full-context path, the compact file is written 
 
 Website: [https://shemaiahcox.github.io/learning-plan/index.html](https://shemaiahcox.github.io/learning-plan/index.html)
 
-The public interface currently publishes three documents:
+The public interface publishes four documents:
 
-1. Curriculum Master Index
-2. Curriculum Retention Tracker
-3. Copilot Session Context
+1. Copilot Session Context
+2. Curriculum Master Index
+3. Curriculum Retention Tracker
+4. AI Software Systems Engineer Roadmap (`AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md`)
 
 **Copy Copilot Context** is the primary action. It fetches the published `COPILOT_SESSION_CONTEXT.md`, prefixes the clipboard with `Continue`, and keeps the Markdown.
+
+The career roadmap is published as its own page. Curriculum ticks and retention scores stay independent from roadmap checkboxes.
 
 ### Source files
 
 - `scripts/build_curriculum_site.py`
 - `pages/assets/site.css`
 - `pages/assets/copy-context.js`
-- The three Markdown sources above
+- The four Markdown sources above
 - `requirements-pages.txt`
 
 Other curriculum files remain in the repository. They are not linked from the public homepage.
@@ -408,7 +411,7 @@ The workflow:
 6. Runs `python -m unittest discover -s scripts -p "test_*.py" -v`
 7. Uploads and deploys the Pages artifact
 
-A README-only change does not trigger this workflow. A Master Index, retention, session-context, Pages asset, or listed script change does.
+A README-only change does not trigger this workflow. A Master Index, retention, session-context, roadmap, Pages asset, or listed script change does.
 
 ### Pages troubleshooting
 
@@ -444,7 +447,7 @@ Linux/macOS: use `python3` instead of `py`.
 | `test_curriculum_retention.py` | Session generation and Copilot instruction markers |
 | `test_copilot_context.py` | Full context generation, assessment schema, lesson validation |
 | `test_session_context.py` | Compact session context |
-| `test_curriculum_site.py` | Pages build, three-document homepage, copy button |
+| `test_curriculum_site.py` | Pages build, four-document homepage, copy button, roadmap page |
 
 Expected result: `OK`. `test_curriculum_site.py` skips if `markdown` is not installed.
 

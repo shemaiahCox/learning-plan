@@ -8,6 +8,7 @@ on:
       - "CURRICULUM_*.md"
       - "COPILOT_LEARNING_CONTEXT.md"
       - "COPILOT_SESSION_CONTEXT.md"
+      - "AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md"
       - "pages/**"
       - "scripts/build_curriculum_site.py"
       - "scripts/generate_copilot_context.py"

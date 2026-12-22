@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-PUBLIC_SLUGS = ("curriculum", "retention", "session-context")
+PUBLIC_SLUGS = ("session-context", "curriculum", "retention", "roadmap")
 HIDDEN_SLUGS = ("session", "protocol", "copilot")
 
 
@@ -40,14 +40,19 @@ class BuildCurriculumSiteTests(unittest.TestCase):
     def test_homepage_exists(self) -> None:
         self.assertTrue((self.tmp / "index.html").is_file())
 
-    def test_homepage_lists_only_the_three_learning_documents(self) -> None:
+    def test_homepage_lists_the_four_primary_documents(self) -> None:
         html = (self.tmp / "index.html").read_text(encoding="utf-8")
+        self.assertIn("Copilot Session Context", html)
         self.assertIn("Curriculum Master Index", html)
         self.assertIn("Curriculum Retention Tracker", html)
+        self.assertIn("AI Software Systems Engineer Roadmap", html)
         self.assertIn("COPILOT_SESSION_CONTEXT.md", html)
+        self.assertIn("AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md", html)
+        self.assertIn('href="session-context/"', html)
         self.assertIn('href="curriculum/"', html)
         self.assertIn('href="retention/"', html)
-        self.assertIn('href="session-context/"', html)
+        self.assertIn('href="roadmap/"', html)
+        self.assertIn("home-card-primary", html)
         for slug in HIDDEN_SLUGS:
             self.assertNotIn(f'href="{slug}/"', html)
         self.assertNotIn("Copilot learning context", html)
@@ -60,6 +65,10 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         self.assertIn("10 topics completed", html)
         self.assertRegex(html, r"<h1[^>]*>", re.I)
         self.assertIn("Curriculum-Master-Index.md", html)
+        self.assertIn("[ ]", html)
+        self.assertIn("[x]", html)
+        self.assertIn('href="../roadmap/#phase-2-performance"', html)
+        self.assertIn('id="learning-position"', html)
 
     def test_retention_contains_tracker(self) -> None:
         html = (self.tmp / "retention" / "index.html").read_text(encoding="utf-8")
@@ -67,6 +76,8 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         self.assertIn("Tracker", html)
         self.assertIn("<table", html.lower())
         self.assertIn("CURRICULUM_RETENTION.md", html)
+        self.assertIn("Due for review", html)
+        self.assertIn("CURRICULUM_REVIEW_LOG.md", html)
 
     def test_session_context_page_contains_generated_markdown(self) -> None:
         html = (self.tmp / "session-context" / "index.html").read_text(encoding="utf-8")
@@ -79,8 +90,24 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         self.assertIn("<code>1.6.3</code>", html)
         self.assertIn("COPILOT_SESSION_CONTEXT.md", html)
 
+    def test_roadmap_page_preserves_source_content(self) -> None:
+        html = (self.tmp / "roadmap" / "index.html").read_text(encoding="utf-8")
+        source = (REPO / "AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md").read_text(encoding="utf-8")
+        self.assertIn("AI Software Systems Engineer Roadmap", html)
+        self.assertIn("Phase 1: Application architecture", html)
+        self.assertIn("Phase 6: Integration", html)
+        self.assertIn("Phase complete", html)
+        self.assertIn("this README", html)
+        self.assertIn("AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md", html)
+        self.assertIn('id="phase-2-performance"', html)
+        self.assertIn('href="../curriculum/"', html)
+        self.assertIn("[ ]", html)
+        self.assertNotIn("Copy Copilot Context", html)
+        self.assertIn("Version 5.2", source)
+        self.assertIn("Version 5.2", html)
+
     def test_no_script_required_for_reading_pages(self) -> None:
-        for slug in ("curriculum", "retention"):
+        for slug in ("curriculum", "retention", "roadmap"):
             html = (self.tmp / slug / "index.html").read_text(encoding="utf-8")
             self.assertNotIn("<script", html.lower())
 
@@ -90,6 +117,8 @@ class BuildCurriculumSiteTests(unittest.TestCase):
             "CURRICULUM_RETENTION.md",
             "CURRICULUM_REVIEW_LOG.md",
             "COPILOT_SESSION_CONTEXT.md",
+            "AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md",
+            "CURRICULUM_LESSON_STATE.json",
         )
         before = {name: (REPO / name).stat().st_mtime for name in watched}
         out = Path(tempfile.mkdtemp())
@@ -131,6 +160,9 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         self.assertTrue((self.tmp / "assets" / "copy-context.js").is_file())
         self.assertTrue((self.tmp / "COPILOT_SESSION_CONTEXT.md").is_file())
         self.assertFalse((self.tmp / "COPILOT_LEARNING_CONTEXT.md").is_file())
+        self.assertFalse((self.tmp / "README.md").is_file())
+        self.assertFalse((self.tmp / ".env").is_file())
+        self.assertFalse((self.tmp / "CURRICULUM_LESSON_STATE.json").is_file())
 
     def test_copy_script_prefixes_continue_and_handles_errors(self) -> None:
         script = (REPO / "pages" / "assets" / "copy-context.js").read_text(encoding="utf-8")
@@ -144,6 +176,35 @@ class BuildCurriculumSiteTests(unittest.TestCase):
     def test_hidden_pages_are_not_published(self) -> None:
         for slug in HIDDEN_SLUGS:
             self.assertFalse((self.tmp / slug / "index.html").is_file())
+        published_roots = {path.name for path in self.tmp.iterdir()}
+        self.assertEqual(
+            published_roots,
+            {"index.html", "assets", "COPILOT_SESSION_CONTEXT.md", *PUBLIC_SLUGS},
+        )
+
+    def test_published_pages_rewrite_internal_markdown_links(self) -> None:
+        curriculum = (self.tmp / "curriculum" / "index.html").read_text(encoding="utf-8")
+        retention = (self.tmp / "retention" / "index.html").read_text(encoding="utf-8")
+        roadmap = (self.tmp / "roadmap" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn('href="AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md"', curriculum)
+        self.assertIn('href="../roadmap/"', curriculum)
+        self.assertIn('href="../curriculum/"', retention)
+        self.assertIn('href="../session-context/"', retention)
+        self.assertIn(
+            'href="https://github.com/shemaiahCox/learning-plan/blob/main/CURRICULUM_REVIEW_LOG.md"',
+            retention,
+        )
+        self.assertIn(
+            'href="https://github.com/shemaiahCox/learning-plan/blob/main/CURRICULUM_LESSON_STATE.json"',
+            retention,
+        )
+        self.assertNotIn('href="CURRICULUM_LESSON_STATE.json"', retention)
+        self.assertIn('href="../curriculum/"', roadmap)
+        self.assertIn(
+            'href="https://github.com/shemaiahCox/learning-plan/blob/main/LEARNING-PLAN-SCAN.md"',
+            roadmap,
+        )
+        self.assertIn('id="phase-1-application-architecture"', roadmap)
 
     def test_rebuild_removes_stale_pages(self) -> None:
         out = Path(tempfile.mkdtemp())
