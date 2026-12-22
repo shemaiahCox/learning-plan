@@ -129,24 +129,29 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         finally:
             shutil.rmtree(out, ignore_errors=True)
 
+    def _without_generated_stamp(self, html: str) -> str:
+        html = re.sub(
+            r'<meta name="curriculum-generated-at" content="[^"]*">',
+            '<meta name="curriculum-generated-at" content="GEN">',
+            html,
+        )
+        return re.sub(
+            r"<strong>Page generated:</strong>.*?</p>",
+            "GEN",
+            html,
+            flags=re.S,
+        )
+
     def test_rebuild_is_repeatable(self) -> None:
         out = Path(tempfile.mkdtemp())
         try:
             self.site.build(out)
-            a = (out / "curriculum" / "index.html").read_text(encoding="utf-8")
-            a = re.sub(
-                r"<strong>Page generated:</strong>.*?</p>",
-                "GEN",
-                a,
-                flags=re.S,
+            a = self._without_generated_stamp(
+                (out / "curriculum" / "index.html").read_text(encoding="utf-8")
             )
             self.site.build(out)
-            b = (out / "curriculum" / "index.html").read_text(encoding="utf-8")
-            b = re.sub(
-                r"<strong>Page generated:</strong>.*?</p>",
-                "GEN",
-                b,
-                flags=re.S,
+            b = self._without_generated_stamp(
+                (out / "curriculum" / "index.html").read_text(encoding="utf-8")
             )
             self.assertEqual(a, b)
         finally:
