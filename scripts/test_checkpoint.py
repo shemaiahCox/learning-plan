@@ -157,6 +157,10 @@ class CheckpointImportTests(fixtures._PatchedRepoTest):
         self.assertIn("Resume the unfinished constructor exercise.", compact)
         self.assertIn("Predict the output of a subclass constructor", compact)
         self.assertIn("| **Current subtopic** | `1.6.3.6` Class Inheritance Using extends (in progress) |", compact)
+        progress = json.loads((self.tmp / "LEARNING_PROGRESS.json").read_text(encoding="utf-8"))
+        self.assertEqual(progress["status"], "Paused")
+        self.assertEqual(progress["outstanding_exercises"], ["Predict the output of a subclass constructor"])
+        self.assertFalse(progress["leaf_complete"])
 
     def test_resume_uses_recorded_unfinished_subtopic(self) -> None:
         payload = _checkpoint(
@@ -169,6 +173,7 @@ class CheckpointImportTests(fixtures._PatchedRepoTest):
         self.assertIn("Paused at `1.6.3.6` Class Inheritance Using extends (in_progress).", compact)
         self.assertIn("Resume the unfinished constructor exercise.", compact)
         self.assertIn("extends links a subclass to a parent class", compact)
+        self.assertIn("Predict the output of a subclass constructor", compact)
 
     def test_pause_between_subtopics_keeps_next_undetermined(self) -> None:
         payload = _checkpoint(
@@ -320,6 +325,25 @@ class CheckpointImportTests(fixtures._PatchedRepoTest):
         self.assertEqual(checkpoint.cmd_checkpoint(path, check_only=True), 0)
         for name, text in before.items():
             self.assertEqual((self.tmp / name).read_text(encoding="utf-8"), text)
+
+    def test_historical_assessments_are_preserved(self) -> None:
+        before = self._log()
+        payload = _checkpoint(
+            "REVIEW",
+            assessments=[
+                {
+                    "topic_id": "1.2",
+                    "reviewed_at": "2026-12-22",
+                    "recall": 2,
+                    "source": "copilot",
+                    "notes": "History preservation check.",
+                }
+            ],
+        )
+        self.assertEqual(checkpoint.cmd_checkpoint(self._write(payload)), 0)
+        after = self._log()
+        self.assertTrue(after.startswith(before) or before in after)
+        self.assertIn("## 2026-12-21 — `1.3` Closures", after)
 
 
 if __name__ == "__main__":

@@ -22,6 +22,7 @@ SOURCE_NAMES = (
     "CURRICULUM_TUTOR_PROTOCOL.md",
     "CURRICULUM_LESSON_STATE.json",
     "CURRICULUM_PAUSE_STATE.json",
+    "README.md",
 )
 
 
@@ -544,6 +545,8 @@ class LessonCommandTests(_PatchedRepoTest):
         pause["lesson_id"] = "1.6.3.4"
         pause["lesson_title"] = "Supplied Lesson Title"
         pause["lesson_status"] = "in_progress"
+        pause["last_completed_lesson_id"] = None
+        pause["last_completed_lesson_title"] = None
         pause_path.write_text(json.dumps(pause, indent=2) + "\n", encoding="utf-8")
         text = gcc.build_context()
         self.assertIn("`1.6.3.4` Supplied Lesson Title", text)

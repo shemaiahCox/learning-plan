@@ -3,12 +3,17 @@
   "checkpoint_type": null,
   "paused_at": null,
   "module_id": "1.6.3",
+  "module_title": "Classes",
   "lesson_id": "1.6.3.6",
   "lesson_title": "Class Inheritance Using extends",
   "lesson_status": "completed",
+  "last_completed_lesson_id": "1.6.3.6",
+  "last_completed_lesson_title": "Class Inheritance Using extends",
   "concepts_covered": [],
+  "completed_exercises": [],
   "unanswered_exercises": [],
   "misconceptions": [],
   "next_teaching_action": null,
-  "assessment_evidence": []
+  "assessment_evidence": [],
+  "last_session_date": "2026-12-22"
 }

@@ -3,8 +3,8 @@
 > **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.
 > Preferred paste for a new Microsoft 365 Copilot conversation. The full audit snapshot remains `COPILOT_LEARNING_CONTEXT.md`.
 
-**Generated at:** 2026-12-22 14:33:04 UTC  
-**Source fingerprint:** `8fd8e12c29d582f566c99d62f007d435aa8d0208e302f811236eb896f3e325f7`  
+**Generated at:** 2026-12-22 14:38:18 UTC  
+**Source fingerprint:** `30e0170d902630dc6adbe5129f83783add405d07c8d2dfe333e535020aa35c11`  
 **Retention protocol version:** Option B v2
 
 ---
@@ -65,11 +65,25 @@ A total of 0–6 exists only when all three dimensions are scored in the same re
 
 - If Shemaiah says `Pause` or `Stop`, emit a PAUSE checkpoint and stop teaching.
 - Preserve the current module and subtopic. Record whether the subtopic is `in_progress` or `completed`.
-- Record concepts already covered, unanswered exercises, misconceptions requiring reinforcement, the exact next teaching action, and assessment evidence already collected.
+- Record concepts already covered, exercises already completed, unanswered exercises, misconceptions requiring reinforcement, the exact next teaching action, last session date, and assessment evidence already collected.
 - If no subtopic has started, preserve the last completed subtopic and leave the next subtopic `not_determined`.
 - Do not mark incomplete topics as completed.
 - On resume, continue the unfinished subtopic when `last_lesson_status` is `in_progress`, using the recorded pause context.
 - When the last subtopic is `completed` and the next subtopic is `not_determined`, state where learning stopped and determine the next action without inventing an ID.
+
+### Copilot commands
+
+These are natural-language instructions, not terminal commands.
+
+- `Continue`: resume from the saved position. Do not emit a checkpoint merely because the session started.
+- `Continue Module [ID]`: continue a specific Master Index leaf.
+- `Pause`: generate a `PAUSE` checkpoint.
+- `Stop`: generate a `PAUSE` checkpoint and stop teaching.
+- `Where am I?`: display the current learning position from this document. Do not invent IDs.
+- `What's next?`: display the next recorded action. If it is unknown, say it is not determined.
+- `Review`: start spaced-repetition questions from completed leaves.
+- `Complete a subtopic`: generate a `COMPLETION` checkpoint only after demonstrated understanding. This does not bypass assessment and does not complete the parent leaf.
+- `End session`: generate an `END_OF_SESSION` checkpoint.
 
 ### Automatic checkpoint triggers
 
@@ -105,8 +119,11 @@ Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, and `
 | **Last completed leaf** | `1.6.2` Constructors |
 | **Completed leaves** | 10 |
 | **Exact stop point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-22. Next subtopic: not determined. |
+| **Last pause date** | Not determined |
+| **Last recorded session date** | 2026-12-22 |
 | **Outstanding exercises** | None recorded. |
 | **Concepts already covered** | None recorded. |
+| **Exercises already completed** | None recorded. |
 | **Misconceptions requiring reinforcement** | None recorded. |
 | **Exact pause/resume position** | No active pause. Last recorded lesson `1.6.3.6` Class Inheritance Using extends (completed). |
 | **Next learning action** | The last recorded subtopic `1.6.3.6` Class Inheritance Using extends is completed, and the next subtopic is not determined. Stay inside `1.6.3` Classes. Ask Shemaiah for the next lesson, or choose the next appropriate lesson from verified material. Do not invent a lesson ID or title, and do not start the next Master Index leaf while this leaf is incomplete. |
@@ -153,9 +170,15 @@ Generated from `CURRICULUM_PAUSE_STATE.json`. This is the authoritative pause re
 | **Paused at** | — |
 | **Module** | `1.6.3` |
 | **Lesson** | `1.6.3.6` Class Inheritance Using extends (completed) |
+| **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
+| **Last session date** | 2026-12-22 |
 | **Next teaching action** | none recorded |
 
 ### Concepts already covered
+
+_None recorded._
+
+### Exercises already completed
 
 _None recorded._
 
@@ -392,10 +415,12 @@ Every checkpoint is one JSON object. Keep the existing `completion`, `assessment
     "lesson_title": "Actual lesson title",
     "lesson_status": "in_progress",
     "concepts_covered": ["Concept actually taught"],
+    "completed_exercises": ["Exercise already completed"],
     "unanswered_exercises": ["Exercise still unanswered"],
     "misconceptions": ["Misconception that still needs reinforcement"],
     "next_teaching_action": "Exact next teaching action on resume",
-    "assessment_evidence": ["Observed answer already collected"]
+    "assessment_evidence": ["Observed answer already collected"],
+    "last_session_date": "YYYY-MM-DD"
   }
 }
 ```

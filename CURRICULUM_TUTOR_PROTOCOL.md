@@ -72,6 +72,26 @@ If retrieval fails:
 
 ---
 
+## Copilot commands
+
+These are natural-language instructions to Microsoft 365 Copilot. They are not terminal commands.
+
+| Command | Behaviour |
+| --- | --- |
+| Continue | Resume from the saved position. |
+| Continue Module [ID] | Continue a specific module. |
+| Pause | Generate a PAUSE checkpoint. |
+| Stop | Generate a PAUSE checkpoint and stop teaching. |
+| Where am I? | Display current learning position. |
+| What's next? | Display the next recorded action. |
+| Review | Start spaced-repetition questions. |
+| Complete a subtopic | Generate a COMPLETION checkpoint only after demonstrating understanding. |
+| End session | Generate an END_OF_SESSION checkpoint. |
+
+`Complete a subtopic` does not bypass assessment. A completed subtopic does not complete the parent Master Index leaf.
+
+`Where am I?` and `What's next?` report the recorded position. If a value is unknown, say it is not determined. Do not invent lesson IDs or titles.
+
 ## Continue my curriculum
 
 When Shemaiah pastes the compact session context and says **Continue** or **Continue my curriculum**:
@@ -109,7 +129,7 @@ On `Pause` or `Stop`:
 
 - Preserve the current module and subtopic.
 - Record whether the subtopic is `in_progress` or `completed`.
-- Record concepts already covered, unanswered exercises, misconceptions requiring reinforcement, the exact next teaching action, and assessment evidence already collected.
+- Record concepts already covered, exercises already completed, unanswered exercises, misconceptions requiring reinforcement, the exact next teaching action, last session date, and assessment evidence already collected.
 - Do not mark incomplete topics as completed.
 - If no subtopic has started, preserve the last completed subtopic and leave the next subtopic undetermined.
 

@@ -5,10 +5,18 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import re
 import shutil
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+import learning_progress as progress
 
 try:
     import markdown
@@ -36,6 +44,12 @@ PAGES: list[dict[str, str]] = [
         "description": "Latest generated paste for a Microsoft 365 Copilot lesson.",
     },
     {
+        "slug": "learning-guide",
+        "source": "README.md",
+        "title": "Learning Guide",
+        "description": "How to start, pause, resume, review, and import Copilot checkpoints.",
+    },
+    {
         "slug": "curriculum",
         "source": "Curriculum-Master-Index.md",
         "title": "Curriculum Master Index",
@@ -54,6 +68,7 @@ PAGES: list[dict[str, str]] = [
         "description": "Career roadmap and portfolio phases. Independent from curriculum completion.",
     },
 ]
+PAGE_BY_SLUG = {page["slug"]: page for page in PAGES}
 
 PUBLISHED_SOURCES = {page["source"]: page["slug"] for page in PAGES}
 
@@ -200,38 +215,153 @@ def wrap_page(
 """
 
 
-def homepage_card(page: dict[str, str], *, primary: bool = False) -> str:
+def homepage_card(
+    page: dict[str, str],
+    *,
+    primary: bool = False,
+    action: str | None = None,
+    heading: str | None = None,
+) -> str:
     extra = copy_toolbar(0, SESSION_CONTEXT_MD) if primary else ""
-    action = "Open session context" if primary else f"Open {page['title']}"
+    label = action or ("Open session context" if primary else f"Open {page['title']}")
     card_class = "home-card home-card-primary" if primary else "home-card"
+    title = heading or page["title"]
     return f"""      <section class="{card_class}">
-        <h2>{html.escape(page["title"])}</h2>
+        <h2>{html.escape(title)}</h2>
         <p>{html.escape(page["description"])}</p>
         {extra}
-        <p><a href="{html.escape(page["slug"])}/">{html.escape(action)}</a></p>
+        <p><a href="{html.escape(page["slug"])}/">{html.escape(label)}</a></p>
         <p><small>Source: <code>{html.escape(page["source"])}</code></small></p>
       </section>"""
 
 
-def build_homepage(generated_at: datetime) -> str:
-    cards = "\n".join(
-        homepage_card(page, primary=page["slug"] == "session-context")
-        for page in PAGES
+def _progress_value(value: object) -> str:
+    if value is None:
+        return progress.NOT_DETERMINED
+    text = str(value).strip()
+    return text if text else progress.NOT_DETERMINED
+
+
+def _progress_id_title(topic_id: object, title: object) -> str:
+    if not topic_id:
+        return progress.NOT_DETERMINED
+    if title:
+        return f"<code>{html.escape(str(topic_id))}</code> {html.escape(str(title))}"
+    return f"<code>{html.escape(str(topic_id))}</code>"
+
+
+def _progress_list(items: object) -> str:
+    if not isinstance(items, list) or not items:
+        return "None recorded."
+    return html.escape("; ".join(str(item) for item in items))
+
+
+def load_dashboard_progress() -> dict:
+    path = REPO_ROOT / "LEARNING_PROGRESS.json"
+    if path.is_file():
+        return json.loads(path.read_text(encoding="utf-8"))
+    return progress.build_progress()
+
+
+def homepage_progress_section(data: dict) -> str:
+    parent = "complete" if data.get("leaf_complete") else "Not complete"
+    rows = (
+        ("Current module", _progress_id_title(data.get("current_module_id"), data.get("current_module_title"))),
+        ("Current subtopic", _progress_id_title(data.get("current_subtopic_id"), data.get("current_subtopic_title"))),
+        (
+            "Last completed subtopic",
+            _progress_id_title(
+                data.get("last_completed_subtopic_id"),
+                data.get("last_completed_subtopic_title"),
+            ),
+        ),
+        (
+            "Last completed Master Index leaf",
+            _progress_id_title(
+                data.get("last_completed_leaf_id"),
+                data.get("last_completed_leaf_title"),
+            ),
+        ),
+        ("Parent leaf", html.escape(parent)),
+        ("Current learning status", html.escape(_progress_value(data.get("status")))),
+        ("Exact stopping point", html.escape(_progress_value(data.get("stop_point")))),
+        ("Last pause date", html.escape(_progress_value(data.get("last_pause_date")))),
+        ("Concepts already covered", _progress_list(data.get("concepts_covered"))),
+        ("Outstanding exercises", _progress_list(data.get("outstanding_exercises"))),
+        ("Misconceptions requiring reinforcement", _progress_list(data.get("misconceptions"))),
+        ("Next learning action", html.escape(_progress_value(data.get("next_learning_action")))),
+        ("Last recorded session date", html.escape(_progress_value(data.get("last_session_date")))),
     )
+    body_rows = "\n".join(
+        f"          <tr><th>{html.escape(label)}</th><td>{value}</td></tr>"
+        for label, value in rows
+    )
+    return f"""    <section class="home-card home-card-primary" id="my-learning-progress">
+      <h2>My Learning Progress</h2>
+      <p>Generated from the Master Index, lesson state, and pause state. GitHub remains the source of truth.</p>
+      <table class="progress-table">
+        <tbody>
+{body_rows}
+        </tbody>
+      </table>
+    </section>"""
+
+
+def homepage_commands_section() -> str:
+    rows = "\n".join(
+        "          <tr>"
+        f"<td>{html.escape(command)}</td>"
+        f"<td>{html.escape(behaviour)}</td>"
+        "</tr>"
+        for command, behaviour in progress.COPILOT_COMMANDS
+    )
+    return f"""    <section class="home-card" id="copilot-commands">
+      <h2>Copilot Commands</h2>
+      <p>These are natural-language instructions to Microsoft 365 Copilot. They are not terminal commands.</p>
+      <table>
+        <thead>
+          <tr><th>Command</th><th>Behaviour</th></tr>
+        </thead>
+        <tbody>
+{rows}
+        </tbody>
+      </table>
+      <p><small>Complete a subtopic still requires demonstrated understanding. It does not complete the parent Master Index leaf.</small></p>
+    </section>"""
+
+
+def build_homepage(generated_at: datetime) -> str:
+    dashboard = load_dashboard_progress()
+    session_card = homepage_card(PAGE_BY_SLUG["session-context"], primary=True)
+    guide_card = homepage_card(
+        PAGE_BY_SLUG["learning-guide"],
+        action="Open Learning Guide",
+        heading="Learning Guide (README)",
+    )
+    curriculum_card = homepage_card(PAGE_BY_SLUG["curriculum"])
+    retention_card = homepage_card(PAGE_BY_SLUG["retention"])
+    roadmap_card = homepage_card(PAGE_BY_SLUG["roadmap"])
     body = f"""
     <h1>Learning plan</h1>
-    <p>Copy the latest Copilot session context, then open the curriculum, retention tracker, or career roadmap.</p>
+    <p>Check the current learning position, copy the latest Copilot session context, then open the Learning Guide or curriculum documents.</p>
     <div class="home-cards">
-{cards}
+{homepage_progress_section(dashboard)}
+{homepage_commands_section()}
+{session_card}
+{guide_card}
+{curriculum_card}
+{retention_card}
+{roadmap_card}
     </div>
     <h2>Publication</h2>
     <p>Site base: <a href="{SITE_BASE}/">{SITE_BASE}/</a></p>
     <p>Repository: <a href="{GITHUB_REPO}">{GITHUB_REPO}</a></p>
+    <p>Local changes appear here only after commit, push, and a successful Pages deploy.</p>
 """
     return wrap_page(
         body_html=body,
         page_title="Learning plan",
-        description="Copy the Copilot session context and open the Master Index, retention tracker, or career roadmap.",
+        description="Learning progress, Copilot commands, session context, Learning Guide, Master Index, retention tracker, and career roadmap.",
         source_file="(homepage)",
         generated_at=generated_at,
         depth=0,
@@ -268,6 +398,16 @@ def build(output_dir: Path) -> None:
         context_src.read_text(encoding="utf-8"),
         encoding="utf-8",
     )
+    readme_src = REPO_ROOT / "README.md"
+    if not readme_src.is_file():
+        raise FileNotFoundError(readme_src)
+    (output_dir / "README.md").write_text(readme_src.read_text(encoding="utf-8"), encoding="utf-8")
+    progress_src = REPO_ROOT / "LEARNING_PROGRESS.json"
+    if progress_src.is_file():
+        (output_dir / "LEARNING_PROGRESS.json").write_text(
+            progress_src.read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
 
     for page in PAGES:
         src_path = REPO_ROOT / page["source"]

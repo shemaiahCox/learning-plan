@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-PUBLIC_SLUGS = ("session-context", "curriculum", "retention", "roadmap")
+PUBLIC_SLUGS = ("session-context", "learning-guide", "curriculum", "retention", "roadmap")
 HIDDEN_SLUGS = ("session", "protocol", "copilot")
 
 
@@ -49,10 +49,30 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         self.assertIn("COPILOT_SESSION_CONTEXT.md", html)
         self.assertIn("AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md", html)
         self.assertIn('href="session-context/"', html)
+        self.assertIn('href="learning-guide/"', html)
         self.assertIn('href="curriculum/"', html)
         self.assertIn('href="retention/"', html)
         self.assertIn('href="roadmap/"', html)
         self.assertIn("home-card-primary", html)
+        self.assertIn("My Learning Progress", html)
+        self.assertIn("Copilot Commands", html)
+        self.assertIn("Learning Guide (README)", html)
+        self.assertIn("Open Learning Guide", html)
+        self.assertIn("Where am I?", html)
+        self.assertIn("`1.6.3`" if "`1.6.3`" in html else "<code>1.6.3</code>", html)
+        self.assertIn("Class Inheritance Using extends", html)
+        self.assertIn("Between subtopics", html)
+        body = html.split('<div class="home-cards">', 1)[1]
+        order = [
+            body.index("My Learning Progress"),
+            body.index("Copilot Commands"),
+            body.index("Copilot Session Context"),
+            body.index("Learning Guide (README)"),
+            body.index("Curriculum Master Index"),
+            body.index("Curriculum Retention Tracker"),
+            body.index("AI Software Systems Engineer Roadmap"),
+        ]
+        self.assertEqual(order, sorted(order))
         for slug in HIDDEN_SLUGS:
             self.assertNotIn(f'href="{slug}/"', html)
         self.assertNotIn("Copilot learning context", html)
@@ -119,6 +139,8 @@ class BuildCurriculumSiteTests(unittest.TestCase):
             "COPILOT_SESSION_CONTEXT.md",
             "AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md",
             "CURRICULUM_LESSON_STATE.json",
+            "README.md",
+            "LEARNING_PROGRESS.json",
         )
         before = {name: (REPO / name).stat().st_mtime for name in watched}
         out = Path(tempfile.mkdtemp())
@@ -165,7 +187,8 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         self.assertTrue((self.tmp / "assets" / "copy-context.js").is_file())
         self.assertTrue((self.tmp / "COPILOT_SESSION_CONTEXT.md").is_file())
         self.assertFalse((self.tmp / "COPILOT_LEARNING_CONTEXT.md").is_file())
-        self.assertFalse((self.tmp / "README.md").is_file())
+        self.assertTrue((self.tmp / "README.md").is_file())
+        self.assertTrue((self.tmp / "LEARNING_PROGRESS.json").is_file())
         self.assertFalse((self.tmp / ".env").is_file())
         self.assertFalse((self.tmp / "CURRICULUM_LESSON_STATE.json").is_file())
 
@@ -184,7 +207,14 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         published_roots = {path.name for path in self.tmp.iterdir()}
         self.assertEqual(
             published_roots,
-            {"index.html", "assets", "COPILOT_SESSION_CONTEXT.md", *PUBLIC_SLUGS},
+            {
+                "index.html",
+                "assets",
+                "COPILOT_SESSION_CONTEXT.md",
+                "README.md",
+                "LEARNING_PROGRESS.json",
+                *PUBLIC_SLUGS,
+            },
         )
 
     def test_published_pages_rewrite_internal_markdown_links(self) -> None:
@@ -210,6 +240,18 @@ class BuildCurriculumSiteTests(unittest.TestCase):
             roadmap,
         )
         self.assertIn('id="phase-1-application-architecture"', roadmap)
+
+    def test_learning_guide_renders_readme(self) -> None:
+        html = (self.tmp / "learning-guide" / "index.html").read_text(encoding="utf-8")
+        source = (REPO / "README.md").read_text(encoding="utf-8")
+        self.assertIn("Learning Plan", html)
+        self.assertIn("My Learning Progress", html)
+        self.assertIn("Open Learning Guide", (self.tmp / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("checkpoint --check", html)
+        self.assertIn("README.md", html)
+        self.assertIn("## My Learning Progress", source)
+        self.assertNotIn("copy-context-primary", html)
+        self.assertNotIn('data-context-url="README.md"', html)
 
     def test_rebuild_removes_stale_pages(self) -> None:
         out = Path(tempfile.mkdtemp())

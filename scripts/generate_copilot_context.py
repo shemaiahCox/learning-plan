@@ -19,6 +19,7 @@ from typing import Any
 
 import curriculum_checkpoint as checkpoint
 import curriculum_retention as cr
+import learning_progress as progress
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MASTER = REPO_ROOT / "Curriculum-Master-Index.md"
@@ -1415,11 +1416,25 @@ A total of 0–6 exists only when all three dimensions are scored in the same re
 
 - If Shemaiah says `Pause` or `Stop`, emit a PAUSE checkpoint and stop teaching.
 - Preserve the current module and subtopic. Record whether the subtopic is `in_progress` or `completed`.
-- Record concepts already covered, unanswered exercises, misconceptions requiring reinforcement, the exact next teaching action, and assessment evidence already collected.
+- Record concepts already covered, exercises already completed, unanswered exercises, misconceptions requiring reinforcement, the exact next teaching action, last session date, and assessment evidence already collected.
 - If no subtopic has started, preserve the last completed subtopic and leave the next subtopic `not_determined`.
 - Do not mark incomplete topics as completed.
 - On resume, continue the unfinished subtopic when `last_lesson_status` is `in_progress`, using the recorded pause context.
 - When the last subtopic is `completed` and the next subtopic is `not_determined`, state where learning stopped and determine the next action without inventing an ID.
+
+### Copilot commands
+
+These are natural-language instructions, not terminal commands.
+
+- `Continue`: resume from the saved position. Do not emit a checkpoint merely because the session started.
+- `Continue Module [ID]`: continue a specific Master Index leaf.
+- `Pause`: generate a `PAUSE` checkpoint.
+- `Stop`: generate a `PAUSE` checkpoint and stop teaching.
+- `Where am I?`: display the current learning position from this document. Do not invent IDs.
+- `What's next?`: display the next recorded action. If it is unknown, say it is not determined.
+- `Review`: start spaced-repetition questions from completed leaves.
+- `Complete a subtopic`: generate a `COMPLETION` checkpoint only after demonstrated understanding. This does not bypass assessment and does not complete the parent leaf.
+- `End session`: generate an `END_OF_SESSION` checkpoint.
 
 ### Automatic checkpoint triggers
 
@@ -1610,10 +1625,12 @@ Every checkpoint is one JSON object. Keep the existing `completion`, `assessment
     "lesson_title": "Actual lesson title",
     "lesson_status": "in_progress",
     "concepts_covered": ["Concept actually taught"],
+    "completed_exercises": ["Exercise already completed"],
     "unanswered_exercises": ["Exercise still unanswered"],
     "misconceptions": ["Misconception that still needs reinforcement"],
     "next_teaching_action": "Exact next teaching action on resume",
-    "assessment_evidence": ["Observed answer already collected"]
+    "assessment_evidence": ["Observed answer already collected"],
+    "last_session_date": "YYYY-MM-DD"
   }
 }
 ```
@@ -1866,8 +1883,11 @@ def _render_session_context(data: LoadedCurriculum) -> str:
         f"| **Last completed leaf** | {index.last_completed} |",
         f"| **Completed leaves** | {progress} |",
         f"| **Exact stop point** | {learning_stop_point(lesson)} |",
+        f"| **Last pause date** | {pause.get('paused_at') or 'Not determined'} |",
+        f"| **Last recorded session date** | {pause.get('last_session_date') or lesson.last_session_date} |",
         f"| **Outstanding exercises** | {_pause_list_cell(pause.get('unanswered_exercises'))} |",
         f"| **Concepts already covered** | {_pause_list_cell(pause.get('concepts_covered'))} |",
+        f"| **Exercises already completed** | {_pause_list_cell(pause.get('completed_exercises'))} |",
         f"| **Misconceptions requiring reinforcement** | {_pause_list_cell(pause.get('misconceptions'))} |",
         f"| **Exact pause/resume position** | {_pause_position_cell(pause, lesson)} |",
         f"| **Next learning action** | {next_learning_action(lesson, bool(current_leaf and current_leaf.completed), pause)} |",
@@ -1959,6 +1979,8 @@ def write_context(path: Path | None = None) -> Path:
     if path is not None and path.resolve() != OUTPUT.resolve():
         session_path = path.with_name(SESSION_OUTPUT.name)
     session_path.write_text(_render_session_context(data), encoding="utf-8")
+    if path is None or path.resolve() == OUTPUT.resolve():
+        progress.write_generated_progress()
     return output
 
 
@@ -1994,10 +2016,19 @@ def main() -> int:
     if args.check:
         full_status = _check_generated(output, full_text)
         session_status = _check_generated(session_path, session_text)
-        return 1 if full_status or session_status else 0
+        progress_errors = []
+        if output == OUTPUT.resolve():
+            progress_errors = progress.check_generated_progress()
+            for message in progress_errors:
+                print(message, file=sys.stderr)
+            if not progress_errors:
+                print("LEARNING_PROGRESS.json and README progress are up to date.")
+        return 1 if full_status or session_status or progress_errors else 0
 
     output.write_text(full_text, encoding="utf-8")
     session_path.write_text(session_text, encoding="utf-8")
+    if output == OUTPUT.resolve():
+        progress.write_generated_progress()
     for written, text in ((output, full_text), (session_path, session_text)):
         line_count = len(text.splitlines())
         byte_count = len(text.encode("utf-8"))

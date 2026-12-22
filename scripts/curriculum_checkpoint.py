@@ -69,7 +69,36 @@ PAUSE_KEYS = frozenset(
         "assessment_evidence",
     }
 )
+OPTIONAL_PAUSE_KEYS = frozenset(
+    {
+        "module_title",
+        "completed_exercises",
+        "last_session_date",
+        "last_completed_lesson_id",
+        "last_completed_lesson_title",
+    }
+)
+ALLOWED_PAUSE_KEYS = PAUSE_KEYS | OPTIONAL_PAUSE_KEYS
 STORED_PAUSE_KEYS = (
+    "paused",
+    "checkpoint_type",
+    "paused_at",
+    "module_id",
+    "module_title",
+    "lesson_id",
+    "lesson_title",
+    "lesson_status",
+    "last_completed_lesson_id",
+    "last_completed_lesson_title",
+    "concepts_covered",
+    "completed_exercises",
+    "unanswered_exercises",
+    "misconceptions",
+    "next_teaching_action",
+    "assessment_evidence",
+    "last_session_date",
+)
+REQUIRED_STORED_PAUSE_KEYS = (
     "paused",
     "checkpoint_type",
     "paused_at",
@@ -103,14 +132,19 @@ def empty_pause_state() -> dict[str, Any]:
         "checkpoint_type": None,
         "paused_at": None,
         "module_id": None,
+        "module_title": None,
         "lesson_id": None,
         "lesson_title": None,
         "lesson_status": None,
+        "last_completed_lesson_id": None,
+        "last_completed_lesson_title": None,
         "concepts_covered": [],
+        "completed_exercises": [],
         "unanswered_exercises": [],
         "misconceptions": [],
         "next_teaching_action": None,
         "assessment_evidence": [],
+        "last_session_date": None,
     }
 
 
@@ -163,7 +197,7 @@ def validate_pause_context(
 ) -> list[str]:
     if not isinstance(payload, dict):
         return ["pause_context must be an object."]
-    errors = _reject_extra_keys(payload, PAUSE_KEYS, "pause_context")
+    errors = _reject_extra_keys(payload, ALLOWED_PAUSE_KEYS, "pause_context")
     missing = [key for key in PAUSE_KEYS if key not in payload]
     if missing:
         errors.append("pause_context is missing: " + ", ".join(sorted(missing)) + ".")
@@ -218,6 +252,43 @@ def validate_pause_context(
         "assessment_evidence",
     ):
         errors.extend(_string_list(payload.get(field), f"pause_context.{field}"))
+    if "completed_exercises" in payload:
+        errors.extend(_string_list(payload.get("completed_exercises"), "pause_context.completed_exercises"))
+    if "module_title" in payload and payload.get("module_title") is not None:
+        title = payload.get("module_title")
+        if not isinstance(title, str) or not title.strip():
+            errors.append("pause_context.module_title must be a non-empty string or null.")
+        elif module_id and leaves.get(module_id) and title.strip() != leaves[module_id]:
+            errors.append("pause_context.module_title must match the Master Index leaf title.")
+    if "last_session_date" in payload and payload.get("last_session_date") is not None:
+        if not cr._valid_iso_date(payload.get("last_session_date")):
+            errors.append("pause_context.last_session_date must be YYYY-MM-DD or null.")
+        elif (
+            lesson_progress
+            and lesson_progress.get("last_session_date")
+            and payload.get("last_session_date") != lesson_progress.get("last_session_date")
+        ):
+            errors.append("pause_context.last_session_date must match lesson_progress.last_session_date.")
+    last_completed_id = payload.get("last_completed_lesson_id")
+    last_completed_title = payload.get("last_completed_lesson_title")
+    if last_completed_id is not None or last_completed_title is not None:
+        errors.extend(
+            cr._check_lesson_id(
+                last_completed_id,
+                "pause_context.last_completed_lesson_id",
+                module_id,
+                leaves,
+            )
+        )
+        if last_completed_id:
+            errors.extend(
+                cr._check_lesson_title(
+                    last_completed_title,
+                    "pause_context.last_completed_lesson_title",
+                    last_completed_id,
+                    leaves,
+                )
+            )
 
     action = payload.get("next_teaching_action")
     if not isinstance(action, str) or not action.strip():
@@ -235,7 +306,7 @@ def validate_stored_pause_state(
     if not isinstance(data, dict):
         return ["Pause state must be a JSON object."]
     errors: list[str] = []
-    missing = [key for key in STORED_PAUSE_KEYS if key not in data]
+    missing = [key for key in REQUIRED_STORED_PAUSE_KEYS if key not in data]
     extra = [key for key in data if key not in STORED_PAUSE_KEYS]
     if missing:
         errors.append("Pause state is missing: " + ", ".join(missing) + ".")
@@ -258,6 +329,10 @@ def validate_stored_pause_state(
         "assessment_evidence",
     ):
         errors.extend(_string_list(data.get(field), field))
+    if "completed_exercises" in data:
+        errors.extend(_string_list(data.get("completed_exercises"), "completed_exercises"))
+    if data.get("last_session_date") is not None and not cr._valid_iso_date(data.get("last_session_date")):
+        errors.append("last_session_date must be YYYY-MM-DD or null.")
 
     if data.get("paused") is False:
         action = data.get("next_teaching_action")
@@ -274,7 +349,9 @@ def validate_stored_pause_state(
             errors.append("lesson_status must be completed, in_progress, or null.")
         return errors
 
-    context = {key: data.get(key) for key in PAUSE_KEYS}
+    context = {key: data.get(key) for key in ALLOWED_PAUSE_KEYS if key in data}
+    for key in PAUSE_KEYS:
+        context.setdefault(key, data.get(key))
     errors.extend(validate_pause_context(context, catalog))
     return errors
 
@@ -290,7 +367,26 @@ def load_pause_state() -> dict[str, Any]:
     errors = validate_stored_pause_state(data)
     if errors:
         raise PauseStateError(f"{path.name} is invalid: " + "; ".join(errors))
-    return data
+    return normalize_pause_state(data)
+
+
+def normalize_pause_state(data: dict[str, Any]) -> dict[str, Any]:
+    record = empty_pause_state()
+    record.update(data)
+    record["concepts_covered"] = list(data.get("concepts_covered") or [])
+    record["completed_exercises"] = list(data.get("completed_exercises") or [])
+    record["unanswered_exercises"] = list(data.get("unanswered_exercises") or [])
+    record["misconceptions"] = list(data.get("misconceptions") or [])
+    record["assessment_evidence"] = list(data.get("assessment_evidence") or [])
+    if record.get("module_id") and not record.get("module_title"):
+        leaves = cr.parse_master_leaves()
+        record["module_title"] = leaves.get(record["module_id"])
+    if record.get("lesson_status") == "completed" and record.get("lesson_id"):
+        record["last_completed_lesson_id"] = record.get("last_completed_lesson_id") or record.get("lesson_id")
+        record["last_completed_lesson_title"] = (
+            record.get("last_completed_lesson_title") or record.get("lesson_title")
+        )
+    return record
 
 
 def pause_record_from_context(
@@ -299,19 +395,34 @@ def pause_record_from_context(
     paused_at: str | None,
     paused: bool,
 ) -> dict[str, Any]:
+    leaves = cr.parse_master_leaves()
+    module_id = context["module_id"]
+    lesson_status = context["lesson_status"]
+    last_completed_id = context.get("last_completed_lesson_id")
+    last_completed_title = context.get("last_completed_lesson_title")
+    if lesson_status == "completed":
+        last_completed_id = last_completed_id or context["lesson_id"]
+        last_completed_title = last_completed_title or context["lesson_title"]
     return {
         "paused": paused,
         "checkpoint_type": checkpoint_type,
         "paused_at": paused_at,
-        "module_id": context["module_id"],
+        "module_id": module_id,
+        "module_title": (context.get("module_title") or leaves.get(module_id) or "").strip() or None,
         "lesson_id": context["lesson_id"],
         "lesson_title": context["lesson_title"].strip(),
-        "lesson_status": context["lesson_status"],
+        "lesson_status": lesson_status,
+        "last_completed_lesson_id": last_completed_id,
+        "last_completed_lesson_title": (
+            last_completed_title.strip() if isinstance(last_completed_title, str) else last_completed_title
+        ),
         "concepts_covered": [item.strip() for item in context["concepts_covered"]],
+        "completed_exercises": [item.strip() for item in context.get("completed_exercises") or []],
         "unanswered_exercises": [item.strip() for item in context["unanswered_exercises"]],
         "misconceptions": [item.strip() for item in context["misconceptions"]],
         "next_teaching_action": context["next_teaching_action"].strip(),
         "assessment_evidence": [item.strip() for item in context["assessment_evidence"]],
+        "last_session_date": context.get("last_session_date") or paused_at,
     }
 
 
@@ -319,9 +430,14 @@ def cleared_pause_state(lesson: dict[str, Any] | None = None) -> dict[str, Any]:
     record = empty_pause_state()
     if lesson:
         record["module_id"] = lesson.get("current_module_id") or lesson.get("module_id")
+        record["module_title"] = lesson.get("current_module_title")
         record["lesson_id"] = lesson.get("last_lesson_id")
         record["lesson_title"] = lesson.get("last_lesson_title")
         record["lesson_status"] = lesson.get("last_lesson_status")
+        record["last_session_date"] = lesson.get("last_session_date")
+        if lesson.get("last_lesson_status") == "completed":
+            record["last_completed_lesson_id"] = lesson.get("last_lesson_id")
+            record["last_completed_lesson_title"] = lesson.get("last_lesson_title")
     return record
 
 
@@ -352,11 +468,17 @@ def format_pause_section(state: dict[str, Any]) -> str:
         f"| **Paused at** | {state.get('paused_at') or '—'} |\n"
         f"| **Module** | {module} |\n"
         f"| **Lesson** | {lesson} |\n"
+        f"| **Last completed subtopic** | {('`' + state['last_completed_lesson_id'] + '` ' + state['last_completed_lesson_title']) if state.get('last_completed_lesson_id') and state.get('last_completed_lesson_title') else 'Not determined'} |\n"
+        f"| **Last session date** | {state.get('last_session_date') or 'Not determined'} |\n"
         f"| **Next teaching action** | {action} |\n"
         "\n"
         "### Concepts already covered\n"
         "\n"
         f"{bullets(state.get('concepts_covered') or [])}\n"
+        "\n"
+        "### Exercises already completed\n"
+        "\n"
+        f"{bullets(state.get('completed_exercises') or [])}\n"
         "\n"
         "### Unanswered exercises\n"
         "\n"
@@ -793,7 +915,21 @@ def apply_checkpoint(payload: dict[str, Any], check_only: bool = False) -> tuple
         notes.append("No assessments to apply.")
 
     cr.write_session_state()
-    notes.append("Regenerated session state and Copilot contexts.")
+    notes.append("Regenerated session state, Copilot contexts, dashboard data, and README progress.")
+    notes.append("Changed files:")
+    for name in (
+        "Curriculum-Master-Index.md",
+        "CURRICULUM_LESSON_STATE.json",
+        "CURRICULUM_PAUSE_STATE.json",
+        "CURRICULUM_RETENTION.md",
+        "CURRICULUM_REVIEW_LOG.md",
+        "CURRICULUM_SESSION_STATE.md",
+        "COPILOT_SESSION_CONTEXT.md",
+        "COPILOT_LEARNING_CONTEXT.md",
+        "LEARNING_PROGRESS.json",
+        "README.md",
+    ):
+        notes.append(f"- {name}")
     return 0, notes
 
 

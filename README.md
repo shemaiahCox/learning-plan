@@ -1,5 +1,60 @@
 ﻿# Learning Plan
 
+<!-- BEGIN GENERATED LEARNING DASHBOARD -->
+
+## My Learning Progress
+
+This summary is generated from the Master Index, lesson state, and pause state. Do not edit it by hand. GitHub remains the source of truth.
+
+| Field | Value |
+| --- | --- |
+| **Current module** | `1.6.3` Classes |
+| **Current subtopic** | Not determined |
+| **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
+| **Last completed Master Index leaf** | `1.6.2` Constructors |
+| **Parent leaf** | Not complete |
+| **Current learning status** | Between subtopics |
+| **Exact stopping point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-22. Next subtopic: Not determined. |
+| **Last pause date** | Not determined |
+| **Concepts already covered** | None recorded. |
+| **Outstanding exercises** | None recorded. |
+| **Misconceptions requiring reinforcement** | None recorded. |
+| **Next learning action** | Stay inside `1.6.3` Classes. The next subtopic is not determined. Do not invent a lesson ID or title. |
+| **Last recorded session date** | 2026-12-22 |
+
+## Copilot Commands
+
+These are **natural-language instructions to Microsoft 365 Copilot**. They are not terminal commands.
+
+| Command | Behaviour |
+| --- | --- |
+| Continue | Resume from the saved position. |
+| Continue Module [ID] | Continue a specific module. |
+| Pause | Generate a PAUSE checkpoint. |
+| Stop | Generate a PAUSE checkpoint and stop teaching. |
+| Where am I? | Display current learning position. |
+| What's next? | Display the next recorded action. |
+| Review | Start spaced-repetition questions. |
+| Complete a subtopic | Generate a COMPLETION checkpoint only after demonstrating understanding. |
+| End session | Generate an END_OF_SESSION checkpoint. |
+
+`Complete a subtopic` still requires demonstrated understanding. It does not bypass assessment, and it does not complete the parent Master Index leaf.
+
+## Quick Start
+
+1. Open Microsoft 365 Copilot.
+2. Copy the latest `COPILOT_SESSION_CONTEXT.md`, or use **Copy Copilot Context** on GitHub Pages.
+3. Paste the session context and say `Continue`.
+4. Say `Continue Module [ID]` to resume a named Master Index leaf.
+5. Say `Pause` or `Stop` to save unfinished work. Pausing does not mark a lesson complete.
+6. Resume later by pasting the updated session context and saying `Continue`.
+7. Copy the single consolidated JSON checkpoint into Cursor.
+8. Ask Cursor to validate and import it with `py scripts/curriculum_retention.py checkpoint --check path/to/checkpoint.json` and then `py scripts/curriculum_retention.py checkpoint path/to/checkpoint.json`.
+
+Copilot teaches and generates checkpoints. Cursor validates and saves checkpoints. GitHub stores the authoritative learning records. GitHub Pages displays the latest published progress.
+
+<!-- END GENERATED LEARNING DASHBOARD -->
+
 Repository documentation for the software-engineering learning platform in [shemaiahCox/learning-plan](https://github.com/shemaiahCox/learning-plan).
 
 This repository now holds two separate tracks:
@@ -14,6 +69,7 @@ The curriculum records what has been learned. The career roadmap records long-te
 | [README.md](README.md) | Maintainers, developers, coding agents | Repository setup, architecture, scripts, workflows |
 | [AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md) | The learner | Career roadmap and portfolio phases |
 | [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) | Microsoft Copilot | Portable paste for continuing a lesson |
+| [My Learning Progress](#my-learning-progress) | Learner | Generated current position, pause state, and next action |
 | [Microsoft 365 Copilot: Learning Commands](#microsoft-365-copilot-learning-commands) | Learner | Natural-language Copilot commands and checkpoint workflow |
 
 Public learning pages: [https://shemaiahcox.github.io/learning-plan/](https://shemaiahcox.github.io/learning-plan/)
@@ -31,7 +87,7 @@ The learning platform supports interactive software-engineering study with Micro
 | Retention | Option B v2 spaced repetition in [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md) and [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md). |
 | Copilot tutoring | Everyday paste: [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md). Full audit snapshot: [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md). |
 | JSON checkpoints | Copilot emits one consolidated checkpoint. Cursor imports it with `curriculum_retention.py checkpoint`. |
-| GitHub Pages | Read-only HTML for the session context, Master Index, retention tracker, and career roadmap. |
+| GitHub Pages | Read-only HTML for learning progress, Copilot commands, the session context, this Learning Guide, the Master Index, retention tracker, and career roadmap. |
 
 GitHub is the source of truth. Generated Copilot files and Pages HTML are snapshots. Pushing to `main` can publish Pages; it does not apply lesson checkpoints by itself.
 
@@ -65,6 +121,7 @@ There is no `CURRICULUM_SESSION_STATE.json`. Exact lesson position is stored in 
 | [CURRICULUM_SESSION_STATE.md](CURRICULUM_SESSION_STATE.md) | Regenerated session snapshot. Do not edit by hand |
 | [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) | Compact Copilot paste. Portable snapshot, not the historical record |
 | [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md) | Full Copilot snapshot, including curriculum and history |
+| [LEARNING_PROGRESS.json](LEARNING_PROGRESS.json) | Generated dashboard snapshot. Not a source of truth |
 | `pages_build/` | Local/CI HTML output. Ignored by Git |
 
 ### Automation, configuration, and supporting docs
@@ -112,7 +169,7 @@ Next learning session
 | Apply checkpoint | Manual | Learner pastes the handoff into Cursor. Cursor validates and runs the scripts |
 | Master Index tick | Manual / Cursor, only when a **leaf** is complete | `curriculum_retention.py` does **not** tick Master Index rows |
 | `sync`, `assess`, `lesson`, `session` | Scripted after Cursor starts them | Updates tracker, log, lesson JSON, and generated session files |
-| Context regeneration | Scripted | `generate_copilot_context.py` rewrites both Copilot Markdown files |
+| Context regeneration | Scripted | `generate_copilot_context.py` rewrites both Copilot Markdown files, `LEARNING_PROGRESS.json`, and the README progress block |
 | Git commit / push | Manual | Only when the learner asks |
 | GitHub Pages | Automatic after a matching push to `main` | Workflow rebuilds and deploys the public site |
 
@@ -174,7 +231,7 @@ python3 scripts/generate_copilot_context.py --check
 python3 scripts/build_curriculum_site.py --output pages_build
 ```
 
-`session`, `sync`, `assess`, `lesson`, and `checkpoint` also regenerate `CURRICULUM_SESSION_STATE.md`, `COPILOT_SESSION_CONTEXT.md`, and `COPILOT_LEARNING_CONTEXT.md`.
+`session`, `sync`, `assess`, `lesson`, and `checkpoint` also regenerate `CURRICULUM_SESSION_STATE.md`, `COPILOT_SESSION_CONTEXT.md`, `COPILOT_LEARNING_CONTEXT.md`, `LEARNING_PROGRESS.json`, and the README progress block.
 
 There is no separate initial configuration file. The scripts read the Markdown and JSON records in the repository root.
 
@@ -188,12 +245,14 @@ Paste the latest [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) into C
 
 | Command | Behaviour |
 | --- | --- |
-| Continue | Resume from the saved learning position. |
-| Continue Module [ID] | Resume a specific curriculum module. |
-| Pause | Save the current position and unfinished work. |
-| Stop | Same as Pause. |
-| Complete a subtopic | Generate a COMPLETION checkpoint after assessment. |
-| Finish retention review | Generate a REVIEW checkpoint. |
+| Continue | Resume from the saved position. |
+| Continue Module [ID] | Continue a specific module. |
+| Pause | Generate a PAUSE checkpoint. |
+| Stop | Generate a PAUSE checkpoint and stop teaching. |
+| Where am I? | Display current learning position. |
+| What's next? | Display the next recorded action. |
+| Review | Start spaced-repetition questions. |
+| Complete a subtopic | Generate a COMPLETION checkpoint only after demonstrating understanding. |
 | End session | Generate an END_OF_SESSION checkpoint. |
 
 `Continue my curriculum` follows the same resume rules as `Continue`.
@@ -243,6 +302,8 @@ A `PAUSE` checkpoint preserves:
 - Exact next teaching action.
 
 Pausing does **not** mark a lesson complete. An unfinished subtopic stays `in_progress`. If no subtopic has started, the last completed subtopic is preserved and the next subtopic stays undetermined. Cursor stores that pause record in [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json).
+
+Example: the recorded lesson is `1.6.3.6` Class Inheritance Using extends, completed, and the next subtopic is not determined. Saying `Pause` keeps that last completed subtopic, leaves the next subtopic undetermined, and does not tick `1.6.3` Classes. Saying `Continue` later resumes from that saved stop point. If a later pause happens mid-subtopic, the unfinished exercises stay in the pause record and `Continue` resumes those exercises instead of repeating completed material.
 
 ### Important rules
 
@@ -455,14 +516,21 @@ If `--output` is not the default full-context path, the compact file is written 
 
 Website: [https://shemaiahcox.github.io/learning-plan/index.html](https://shemaiahcox.github.io/learning-plan/index.html)
 
-The public interface publishes four documents:
+The homepage uses this order:
 
-1. Copilot Session Context
-2. Curriculum Master Index
-3. Curriculum Retention Tracker
-4. AI Software Systems Engineer Roadmap (`AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md`)
+1. My Learning Progress
+2. Copilot Commands
+3. Copilot Session Context
+4. Learning Guide (README)
+5. Curriculum Master Index
+6. Curriculum Retention Tracker
+7. AI Software Systems Engineer Roadmap (`AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md`)
 
-**Copy Copilot Context** is the primary action. It fetches the published `COPILOT_SESSION_CONTEXT.md`, prefixes the clipboard with `Continue`, and keeps the Markdown.
+**Copy Copilot Context** is the primary session action. It fetches the published `COPILOT_SESSION_CONTEXT.md`, prefixes the clipboard with `Continue`, and keeps the Markdown.
+
+**Open Learning Guide** publishes this README through the same Markdown renderer used for the other documents. The Pages copy is generated from `README.md`; there is no second manually edited guide.
+
+Progress on Pages comes from the same generated `LEARNING_PROGRESS.json` snapshot used by the README. Local edits are not visible on GitHub Pages until they are committed, pushed, and the Pages workflow finishes.
 
 The career roadmap is published as its own page. Curriculum ticks and retention scores stay independent from roadmap checkboxes.
 
@@ -471,7 +539,9 @@ The career roadmap is published as its own page. Curriculum ticks and retention 
 - `scripts/build_curriculum_site.py`
 - `pages/assets/site.css`
 - `pages/assets/copy-context.js`
-- The four Markdown sources above
+- `README.md`
+- `LEARNING_PROGRESS.json`
+- The curriculum Markdown sources above
 - `requirements-pages.txt`
 
 Other curriculum files remain in the repository. They are not linked from the public homepage.
@@ -503,7 +573,7 @@ The workflow:
 6. Runs `python -m unittest discover -s scripts -p "test_*.py" -v`
 7. Uploads and deploys the Pages artifact
 
-A README-only change does not trigger this workflow. A Master Index, retention, session-context, roadmap, Pages asset, or listed script change does.
+A README, progress snapshot, Master Index, retention, session-context, roadmap, Pages asset, or listed script change can trigger this workflow.
 
 ### Pages troubleshooting
 
@@ -540,7 +610,8 @@ Linux/macOS: use `python3` instead of `py`.
 | `test_copilot_context.py` | Full context generation, assessment schema, lesson validation |
 | `test_session_context.py` | Compact session context |
 | `test_checkpoint.py` | Consolidated REVIEW, COMPLETION, PAUSE, and END_OF_SESSION imports |
-| `test_curriculum_site.py` | Pages build, four-document homepage, copy button, roadmap page |
+| `test_learning_progress.py` | Dashboard data, README progress generation, and status labels |
+| `test_curriculum_site.py` | Pages build, homepage section order, Learning Guide, copy button, roadmap page |
 
 Expected result: `OK`. `test_curriculum_site.py` skips if `markdown` is not installed.
 

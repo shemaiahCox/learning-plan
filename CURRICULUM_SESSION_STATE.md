@@ -5,7 +5,7 @@
 Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md).
 
 **Retention protocol version:** Option B v2  
-**Generated at:** 2026-12-22 14:33:04 UTC
+**Generated at:** 2026-12-22 14:38:18 UTC
 
 ---
 
@@ -46,9 +46,15 @@ Generated from `CURRICULUM_PAUSE_STATE.json`. This is the authoritative pause re
 | **Paused at** | — |
 | **Module** | `1.6.3` |
 | **Lesson** | `1.6.3.6` Class Inheritance Using extends (completed) |
+| **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
+| **Last session date** | 2026-12-22 |
 | **Next teaching action** | none recorded |
 
 ### Concepts already covered
+
+_None recorded._
+
+### Exercises already completed
 
 _None recorded._
 

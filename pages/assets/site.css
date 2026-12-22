@@ -120,6 +120,11 @@ a {
   border-color: var(--link);
 }
 
+.progress-table th {
+  width: 16rem;
+  white-space: nowrap;
+}
+
 .doc-body pre {
   overflow-x: auto;
 }
@@ -219,5 +224,10 @@ a {
 
   .home-card {
     padding: 0.9rem 0.9rem 0.75rem;
+  }
+
+  .progress-table th {
+    width: auto;
+    white-space: normal;
   }
 }
