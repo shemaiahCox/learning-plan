@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import html
 import re
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -22,45 +23,26 @@ DEFAULT_OUT = REPO_ROOT / "pages_build"
 GITHUB_REPO = "https://github.com/shemaiahCox/learning-plan"
 SITE_BASE = "https://shemaiahcox.github.io/learning-plan"
 
-CONTEXT_MD = "COPILOT_LEARNING_CONTEXT.md"
 SESSION_CONTEXT_MD = "COPILOT_SESSION_CONTEXT.md"
 
 PAGES: list[dict[str, str]] = [
-    {
-        "slug": "session-context",
-        "source": SESSION_CONTEXT_MD,
-        "title": "Copilot session context",
-        "description": "Compact Option B paste for an everyday Microsoft 365 Copilot lesson.",
-    },
-    {
-        "slug": "copilot",
-        "source": CONTEXT_MD,
-        "title": "Copilot learning context",
-        "description": "Full Option B snapshot: curriculum, retention, history, and handoff protocol.",
-    },
-    {
-        "slug": "session",
-        "source": "CURRICULUM_SESSION_STATE.md",
-        "title": "Curriculum session state",
-        "description": "Option B v2 session snapshot for Microsoft 365 Copilot tutors.",
-    },
-    {
-        "slug": "retention",
-        "source": "CURRICULUM_RETENTION.md",
-        "title": "Curriculum retention tracker",
-        "description": "Retention scores, intervals, and assessment rules.",
-    },
-    {
-        "slug": "protocol",
-        "source": "CURRICULUM_TUTOR_PROTOCOL.md",
-        "title": "Curriculum tutor protocol",
-        "description": "Option B teaching workflow and retrieval checklist.",
-    },
     {
         "slug": "curriculum",
         "source": "Curriculum-Master-Index.md",
         "title": "Curriculum Master Index",
         "description": "Topic IDs, completion status, and learning position.",
+    },
+    {
+        "slug": "retention",
+        "source": "CURRICULUM_RETENTION.md",
+        "title": "Curriculum Retention Tracker",
+        "description": "Retention scores, intervals, and assessment rules.",
+    },
+    {
+        "slug": "session-context",
+        "source": SESSION_CONTEXT_MD,
+        "title": "COPILOT_SESSION_CONTEXT.md",
+        "description": "Latest generated paste for a Microsoft 365 Copilot lesson.",
     },
 ]
 
@@ -89,10 +71,10 @@ def github_source_url(filename: str) -> str:
 def copy_toolbar(depth: int, markdown_name: str = SESSION_CONTEXT_MD) -> str:
     root = "../" * depth if depth else ""
     md_href = f"{root}{markdown_name}"
-    return f"""<div class="copy-panel">
-      <p>Paste this generated context into Microsoft 365 Copilot at the start of a lesson.</p>
-      <p>
-        <button type="button" class="copy-context" data-context-url="{html.escape(md_href)}">Copy Copilot Context</button>
+    return f"""<div class="copy-panel copy-panel-primary">
+      <p>Copy the latest generated session context. The clipboard starts with <code>Continue</code>, then the full Markdown.</p>
+      <p class="copy-actions">
+        <button type="button" class="copy-context copy-context-primary" data-context-url="{html.escape(md_href)}">Copy Copilot Context</button>
         <a href="{html.escape(md_href)}">Open Markdown</a>
       </p>
       <p class="copy-status" role="status" aria-live="polite"></p>
@@ -108,6 +90,7 @@ def wrap_page(
     generated_at: datetime,
     depth: int,
     include_copy: bool = False,
+    include_script: bool = False,
     copy_markdown: str = SESSION_CONTEXT_MD,
 ) -> str:
     root = "../" * depth if depth else ""
@@ -122,7 +105,7 @@ def wrap_page(
     toolbar = copy_toolbar(depth, copy_markdown) if include_copy else ""
     script = (
         f'  <script src="{root}assets/copy-context.js" defer></script>\n'
-        if include_copy
+        if include_copy or include_script
         else ""
     )
     return f"""<!DOCTYPE html>
@@ -161,8 +144,6 @@ def wrap_page(
 
 
 def build_homepage(generated_at: datetime) -> str:
-    gen = generated_at.strftime("%Y-%m-%d %H:%M:%S UTC")
-    gen_iso = generated_at.strftime("%Y-%m-%dT%H:%M:%SZ")
     links = "\n".join(
         f"""      <li>
         <a href="{p["slug"]}/"><strong>{html.escape(p["title"])}</strong></a>
@@ -172,10 +153,9 @@ def build_homepage(generated_at: datetime) -> str:
         for p in PAGES
     )
     body = f"""
-    <h1>Software Engineering Curriculum (Knowledge Access)</h1>
-    <p>Public HTML mirror for Microsoft 365 Copilot and other tutors. Content is converted from Markdown; it is not summarised.</p>
-    <h2>Start a lesson</h2>
-    <p>Copy the compact session context, paste it into Copilot, say Continue my curriculum, then paste the Git agent handoff into Cursor. The full learning context remains available for audit.</p>
+    <h1>Curriculum learning</h1>
+    <p>Copy the latest Copilot session context, paste it into Microsoft 365 Copilot, and continue the recorded lesson.</p>
+    {copy_toolbar(0, SESSION_CONTEXT_MD)}
     <h2>Documents</h2>
     <ul class="doc-list">
 {links}
@@ -186,17 +166,30 @@ def build_homepage(generated_at: datetime) -> str:
 """
     return wrap_page(
         body_html=body,
-        page_title="Curriculum knowledge access",
-        description="Homepage linking Copilot context, session, retention, protocol, and master index.",
+        page_title="Curriculum learning",
+        description="Copy the Copilot session context and open the Master Index or retention tracker.",
         source_file="(homepage)",
         generated_at=generated_at,
         depth=0,
-        include_copy=True,
+        include_copy=False,
+        include_script=True,
     )
 
 
 def build(output_dir: Path) -> None:
     generated_at = datetime.now(timezone.utc).replace(microsecond=0)
+    resolved = output_dir.resolve()
+    if resolved == REPO_ROOT.resolve():
+        raise ValueError("Refusing to overwrite the repository root.")
+    if resolved.exists():
+        for child in resolved.iterdir():
+            if child.is_dir():
+                shutil.rmtree(child)
+            else:
+                child.unlink()
+    else:
+        resolved.mkdir(parents=True, exist_ok=True)
+    output_dir = resolved
     assets_dir = output_dir / "assets"
     assets_dir.mkdir(parents=True, exist_ok=True)
     css_src = REPO_ROOT / "pages" / "assets" / "site.css"
@@ -204,14 +197,13 @@ def build(output_dir: Path) -> None:
     js_src = REPO_ROOT / "pages" / "assets" / "copy-context.js"
     (assets_dir / "copy-context.js").write_text(js_src.read_text(encoding="utf-8"), encoding="utf-8")
 
-    for markdown_name in (CONTEXT_MD, SESSION_CONTEXT_MD):
-        context_src = REPO_ROOT / markdown_name
-        if not context_src.is_file():
-            raise FileNotFoundError(context_src)
-        (output_dir / markdown_name).write_text(
-            context_src.read_text(encoding="utf-8"),
-            encoding="utf-8",
-        )
+    context_src = REPO_ROOT / SESSION_CONTEXT_MD
+    if not context_src.is_file():
+        raise FileNotFoundError(context_src)
+    (output_dir / SESSION_CONTEXT_MD).write_text(
+        context_src.read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
 
     for page in PAGES:
         src_path = REPO_ROOT / page["source"]
@@ -231,7 +223,7 @@ def build(output_dir: Path) -> None:
             source_file=page["source"],
             generated_at=generated_at,
             depth=1,
-            include_copy=page["slug"] in {"copilot", "session-context"},
+            include_copy=page["slug"] == "session-context",
             copy_markdown=page["source"],
         )
         (page_dir / "index.html").write_text(html_doc, encoding="utf-8")

@@ -8,7 +8,7 @@ Permanent teaching workflow for **Microsoft 365 Copilot** and other tutors worki
 
 Preferred workflow: one paste into Copilot, one handoff back into Cursor.
 
-1. Open [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) for an everyday lesson. Use [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md), or the [GitHub Pages copy](https://shemaiahcox.github.io/learning-plan/) of the full snapshot, when you need the whole curriculum and history.
+1. Open [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) for an everyday lesson. Use [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md) when you need the whole curriculum and history. The [GitHub Pages site](https://shemaiahcox.github.io/learning-plan/) publishes the Master Index, retention tracker, and compact session context.
 2. Paste the document into Microsoft 365 Copilot. The compact paste is enough when it includes the learning position, lesson continuation, completed leaves, retention priorities, and handoff schemas.
 3. Say `Continue my curriculum` to resume the exact recorded lesson. Say `Continue Module [ID]` (for example `Continue Module 1.6.3`) when you want a named Master Index leaf. The pasted context already tells Copilot to use that document and follow the Option B protocol.
 4. Complete the lesson. Copilot assesses understanding and emits a Git agent handoff automatically, including a `completion.summary` sentence when the leaf is complete and a separate `lesson_progress` object for the exact lesson.

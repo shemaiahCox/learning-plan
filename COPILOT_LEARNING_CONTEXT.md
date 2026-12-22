@@ -5,7 +5,7 @@
 > Everyday paste: `COPILOT_SESSION_CONTEXT.md`.
 
 **Generated at:** 2026-12-21 23:24:47 UTC  
-**Source fingerprint:** `3f5afad628ceeaf161fa6491c7b3b73beeeab653ef3d70bb221495bd925847dd`  
+**Source fingerprint:** `d4611ceecd6ba48527ca4db6e3ef3917b126f1a0108ea3a2658fcade83b74a95`  
 **Retention protocol version:** Option B v2
 
 ### Source files

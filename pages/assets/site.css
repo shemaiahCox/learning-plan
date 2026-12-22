@@ -5,6 +5,9 @@
   --border: #ccc;
   --bg: #fff;
   --link: #0969da;
+  --button-bg: #0969da;
+  --button-text: #fff;
+  --copied-bg: #1a7f37;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -14,6 +17,9 @@
     --border: #3d444d;
     --bg: #0d1117;
     --link: #58a6ff;
+    --button-bg: #1f6feb;
+    --button-text: #fff;
+    --copied-bg: #238636;
   }
 }
 
@@ -99,15 +105,50 @@ a {
   margin: 0 0 1.25rem;
 }
 
+.copy-panel-primary {
+  padding: 1.15rem 1.2rem 1rem;
+}
+
 .copy-panel p {
   margin: 0.35rem 0;
+}
+
+.copy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
 }
 
 .copy-context {
   font: inherit;
   cursor: pointer;
   padding: 0.4rem 0.8rem;
-  margin-right: 0.75rem;
+}
+
+.copy-context-primary {
+  background: var(--button-bg);
+  color: var(--button-text);
+  border: 0;
+  border-radius: 0.4rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  min-height: 2.75rem;
+  padding: 0.75rem 1.2rem;
+}
+
+.copy-context-primary:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--link) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.copy-context.is-copied {
+  background: var(--copied-bg);
+}
+
+.copy-context:disabled {
+  cursor: wait;
+  opacity: 0.8;
 }
 
 .copy-status {
@@ -122,4 +163,28 @@ a {
   margin-top: 0.5rem;
   font-family: ui-monospace, Consolas, monospace;
   font-size: 0.85rem;
+}
+
+@media (max-width: 40rem) {
+  body {
+    padding-inline: 0.85rem;
+  }
+
+  .doc-body h1 {
+    font-size: 1.45rem;
+  }
+
+  .doc-body table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .copy-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .copy-context-primary {
+    width: 100%;
+  }
 }
