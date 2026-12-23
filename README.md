@@ -9,21 +9,21 @@ This summary is generated from the Master Index, lesson state, and pause state. 
 | Field | Value |
 | --- | --- |
 | **Current module** | `1.6.3` Classes |
-| **Current subtopic** | Static Methods and Static Properties (in progress) |
-| **Current learning activity** | Static Methods and Static Properties |
-| **Current concept** | Static Methods and Inheritance |
+| **Current subtopic** | Next lesson not selected |
+| **Current learning activity** | Next lesson not selected |
+| **Current concept** | Not applicable |
 | **Next official lesson** | Next lesson not selected |
 | **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
-| **Pause status** | Paused |
+| **Pause status** | Not paused |
 | **Last completed Master Index leaf** | `1.6.2` Constructors |
 | **Parent leaf** | Not complete |
-| **Current learning status** | Paused |
-| **Exact stopping point** | Paused at Static Methods and Static Properties (in_progress; unnumbered). Next action: Resume Static Methods and Inheritance within 1.6.3 Classes. Present the existing Vehicle/Car Exercise 3 without revealing answers. Wait for responses to questions 3.1, 3.2 and 3.3. Assess understanding before completing the selected topic. Do not invent an official subtopic ID. |
-| **Last pause date** | 2026-12-23 |
-| **Concepts already covered** | Static properties belong to the class constructor rather than instances.; Static methods are called through the class.; Instance methods can call static methods using the class name.; Missing properties return undefined; invoking a missing method throws TypeError.; Static methods are inherited through the constructor prototype chain.; Child classes can override inherited static methods.; super can invoke a parent static method. |
-| **Outstanding exercises** | Exercise 3.1: Predict outputs for Vehicle.describe(), Car.describe(), Object.getPrototypeOf(Car) === Vehicle, and car1.category.; Exercise 3.2: Explain what this refers to inside Vehicle.describe() when called through super.describe() from Car.; Exercise 3.3: Predict Car.describe() after removing Car's static category property and explain property lookup. |
-| **Misconceptions requiring reinforcement** | Previously confused missing property access with ReferenceError; corrected.; Previously confused static method property access with invocation; corrected.; Minor arithmetic error when calculating discounted total. |
-| **Next learning action** | Resume Static Methods and Inheritance within 1.6.3 Classes. Present the existing Vehicle/Car Exercise 3 without revealing answers. Wait for responses to questions 3.1, 3.2 and 3.3. Assess understanding before completing the selected topic. Do not invent an official subtopic ID. |
+| **Current learning status** | Between subtopics |
+| **Exact stopping point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-23. Next subtopic: Next lesson not selected. |
+| **Last pause date** | Not paused |
+| **Concepts already covered** | No detailed lesson notes recorded |
+| **Outstanding exercises** | None recorded |
+| **Misconceptions requiring reinforcement** | None recorded |
+| **Next learning action** | Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
 | **Last recorded session date** | 2026-12-23 |
 
 ## Copilot Commands
@@ -291,14 +291,22 @@ On Linux/macOS, use `python3` instead of `py`. After import, regenerate with `py
 
 ### Checkpoint types
 
-| Type | What it records |
-| --- | --- |
-| `REVIEW` | Spaced-repetition assessments for completed Master Index leaves. |
-| `COMPLETION` | Completed subtopics, and justified parent-leaf completion when the whole leaf was demonstrated. |
-| `PAUSE` | Unfinished lessons and exercises, plus the exact resume position. |
-| `END_OF_SESSION` | The final learning position when the session ends. |
+| Type | When Copilot generates it | What it records |
+| --- | --- | --- |
+| `REVIEW` | After spaced-repetition assessments | Scores for completed Master Index leaves only. |
+| `COMPLETION` | After a numbered subtopic, unnumbered activity, or whole leaf is assessed complete | Completion evidence. Parent leaf ticks only when the whole leaf was demonstrated. |
+| `PAUSE` | When the learner says Pause or Stop | Unfinished work, unanswered exercises, and the exact resume position. |
+| `END_OF_SESSION` | When the session ends | Final learning position and outstanding work. |
 
 Every checkpoint is one consolidated JSON object with `checkpoint_type`, `completion`, `assessments`, `lesson_progress`, and `pause_context` when applicable.
+
+A **numbered lesson** has a hierarchical ID such as `1.6.3.6`. An **unnumbered learning activity** has a title and a null `lesson_id`. Completing an unnumbered activity does not create a numbered subtopic and does not complete the parent leaf.
+
+`COMPLETION` may omit `pause_context`. When the last numbered lesson is `completed` and `pause_context` is omitted, Cursor clears the active pause. That is the correct handoff after a finished unnumbered activity.
+
+`PAUSE` preserves unfinished work with importer field names: `unanswered_exercises`, `misconceptions`, `assessment_evidence`, and `next_teaching_action`. Dashboard labels such as Outstanding exercises are display text only.
+
+Copilot obtains the JSON schema from the generated **Option B v2: Checkpoint JSON Schema and Validation Rules** section in `COPILOT_SESSION_CONTEXT.md`. That section is produced from the importer constants and validation rules. Cursor validates with `checkpoint --check`, then imports. After import, `generate_copilot_context.py` refreshes both Copilot files, the dashboard snapshot, and the resume prompt. Schema consistency is tested by validating the documented examples against the importer and by failing if required fields disappear or unsupported fields appear.
 
 ### Pause and resume
 
@@ -609,7 +617,7 @@ Windows PowerShell:
 
 ```powershell
 cd scripts
-py -m unittest test_copilot_context.py test_curriculum_retention.py test_curriculum_site.py test_session_context.py test_checkpoint.py -v
+py -m unittest test_copilot_context.py test_curriculum_retention.py test_curriculum_site.py test_session_context.py test_checkpoint.py test_checkpoint_schema.py -v
 py -m unittest discover -p "test_*.py" -v
 ```
 
@@ -627,6 +635,7 @@ Linux/macOS: use `python3` instead of `py`.
 | `test_copilot_context.py` | Full context generation, assessment schema, lesson validation |
 | `test_session_context.py` | Compact session context |
 | `test_checkpoint.py` | Consolidated REVIEW, COMPLETION, PAUSE, and END_OF_SESSION imports |
+| `test_checkpoint_schema.py` | Generated checkpoint schema docs, examples, and importer consistency |
 | `test_learning_progress.py` | Dashboard data, README progress generation, and status labels |
 | `test_curriculum_site.py` | Pages build, homepage section order, Learning Guide, copy buttons, roadmap page |
 

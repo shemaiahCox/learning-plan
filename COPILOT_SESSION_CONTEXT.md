@@ -3,8 +3,8 @@
 > **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.
 > Preferred paste for a new Microsoft 365 Copilot conversation. The full audit snapshot remains `COPILOT_LEARNING_CONTEXT.md`.
 
-**Generated at:** 2026-12-23 12:39:23 UTC  
-**Source fingerprint:** `810d7472cb3c68e3a4ab0ef991da0e51a6bae04cf88ee4bb633b6d1a68110a19`  
+**Generated at:** 2026-12-23 15:11:38 UTC  
+**Source fingerprint:** `21d4a1e34bf5e1c3087f6f09bb1df9f81d17df44783736778a76e93f6b8c5654`  
 **Retention protocol version:** Option B v2
 
 ---
@@ -65,7 +65,7 @@ A total of 0–6 exists only when all three dimensions are scored in the same re
 
 - If Shemaiah says `Pause` or `Stop`, emit a PAUSE checkpoint and stop teaching.
 - Preserve the current module and subtopic. Record whether the subtopic is `in_progress` or `completed`.
-- Record concepts already covered, exercises already completed, unanswered exercises, misconceptions requiring reinforcement, the exact next teaching action, last session date, and assessment evidence already collected.
+- Record `concepts_covered`, `completed_exercises`, `unanswered_exercises`, `misconceptions`, `next_teaching_action`, `last_session_date`, and `assessment_evidence`. Dashboard labels are not JSON field names.
 - If no subtopic has started, preserve the last completed subtopic and leave the next subtopic `not_determined`.
 - An unnumbered activity may set `pause_context.lesson_id` to null and keep the activity title in `pause_context.lesson_title` with `lesson_status` `in_progress`. Do not invent an official ID for that activity.
 - Keep `last_lesson_id` as the last completed official subtopic. Leave `next_lesson_id` null until an official next lesson is verified and selected.
@@ -99,6 +99,21 @@ Emit exactly one consolidated JSON checkpoint. Do not wait to be asked.
 - Session ended: generate an `END_OF_SESSION` checkpoint.
 - After each subtopic, emit a JSON checkpoint automatically.
 
+### Checkpoint generation rules
+
+1. Generate one consolidated JSON checkpoint.
+2. Use only fields supported by the current importer.
+3. Never substitute display labels for schema field names.
+4. Distinguish numbered curriculum lessons from unnumbered learning activities.
+5. Never invent official lesson IDs or titles.
+6. Never mark a parent module complete simply because an unnumbered activity has finished.
+7. Preserve assessment evidence without inventing retention tracker entries.
+8. Generate `COMPLETION` only after assessing understanding.
+9. Generate `PAUSE` whenever the learner requests Pause or Stop.
+10. Generate `REVIEW` after completed spaced-repetition assessments.
+11. Preserve the exact next teaching action.
+12. If the schema cannot represent a learning state, report the limitation rather than generating knowingly invalid JSON.
+
 ### Continue my curriculum
 
 `Continue my curriculum` uses the same rules as `Continue`. `Continue Module [ID]` starts that leaf. When the ID is the current module, resume at the recorded lesson position.
@@ -116,23 +131,23 @@ Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, and `
 | **Current module** | `1.6.3` Classes |
 | **Current Master Index leaf** | `1.6.3` Classes |
 | **Leaf completion** | not complete |
-| **Current subtopic** | Static Methods and Static Properties (in progress) |
-| **Current learning activity** | Static Methods and Static Properties (in_progress; unnumbered) |
-| **Current concept** | Static Methods and Inheritance |
+| **Current subtopic** | Next lesson not selected |
+| **Current learning activity** | Next lesson not selected |
+| **Current concept** | Not applicable |
 | **Next official lesson** | Next lesson not selected |
 | **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
-| **Pause status** | Paused |
+| **Pause status** | Not paused |
 | **Last completed leaf** | `1.6.2` Constructors |
 | **Completed leaves** | 10 |
-| **Exact stop point** | Paused at Static Methods and Static Properties (in_progress; unnumbered). Next action: Resume Static Methods and Inheritance within 1.6.3 Classes. Present the existing Vehicle/Car Exercise 3 without revealing answers. Wait for responses to questions 3.1, 3.2 and 3.3. Assess understanding before completing the selected topic. Do not invent an official subtopic ID. |
-| **Last pause date** | 2026-12-23 |
+| **Exact stop point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-23. Next subtopic: Next lesson not selected. |
+| **Last pause date** | Not paused |
 | **Last recorded session date** | 2026-12-23 |
-| **Outstanding exercises** | Exercise 3.1: Predict outputs for Vehicle.describe(), Car.describe(), Object.getPrototypeOf(Car) === Vehicle, and car1.category.; Exercise 3.2: Explain what this refers to inside Vehicle.describe() when called through super.describe() from Car.; Exercise 3.3: Predict Car.describe() after removing Car's static category property and explain property lookup. |
-| **Concepts already covered** | Static properties belong to the class constructor rather than instances.; Static methods are called through the class.; Instance methods can call static methods using the class name.; Missing properties return undefined; invoking a missing method throws TypeError.; Static methods are inherited through the constructor prototype chain.; Child classes can override inherited static methods.; super can invoke a parent static method. |
-| **Exercises already completed** | Static Properties reinforcement: 6/6.; Static Methods reinforcement: 5/6. |
-| **Misconceptions requiring reinforcement** | Previously confused missing property access with ReferenceError; corrected.; Previously confused static method property access with invocation; corrected.; Minor arithmetic error when calculating discounted total. |
-| **Exact pause/resume position** | Paused at Static Methods and Static Properties (in_progress; unnumbered). |
-| **Next learning action** | Resume Static Methods and Inheritance within 1.6.3 Classes. Present the existing Vehicle/Car Exercise 3 without revealing answers. Wait for responses to questions 3.1, 3.2 and 3.3. Assess understanding before completing the selected topic. Do not invent an official subtopic ID. |
+| **Outstanding exercises** | None recorded |
+| **Concepts already covered** | No detailed lesson notes recorded |
+| **Exercises already completed** | None recorded |
+| **Misconceptions requiring reinforcement** | None recorded |
+| **Exact pause/resume position** | No active pause. Last recorded lesson `1.6.3.6` Class Inheritance Using extends (completed). |
+| **Next learning action** | Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
 
 ### Relevant prerequisites
 
@@ -171,47 +186,34 @@ Generated from `CURRICULUM_PAUSE_STATE.json`. This is the authoritative pause re
 
 | Field | Value |
 | --- | --- |
-| **Paused** | yes |
-| **Checkpoint type** | PAUSE |
-| **Paused at** | 2026-12-23 |
+| **Paused** | no |
+| **Checkpoint type** | — |
+| **Paused at** | — |
 | **Module** | `1.6.3` |
-| **Lesson** | Static Methods and Static Properties (in_progress; unnumbered) |
+| **Lesson** | `1.6.3.6` Class Inheritance Using extends (completed) |
 | **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
 | **Last session date** | 2026-12-23 |
-| **Next teaching action** | Resume Static Methods and Inheritance within 1.6.3 Classes. Present the existing Vehicle/Car Exercise 3 without revealing answers. Wait for responses to questions 3.1, 3.2 and 3.3. Assess understanding before completing the selected topic. Do not invent an official subtopic ID. |
+| **Next teaching action** | none recorded |
 
 ### Concepts already covered
 
-- Static properties belong to the class constructor rather than instances.
-- Static methods are called through the class.
-- Instance methods can call static methods using the class name.
-- Missing properties return undefined; invoking a missing method throws TypeError.
-- Static methods are inherited through the constructor prototype chain.
-- Child classes can override inherited static methods.
-- super can invoke a parent static method.
+_None recorded._
 
 ### Exercises already completed
 
-- Static Properties reinforcement: 6/6.
-- Static Methods reinforcement: 5/6.
+_None recorded._
 
 ### Unanswered exercises
 
-- Exercise 3.1: Predict outputs for Vehicle.describe(), Car.describe(), Object.getPrototypeOf(Car) === Vehicle, and car1.category.
-- Exercise 3.2: Explain what this refers to inside Vehicle.describe() when called through super.describe() from Car.
-- Exercise 3.3: Predict Car.describe() after removing Car's static category property and explain property lookup.
+_None recorded._
 
 ### Misconceptions requiring reinforcement
 
-- Previously confused missing property access with ReferenceError; corrected.
-- Previously confused static method property access with invocation; corrected.
-- Minor arithmetic error when calculating discounted total.
+_None recorded._
 
 ### Assessment evidence already collected
 
-- Static Properties: recall 2, technical reasoning 2, practical application 2.
-- Static Methods: recall 2, technical reasoning 2, practical application 1.
-- Static inheritance concepts introduced but not yet assessed.
+_None recorded._
 
 ---
 
@@ -371,8 +373,9 @@ Use this when Shemaiah says `Pause` or `Stop`.
 
 - Set `last_lesson_status` to `in_progress` if the current numbered subtopic is unfinished, or `completed` if that subtopic was finished.
 - Keep `completion.mark_complete` false.
-- Include `pause_context` with concepts covered, unanswered exercises, misconceptions, next teaching action, and assessment evidence already collected.
+- Include `pause_context` with `concepts_covered`, `unanswered_exercises`, `misconceptions`, `next_teaching_action`, and `assessment_evidence`.
 - If the current activity has no verified official lesson ID, set `pause_context.lesson_id` to null, keep the activity title in `pause_context.lesson_title`, and set `lesson_status` to `in_progress`. Do not invent an ID.
+- For a completed unnumbered activity, emit `COMPLETION` without `pause_context`. Do not invent an official lesson ID.
 - Keep `last_lesson_id` as the last completed official subtopic. Leave `next_lesson_id` null and `next_lesson_status` as `not_determined` until an official next lesson is verified.
 - If no subtopic has started, preserve the last completed subtopic and leave the next subtopic `not_determined`.
 - If the next subtopic is unknown, set `next_lesson_id` and `next_lesson_title` to null and `next_lesson_status` to `not_determined`.
@@ -407,108 +410,303 @@ Produce all of the following:
 
 A newly completed leaf may be assessed only after its checkbox is `[x]` and `sync` has run. Put that review in `pending_after_sync` with the same item fields as `assessments`. Do not put it in the primary `assessments` array until the leaf is already complete.
 
-### Consolidated checkpoint JSON
+## Option B v2: Checkpoint JSON Schema and Validation Rules
 
-Every checkpoint is one JSON object. Keep the existing `completion`, `assessments`, and `lesson_progress` schemas. Include `pause_context` for `PAUSE`, and for `END_OF_SESSION` when a subtopic is unfinished.
+The checkpoint importer in `scripts/curriculum_checkpoint.py` is the authoritative schema. Use only the field names below. Dashboard labels such as Outstanding exercises are display text, not JSON keys. Do not emit `outstanding_exercises`, `misconceptions_requiring_reinforcement`, `current_concept`.
+
+### A. Supported checkpoint types
+
+- `COMPLETION`, `END_OF_SESSION`, `PAUSE`, `REVIEW`
+
+### B. Required and optional top-level fields
+
+- Required: `checkpoint_type`, `completion`, `assessments`, `lesson_progress`
+- Optional: `pause_context`, `pending_after_sync`
+- Any other top-level field is rejected.
+
+### C. Required and optional nested fields
+
+- `completion` required: `topic_id`, `mark_complete`. Optional: `summary`, `evidence`.
+- `assessments` is an array. Each item requires `topic_id` and at least one scored dimension.
+- Assessment optional fields: `reviewed_at`, `recall`, `technical_reasoning`, `practical_application`, `source`, `notes`.
+- `lesson_progress` fields: `last_lesson_id`, `last_lesson_status`, `last_lesson_title`, `last_session_date`, `module_id`, `next_lesson_id`, `next_lesson_status`, `next_lesson_title`. All of these keys are required.
+- `pause_context` required: `assessment_evidence`, `concepts_covered`, `lesson_id`, `lesson_status`, `lesson_title`, `misconceptions`, `module_id`, `next_teaching_action`, `unanswered_exercises`.
+- `pause_context` optional: `completed_exercises`, `last_completed_lesson_id`, `last_completed_lesson_title`, `last_session_date`, `module_title`.
+
+### D. Exact supported field names
+
+- Use `unanswered_exercises`, not Outstanding exercises.
+- Use `misconceptions`, not Misconceptions requiring reinforcement.
+- Use `assessment_evidence` for observed answers already collected.
+- Use `concepts_covered`, `completed_exercises`, and `next_teaching_action`.
+
+### E. Allowed values and data types
+
+- `checkpoint_type` is one of the four supported strings.
+- `mark_complete` is a boolean. `summary` is a single sentence when true, otherwise null.
+- Assessment scores are integers 0-2. Omit an untested dimension.
+- Lesson IDs are hierarchical strings. Titles are non-empty single-line strings.
+- Dates are `YYYY-MM-DD`. Pause lists are arrays of non-empty single-line strings.
+- `last_lesson_status` is `completed` or `in_progress`.
+- When `next_lesson_id` is null, `next_lesson_title` is null and `next_lesson_status` is `not_determined`.
+
+### F. Conditional validation rules
+
+- `PAUSE` requires `pause_context` and must keep `mark_complete` false.
+- `REVIEW` must keep `mark_complete` false and must include at least one assessment.
+- `END_OF_SESSION` requires `pause_context` when `last_lesson_status` is `in_progress`.
+- `COMPLETION` may omit `pause_context`. A completed numbered subtopic does not tick the parent leaf.
+- `pending_after_sync` is allowed only with a justified leaf completion.
+
+### G. Unnumbered learning activities
+
+- `pause_context.lesson_id` may be null only on `PAUSE` or `END_OF_SESSION`.
+- When `lesson_id` is null, `lesson_status` must be `in_progress` and `lesson_title` is the activity title.
+- Null `lesson_id` also requires `next_lesson_id` null and `next_lesson_status` `not_determined`.
+- A completed unnumbered activity uses `COMPLETION` without `pause_context`. Do not invent an official ID.
+
+### H. Preserving existing lesson progress
+
+- Keep `lesson_progress.last_lesson_id` as the last official numbered lesson or leaf.
+- An unnumbered activity does not replace `last_lesson_id`.
+- Leave `next_lesson_id` null until an official next lesson is verified and selected.
+
+### I. Clearing completed pause states
+
+- A `COMPLETION` checkpoint with `last_lesson_status` `completed` and no `pause_context` clears the active pause.
+- `REVIEW` leaves the existing pause record unchanged.
+- `PAUSE` and unfinished `END_OF_SESSION` keep the pause active.
+
+### J. Recording assessments
+
+- Score only completed Master Index leaves listed in this document.
+- Put a newly completed leaf review in `pending_after_sync` until the leaf is `[x]` and `sync` has run.
+- Duplicate assessments already in the review log are skipped.
+
+### K. Incomplete or partial assessments
+
+- One or two scored dimensions are allowed. The review is stored as `incomplete`.
+- Do not invent a total from a subset of dimensions.
+- Use `"assessments": []` when nothing eligible was scored, except on `REVIEW`.
+
+### L. Preventing fabricated lesson IDs
+
+- `module_id` and `completion.topic_id` must be a Master Index leaf.
+- A sublesson ID must stay under the current module. Parent groupings are rejected.
+- If the next official lesson is unknown, keep null and `not_determined`. Do not invent an ID or title.
+- If the schema cannot represent a learning state, report the limitation instead of emitting invalid JSON.
+
+### Checkpoint-specific rules
+
+- `COMPLETION`: use after assessed completion of a numbered subtopic, unnumbered activity, or whole leaf. Keep `mark_complete` false unless the whole leaf was demonstrated. Preserve the last numbered lesson. Omit `pause_context` for a completed unnumbered activity so the importer can clear the pause.
+- `PAUSE`: use for Pause or Stop. Preserve unanswered exercises, misconceptions, assessment evidence, and the exact next teaching action with the importer field names.
+- `REVIEW`: record only tested dimensions. Do not change completion ticks or historical review records.
+- `END_OF_SESSION`: preserve the final position and outstanding work. Do not mark unfinished work complete.
+
+### Illustrative examples
+
+These examples use current curriculum IDs and illustrative evidence. They are schema samples, not a handoff, and must not be imported into real curriculum progress.
+
+#### REVIEW
+
+```json
+{
+  "checkpoint_type": "REVIEW",
+  "completion": {
+    "topic_id": "1.6.3",
+    "mark_complete": false,
+    "summary": null,
+    "evidence": "Illustrative observed evidence. Do not import this example."
+  },
+  "assessments": [
+    {
+      "topic_id": "1.1",
+      "reviewed_at": "2026-12-23",
+      "recall": 2,
+      "technical_reasoning": 1,
+      "practical_application": 2,
+      "source": "copilot",
+      "notes": "Illustrative review. Do not import this example."
+    }
+  ],
+  "lesson_progress": {
+    "module_id": "1.6.3",
+    "last_lesson_id": "1.6.3.6",
+    "last_lesson_title": "Class Inheritance Using extends",
+    "last_lesson_status": "completed",
+    "next_lesson_id": null,
+    "next_lesson_title": null,
+    "next_lesson_status": "not_determined",
+    "last_session_date": "2026-12-23"
+  }
+}
+```
+
+#### COMPLETION
+
+```json
+{
+  "checkpoint_type": "COMPLETION",
+  "completion": {
+    "topic_id": "1.6.3",
+    "mark_complete": false,
+    "summary": null,
+    "evidence": "Illustrative observed evidence. Do not import this example."
+  },
+  "assessments": [],
+  "lesson_progress": {
+    "module_id": "1.6.3",
+    "last_lesson_id": "1.6.3.6",
+    "last_lesson_title": "Class Inheritance Using extends",
+    "last_lesson_status": "completed",
+    "next_lesson_id": null,
+    "next_lesson_title": null,
+    "next_lesson_status": "not_determined",
+    "last_session_date": "2026-12-23"
+  }
+}
+```
+
+#### PAUSE with a numbered lesson
 
 ```json
 {
   "checkpoint_type": "PAUSE",
   "completion": {
-    "topic_id": "CURRENT_LEAF_ID",
+    "topic_id": "1.6.3",
     "mark_complete": false,
     "summary": null,
-    "evidence": "Observed assessment evidence"
+    "evidence": "Illustrative observed evidence. Do not import this example."
   },
   "assessments": [],
   "lesson_progress": {
-    "module_id": "CURRENT_LEAF_ID",
-    "last_lesson_id": "CURRENT_LEAF_ID.SUBLESSON",
-    "last_lesson_title": "Actual lesson title",
+    "module_id": "1.6.3",
+    "last_lesson_id": "1.6.3.6",
+    "last_lesson_title": "Class Inheritance Using extends",
     "last_lesson_status": "in_progress",
     "next_lesson_id": null,
     "next_lesson_title": null,
     "next_lesson_status": "not_determined",
-    "last_session_date": "YYYY-MM-DD"
+    "last_session_date": "2026-12-23"
   },
   "pause_context": {
-    "module_id": "CURRENT_LEAF_ID",
-    "lesson_id": "CURRENT_LEAF_ID.SUBLESSON or null for an unnumbered activity",
-    "lesson_title": "Actual lesson title",
+    "module_id": "1.6.3",
+    "lesson_id": "1.6.3.6",
+    "lesson_title": "Class Inheritance Using extends",
     "lesson_status": "in_progress",
-    "concepts_covered": ["Concept actually taught"],
-    "completed_exercises": ["Exercise already completed"],
-    "unanswered_exercises": ["Exercise still unanswered"],
-    "misconceptions": ["Misconception that still needs reinforcement"],
-    "next_teaching_action": "Exact next teaching action on resume",
-    "assessment_evidence": ["Observed answer already collected"],
-    "last_session_date": "YYYY-MM-DD"
+    "concepts_covered": [
+      "Illustrative concept actually taught"
+    ],
+    "completed_exercises": [
+      "Illustrative completed exercise"
+    ],
+    "unanswered_exercises": [
+      "Illustrative unanswered exercise"
+    ],
+    "misconceptions": [
+      "Illustrative misconception still needing reinforcement"
+    ],
+    "next_teaching_action": "Resume the unfinished illustrative exercise.",
+    "assessment_evidence": [
+      "Illustrative observed answer"
+    ],
+    "last_session_date": "2026-12-23"
   }
 }
 ```
 
-This is an illustrative schema example, not the learner's current position. Use empty arrays when a pause list has no items. Do not invent concepts, exercises, scores, lesson IDs, or titles.
-
-Rules:
-
-- `checkpoint_type` is `REVIEW`, `COMPLETION`, `PAUSE`, or `END_OF_SESSION`.
-- `PAUSE` and `Stop` use `PAUSE`. Session end uses `END_OF_SESSION`.
-- `completion.mark_complete` is true only when the whole current leaf was demonstrated.
-- A completed subtopic does not set `mark_complete` to true.
-- `PAUSE` and `REVIEW` must keep `mark_complete` false.
-- Score only completed leaves in `assessments`. Omit untested dimensions.
-- Put a newly completed leaf review in `pending_after_sync` until that leaf is `[x]` and `sync` has run.
-
-### Completion JSON schema
-
-Illustrative schema, not an actual completion decision. `mark_complete` is true only when the whole leaf was demonstrated. Then `summary` is one short reminder sentence. When `mark_complete` is false, `summary` is null.
+#### PAUSE with an unnumbered activity
 
 ```json
 {
+  "checkpoint_type": "PAUSE",
   "completion": {
-    "topic_id": "CURRENT_LEAF_ID",
+    "topic_id": "1.6.3",
     "mark_complete": false,
     "summary": null,
-    "evidence": "Observed assessment evidence"
-  }
-}
-```
-
-### Retention JSON schema
-
-Illustrative schema, not an actual assessment. `topic_id` must be a completed leaf listed above. Scores are integers 0–2. Omit any dimension that was not tested. Do not invent scores or evidence.
-
-```json
-{
-  "assessments": [
-    {
-      "topic_id": "EXISTING_COMPLETED_LEAF_ID",
-      "reviewed_at": "YYYY-MM-DD",
-      "recall": 2,
-      "technical_reasoning": 1,
-      "practical_application": 2,
-      "source": "copilot",
-      "notes": "Observed assessment evidence"
-    }
-  ]
-}
-```
-
-### Lesson progress JSON schema
-
-Illustrative schema, not the stored lesson position. Read the exact lesson continuation section for the current values. Use null and `not_determined` when the next lesson is unknown. Do not invent a lesson ID or title.
-
-```json
-{
+    "evidence": "Illustrative observed evidence. Do not import this example."
+  },
+  "assessments": [],
   "lesson_progress": {
-    "module_id": "CURRENT_LEAF_ID",
-    "last_lesson_id": "CURRENT_LEAF_ID.SUBLESSON",
-    "last_lesson_title": "Actual lesson title",
+    "module_id": "1.6.3",
+    "last_lesson_id": "1.6.3.6",
+    "last_lesson_title": "Class Inheritance Using extends",
     "last_lesson_status": "completed",
     "next_lesson_id": null,
     "next_lesson_title": null,
     "next_lesson_status": "not_determined",
-    "last_session_date": "YYYY-MM-DD"
+    "last_session_date": "2026-12-23"
+  },
+  "pause_context": {
+    "module_id": "1.6.3",
+    "lesson_id": null,
+    "lesson_title": "Illustrative unnumbered activity",
+    "lesson_status": "in_progress",
+    "concepts_covered": [
+      "Illustrative concept actually taught"
+    ],
+    "completed_exercises": [
+      "Illustrative completed exercise"
+    ],
+    "unanswered_exercises": [
+      "Illustrative unanswered exercise"
+    ],
+    "misconceptions": [
+      "Illustrative misconception still needing reinforcement"
+    ],
+    "next_teaching_action": "Resume the illustrative unnumbered activity. Do not invent a lesson ID.",
+    "assessment_evidence": [
+      "Illustrative observed answer"
+    ],
+    "last_session_date": "2026-12-23"
+  }
+}
+```
+
+#### END_OF_SESSION
+
+```json
+{
+  "checkpoint_type": "END_OF_SESSION",
+  "completion": {
+    "topic_id": "1.6.3",
+    "mark_complete": false,
+    "summary": null,
+    "evidence": "Illustrative observed evidence. Do not import this example."
+  },
+  "assessments": [],
+  "lesson_progress": {
+    "module_id": "1.6.3",
+    "last_lesson_id": "1.6.3.6",
+    "last_lesson_title": "Class Inheritance Using extends",
+    "last_lesson_status": "in_progress",
+    "next_lesson_id": null,
+    "next_lesson_title": null,
+    "next_lesson_status": "not_determined",
+    "last_session_date": "2026-12-23"
+  },
+  "pause_context": {
+    "module_id": "1.6.3",
+    "lesson_id": "1.6.3.6",
+    "lesson_title": "Class Inheritance Using extends",
+    "lesson_status": "in_progress",
+    "concepts_covered": [
+      "Illustrative concept actually taught"
+    ],
+    "completed_exercises": [
+      "Illustrative completed exercise"
+    ],
+    "unanswered_exercises": [
+      "Illustrative unanswered exercise"
+    ],
+    "misconceptions": [
+      "Illustrative misconception still needing reinforcement"
+    ],
+    "next_teaching_action": "Resume the unfinished illustrative exercise.",
+    "assessment_evidence": [
+      "Illustrative observed answer"
+    ],
+    "last_session_date": "2026-12-23"
   }
 }
 ```

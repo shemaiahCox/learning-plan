@@ -164,19 +164,21 @@ class CompactContextLiveTests(unittest.TestCase):
             "After each subtopic, emit a JSON checkpoint automatically.",
             "### Pause and resume",
             "### Subtopic completion",
-            "| **Current subtopic** | Static Methods and Static Properties (in progress) |",
-            "| **Current learning activity** | Static Methods and Static Properties (in_progress; unnumbered) |",
-            "| **Current concept** | Static Methods and Inheritance |",
+            "| **Current subtopic** | Next lesson not selected |",
+            "| **Current learning activity** | Next lesson not selected |",
+            "| **Current concept** | Not applicable |",
             "| **Next official lesson** | Next lesson not selected |",
-            "| **Last pause date** | 2026-12-23 |",
+            "| **Last pause date** | Not paused |",
             "| **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |",
             "| **Exact stop point** |",
-            "| **Outstanding exercises** |",
-            "Exercise 3.1",
+            "| **Outstanding exercises** | None recorded |",
             "| **Concepts already covered** |",
-            "| **Misconceptions requiring reinforcement** |",
+            "| **Misconceptions requiring reinforcement** | None recorded |",
             "| **Exact pause/resume position** |",
             "| **Next learning action** |",
+            "## Option B v2: Checkpoint JSON Schema and Validation Rules",
+            "`unanswered_exercises`",
+            "`assessment_evidence`",
             "### Automatic checkpoint triggers",
             "`Pause`: generate a `PAUSE` checkpoint.",
             "`Stop`: generate a `PAUSE` checkpoint.",
@@ -201,7 +203,7 @@ class CompactContextLiveTests(unittest.TestCase):
             "### PAUSE checkpoint",
             "### REVIEW checkpoint",
             "### END_OF_SESSION checkpoint",
-            "### Consolidated checkpoint JSON",
+            "## Option B v2: Checkpoint JSON Schema and Validation Rules",
             "### Applying checkpoints via Cursor",
             "GitHub remains the source of truth.",
             "Never fabricate historical progress",
@@ -211,10 +213,10 @@ class CompactContextLiveTests(unittest.TestCase):
         self.assertNotIn("See CURRICULUM_TUTOR_PROTOCOL.md for the teaching rules", self.compact)
         self.assertIn("| **Next official lesson** | Next lesson not selected |", self.compact)
         action = self.compact.split("| **Next learning action** |", 1)[1].split("|", 1)[0]
-        self.assertIn("Resume Static Methods and Inheritance", action)
-        self.assertIn("Exercise 3", action)
-        self.assertIn("Do not invent an official subtopic ID", action)
+        self.assertIn("Next lesson not selected", action)
+        self.assertIn("Do not invent a lesson ID or title", action)
         self.assertNotIn("1.6.3.7", action)
+        self.assertNotIn("Static Methods and Static Properties (in_progress; unnumbered)", self.compact)
 
     def test_full_and_compact_contexts_share_authoritative_position(self) -> None:
         self.assertIn("`1.6.3`", self.full)

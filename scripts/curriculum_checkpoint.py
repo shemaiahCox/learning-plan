@@ -1016,3 +1016,426 @@ def cmd_checkpoint(path: Path | None, check_only: bool = False) -> int:
     for message in messages:
         print(message, file=stream)
     return code
+
+
+SCHEMA_SECTION_TITLE = "Option B v2: Checkpoint JSON Schema and Validation Rules"
+REQUIRED_TOP_LEVEL = (
+    "checkpoint_type",
+    "completion",
+    "assessments",
+    "lesson_progress",
+)
+OPTIONAL_TOP_LEVEL = (
+    "pause_context",
+    "pending_after_sync",
+)
+REQUIRED_COMPLETION_KEYS = ("topic_id", "mark_complete")
+OPTIONAL_COMPLETION_KEYS = ("summary", "evidence")
+REQUIRED_ASSESSMENT_KEYS = ("topic_id",)
+OPTIONAL_ASSESSMENT_KEYS = (
+    "reviewed_at",
+    "recall",
+    "technical_reasoning",
+    "practical_application",
+    "source",
+    "notes",
+)
+DISPLAY_LABEL_FIELD_NAMES = (
+    "outstanding_exercises",
+    "misconceptions_requiring_reinforcement",
+    "current_concept",
+)
+JSON_FENCE_CAPTURE_RE = re.compile(r"```json\s*(.*?)\s*```", re.DOTALL | re.IGNORECASE)
+
+
+def _sorted_keys(keys: Any) -> list[str]:
+    return sorted(str(key) for key in keys)
+
+
+def _example_state() -> dict[str, Any]:
+    leaves = cr.parse_master_leaves()
+    completed = cr.parse_master_completed()
+    try:
+        lesson = cr.load_lesson_state()
+        module_id = lesson.current_module_id
+        module_title = lesson.current_module_title
+        last_id = lesson.last_lesson_id or module_id
+        last_title = lesson.last_lesson_title or module_title
+        session_date = lesson.last_session_date or "2026-12-23"
+    except cr.LessonStateError:
+        module_id = next(iter(leaves), "1.1")
+        module_title = leaves.get(module_id, "Illustrative leaf")
+        last_id = module_id
+        last_title = module_title
+        session_date = "2026-12-23"
+    review_id = next(iter(completed), None)
+    if review_id is None:
+        review_id = next((leaf_id for leaf_id in leaves if leaf_id != module_id), module_id)
+    review_title = completed.get(review_id) or leaves.get(review_id, "Illustrative completed leaf")
+    return {
+        "module_id": module_id,
+        "module_title": module_title,
+        "last_lesson_id": last_id,
+        "last_lesson_title": last_title,
+        "session_date": session_date,
+        "review_id": review_id,
+        "review_title": review_title,
+    }
+
+
+def illustrative_checkpoint_examples() -> dict[str, dict[str, Any]]:
+    """Return labelled illustrative checkpoints that use current curriculum IDs."""
+    state = _example_state()
+    module_id = state["module_id"]
+    last_id = state["last_lesson_id"]
+    last_title = state["last_lesson_title"]
+    session_date = state["session_date"]
+    completion = {
+        "topic_id": module_id,
+        "mark_complete": False,
+        "summary": None,
+        "evidence": "Illustrative observed evidence. Do not import this example.",
+    }
+    completed_progress = {
+        "module_id": module_id,
+        "last_lesson_id": last_id,
+        "last_lesson_title": last_title,
+        "last_lesson_status": "completed",
+        "next_lesson_id": None,
+        "next_lesson_title": None,
+        "next_lesson_status": "not_determined",
+        "last_session_date": session_date,
+    }
+    in_progress = dict(completed_progress)
+    in_progress["last_lesson_status"] = "in_progress"
+    numbered_pause = {
+        "module_id": module_id,
+        "lesson_id": last_id,
+        "lesson_title": last_title,
+        "lesson_status": "in_progress",
+        "concepts_covered": ["Illustrative concept actually taught"],
+        "completed_exercises": ["Illustrative completed exercise"],
+        "unanswered_exercises": ["Illustrative unanswered exercise"],
+        "misconceptions": ["Illustrative misconception still needing reinforcement"],
+        "next_teaching_action": "Resume the unfinished illustrative exercise.",
+        "assessment_evidence": ["Illustrative observed answer"],
+        "last_session_date": session_date,
+    }
+    unnumbered_pause = dict(numbered_pause)
+    unnumbered_pause["lesson_id"] = None
+    unnumbered_pause["lesson_title"] = "Illustrative unnumbered activity"
+    unnumbered_pause["next_teaching_action"] = (
+        "Resume the illustrative unnumbered activity. Do not invent a lesson ID."
+    )
+    return {
+        "REVIEW": {
+            "checkpoint_type": "REVIEW",
+            "completion": completion,
+            "assessments": [
+                {
+                    "topic_id": state["review_id"],
+                    "reviewed_at": session_date,
+                    "recall": 2,
+                    "technical_reasoning": 1,
+                    "practical_application": 2,
+                    "source": "copilot",
+                    "notes": "Illustrative review. Do not import this example.",
+                }
+            ],
+            "lesson_progress": completed_progress,
+        },
+        "COMPLETION": {
+            "checkpoint_type": "COMPLETION",
+            "completion": completion,
+            "assessments": [],
+            "lesson_progress": completed_progress,
+        },
+        "PAUSE_NUMBERED": {
+            "checkpoint_type": "PAUSE",
+            "completion": completion,
+            "assessments": [],
+            "lesson_progress": in_progress,
+            "pause_context": numbered_pause,
+        },
+        "PAUSE_UNNUMBERED": {
+            "checkpoint_type": "PAUSE",
+            "completion": completion,
+            "assessments": [],
+            "lesson_progress": completed_progress,
+            "pause_context": unnumbered_pause,
+        },
+        "END_OF_SESSION": {
+            "checkpoint_type": "END_OF_SESSION",
+            "completion": completion,
+            "assessments": [],
+            "lesson_progress": in_progress,
+            "pause_context": numbered_pause,
+        },
+    }
+
+
+def _json_block(payload: dict[str, Any]) -> str:
+    return "```json\n" + json.dumps(payload, indent=2) + "\n```"
+
+
+def format_checkpoint_schema_section(*, compact: bool = True) -> str:
+    """Render Copilot checkpoint instructions from the importer schema."""
+    examples = illustrative_checkpoint_examples()
+    required_top = ", ".join(f"`{key}`" for key in REQUIRED_TOP_LEVEL)
+    optional_top = ", ".join(f"`{key}`" for key in OPTIONAL_TOP_LEVEL)
+    completion_required = ", ".join(f"`{key}`" for key in REQUIRED_COMPLETION_KEYS)
+    completion_optional = ", ".join(f"`{key}`" for key in OPTIONAL_COMPLETION_KEYS)
+    assessment_optional = ", ".join(f"`{key}`" for key in OPTIONAL_ASSESSMENT_KEYS)
+    pause_required = ", ".join(f"`{key}`" for key in sorted(PAUSE_KEYS))
+    pause_optional = ", ".join(f"`{key}`" for key in sorted(OPTIONAL_PAUSE_KEYS))
+    lesson_fields = ", ".join(f"`{key}`" for key in sorted(LESSON_KEYS))
+    types = ", ".join(f"`{key}`" for key in sorted(CHECKPOINT_TYPES))
+    display_warning = ", ".join(f"`{name}`" for name in DISPLAY_LABEL_FIELD_NAMES)
+    lines = [
+        f"## {SCHEMA_SECTION_TITLE}",
+        "",
+        "The checkpoint importer in `scripts/curriculum_checkpoint.py` is the authoritative schema. "
+        "Use only the field names below. Dashboard labels such as Outstanding exercises are display text, "
+        f"not JSON keys. Do not emit {display_warning}.",
+        "",
+        "### A. Supported checkpoint types",
+        "",
+        f"- {types}",
+        "",
+        "### B. Required and optional top-level fields",
+        "",
+        f"- Required: {required_top}",
+        f"- Optional: {optional_top}",
+        "- Any other top-level field is rejected.",
+        "",
+        "### C. Required and optional nested fields",
+        "",
+        f"- `completion` required: {completion_required}. Optional: {completion_optional}.",
+        "- `assessments` is an array. Each item requires `topic_id` and at least one scored dimension.",
+        f"- Assessment optional fields: {assessment_optional}.",
+        f"- `lesson_progress` fields: {lesson_fields}. All of these keys are required.",
+        f"- `pause_context` required: {pause_required}.",
+        f"- `pause_context` optional: {pause_optional}.",
+        "",
+        "### D. Exact supported field names",
+        "",
+        "- Use `unanswered_exercises`, not Outstanding exercises.",
+        "- Use `misconceptions`, not Misconceptions requiring reinforcement.",
+        "- Use `assessment_evidence` for observed answers already collected.",
+        "- Use `concepts_covered`, `completed_exercises`, and `next_teaching_action`.",
+        "",
+        "### E. Allowed values and data types",
+        "",
+        "- `checkpoint_type` is one of the four supported strings.",
+        "- `mark_complete` is a boolean. `summary` is a single sentence when true, otherwise null.",
+        "- Assessment scores are integers 0-2. Omit an untested dimension.",
+        "- Lesson IDs are hierarchical strings. Titles are non-empty single-line strings.",
+        "- Dates are `YYYY-MM-DD`. Pause lists are arrays of non-empty single-line strings.",
+        "- `last_lesson_status` is `completed` or `in_progress`.",
+        "- When `next_lesson_id` is null, `next_lesson_title` is null and `next_lesson_status` is `not_determined`.",
+        "",
+        "### F. Conditional validation rules",
+        "",
+        "- `PAUSE` requires `pause_context` and must keep `mark_complete` false.",
+        "- `REVIEW` must keep `mark_complete` false and must include at least one assessment.",
+        "- `END_OF_SESSION` requires `pause_context` when `last_lesson_status` is `in_progress`.",
+        "- `COMPLETION` may omit `pause_context`. A completed numbered subtopic does not tick the parent leaf.",
+        "- `pending_after_sync` is allowed only with a justified leaf completion.",
+        "",
+        "### G. Unnumbered learning activities",
+        "",
+        "- `pause_context.lesson_id` may be null only on `PAUSE` or `END_OF_SESSION`.",
+        "- When `lesson_id` is null, `lesson_status` must be `in_progress` and `lesson_title` is the activity title.",
+        "- Null `lesson_id` also requires `next_lesson_id` null and `next_lesson_status` `not_determined`.",
+        "- A completed unnumbered activity uses `COMPLETION` without `pause_context`. Do not invent an official ID.",
+        "",
+        "### H. Preserving existing lesson progress",
+        "",
+        "- Keep `lesson_progress.last_lesson_id` as the last official numbered lesson or leaf.",
+        "- An unnumbered activity does not replace `last_lesson_id`.",
+        "- Leave `next_lesson_id` null until an official next lesson is verified and selected.",
+        "",
+        "### I. Clearing completed pause states",
+        "",
+        "- A `COMPLETION` checkpoint with `last_lesson_status` `completed` and no `pause_context` clears the active pause.",
+        "- `REVIEW` leaves the existing pause record unchanged.",
+        "- `PAUSE` and unfinished `END_OF_SESSION` keep the pause active.",
+        "",
+        "### J. Recording assessments",
+        "",
+        "- Score only completed Master Index leaves listed in this document.",
+        "- Put a newly completed leaf review in `pending_after_sync` until the leaf is `[x]` and `sync` has run.",
+        "- Duplicate assessments already in the review log are skipped.",
+        "",
+        "### K. Incomplete or partial assessments",
+        "",
+        "- One or two scored dimensions are allowed. The review is stored as `incomplete`.",
+        "- Do not invent a total from a subset of dimensions.",
+        "- Use `\"assessments\": []` when nothing eligible was scored, except on `REVIEW`.",
+        "",
+        "### L. Preventing fabricated lesson IDs",
+        "",
+        "- `module_id` and `completion.topic_id` must be a Master Index leaf.",
+        "- A sublesson ID must stay under the current module. Parent groupings are rejected.",
+        "- If the next official lesson is unknown, keep null and `not_determined`. Do not invent an ID or title.",
+        "- If the schema cannot represent a learning state, report the limitation instead of emitting invalid JSON.",
+        "",
+        "### Checkpoint-specific rules",
+        "",
+        "- `COMPLETION`: use after assessed completion of a numbered subtopic, unnumbered activity, or whole leaf. "
+        "Keep `mark_complete` false unless the whole leaf was demonstrated. Preserve the last numbered lesson. "
+        "Omit `pause_context` for a completed unnumbered activity so the importer can clear the pause.",
+        "- `PAUSE`: use for Pause or Stop. Preserve unanswered exercises, misconceptions, assessment evidence, "
+        "and the exact next teaching action with the importer field names.",
+        "- `REVIEW`: record only tested dimensions. Do not change completion ticks or historical review records.",
+        "- `END_OF_SESSION`: preserve the final position and outstanding work. Do not mark unfinished work complete.",
+        "",
+        "### Illustrative examples",
+        "",
+        "These examples use current curriculum IDs and illustrative evidence. They are schema samples, "
+        "not a handoff, and must not be imported into real curriculum progress.",
+        "",
+        "#### REVIEW",
+        "",
+        _json_block(examples["REVIEW"]),
+        "",
+        "#### COMPLETION",
+        "",
+        _json_block(examples["COMPLETION"]),
+        "",
+        "#### PAUSE with a numbered lesson",
+        "",
+        _json_block(examples["PAUSE_NUMBERED"]),
+        "",
+        "#### PAUSE with an unnumbered activity",
+        "",
+        _json_block(examples["PAUSE_UNNUMBERED"]),
+        "",
+        "#### END_OF_SESSION",
+        "",
+        _json_block(examples["END_OF_SESSION"]),
+        "",
+    ]
+    if not compact:
+        lines.extend(
+            [
+                "### Full importer notes",
+                "",
+                "- Extra keys are rejected at every object level.",
+                "- `PAUSE` and `REVIEW` cannot set `mark_complete` true.",
+                "- A leaf cannot be marked complete while `last_lesson_status` is `in_progress`.",
+                "- `completion.topic_id` must match `lesson_progress.module_id` when marking a leaf complete.",
+                "- `pause_context.module_id` must match `lesson_progress.module_id`.",
+                "- When a numbered pause `lesson_id` equals `last_lesson_id`, the two status fields must match.",
+                "- Optional `pause_context.last_session_date` must match `lesson_progress.last_session_date` when both are present.",
+                "- Cursor validates with `checkpoint --check` before import. Invalid JSON is not applied.",
+                "",
+            ]
+        )
+    return "\n".join(lines)
+
+
+def extract_schema_examples(text: str) -> list[dict[str, Any]]:
+    if SCHEMA_SECTION_TITLE not in text:
+        return []
+    section = text.split(SCHEMA_SECTION_TITLE, 1)[1]
+    examples: list[dict[str, Any]] = []
+    for block in JSON_FENCE_CAPTURE_RE.findall(section):
+        try:
+            parsed = json.loads(block)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(parsed, dict) and "checkpoint_type" in parsed:
+            examples.append(parsed)
+    return examples
+
+
+def _collect_keys(payload: Any) -> set[str]:
+    keys: set[str] = set()
+    if isinstance(payload, dict):
+        keys.update(payload)
+        for value in payload.values():
+            keys.update(_collect_keys(value))
+    elif isinstance(payload, list):
+        for item in payload:
+            keys.update(_collect_keys(item))
+    return keys
+
+
+def checkpoint_schema_consistency_errors(text: str) -> list[str]:
+    errors: list[str] = []
+    if SCHEMA_SECTION_TITLE not in text:
+        return [f"Missing section: {SCHEMA_SECTION_TITLE}"]
+    section = text.split(SCHEMA_SECTION_TITLE, 1)[1]
+    next_heading = re.search(r"\n## ", section)
+    if next_heading:
+        section = section[: next_heading.start()]
+    required_tokens = (
+        list(REQUIRED_TOP_LEVEL)
+        + list(OPTIONAL_TOP_LEVEL)
+        + list(COMPLETION_KEYS)
+        + list(ASSESSMENT_KEYS)
+        + list(LESSON_KEYS)
+        + list(ALLOWED_PAUSE_KEYS)
+        + list(CHECKPOINT_TYPES)
+        + [
+            "unanswered_exercises",
+            "misconceptions",
+            "assessment_evidence",
+            "not_determined",
+            "in_progress",
+            "pending_after_sync",
+        ]
+    )
+    for token in required_tokens:
+        if f"`{token}`" not in section:
+            errors.append(f"Schema documentation is missing importer field `{token}`.")
+    for forbidden in DISPLAY_LABEL_FIELD_NAMES:
+        if f'"{forbidden}"' in section:
+            errors.append(f"Schema documentation uses unsupported field `{forbidden}`.")
+    examples = extract_schema_examples(text)
+    expected_types = {"REVIEW", "COMPLETION", "PAUSE", "END_OF_SESSION"}
+    found_types = {item.get("checkpoint_type") for item in examples}
+    missing_types = sorted(expected_types - found_types)
+    if missing_types:
+        errors.append("Schema examples missing checkpoint types: " + ", ".join(missing_types) + ".")
+    if len(examples) < 5:
+        errors.append("Schema documentation must include the five illustrative checkpoint examples.")
+    allowed = (
+        set(ALLOWED_TOP_LEVEL)
+        | set(COMPLETION_KEYS)
+        | set(ASSESSMENT_KEYS)
+        | set(LESSON_KEYS)
+        | set(ALLOWED_PAUSE_KEYS)
+    )
+    for index, example in enumerate(examples):
+        extra = sorted(_collect_keys(example) - allowed)
+        if extra:
+            errors.append(
+                f"Schema example {index} uses unsupported fields: " + ", ".join(extra) + "."
+            )
+        validation = validate_checkpoint(example)
+        if validation:
+            errors.append(
+                f"Schema example {index} failed importer validation: " + "; ".join(validation)
+            )
+    pause_examples = [item for item in examples if item.get("checkpoint_type") == "PAUSE"]
+    if not any(
+        isinstance(item.get("pause_context"), dict) and item["pause_context"].get("lesson_id") is None
+        for item in pause_examples
+    ):
+        errors.append("Schema examples must include a PAUSE checkpoint for an unnumbered activity.")
+    if not any(
+        isinstance(item.get("pause_context"), dict) and item["pause_context"].get("lesson_id")
+        for item in pause_examples
+    ):
+        errors.append("Schema examples must include a PAUSE checkpoint for a numbered lesson.")
+    completion_examples = [item for item in examples if item.get("checkpoint_type") == "COMPLETION"]
+    if completion_examples and any("pause_context" in item for item in completion_examples):
+        errors.append("The COMPLETION example must omit pause_context.")
+    if "lesson_id` may be null only on `PAUSE` or `END_OF_SESSION`" not in section:
+        errors.append("Schema documentation must state the unnumbered lesson_id rule.")
+    if "clears the active pause" not in section:
+        errors.append("Schema documentation must state when a completed pause is cleared.")
+    return errors
+

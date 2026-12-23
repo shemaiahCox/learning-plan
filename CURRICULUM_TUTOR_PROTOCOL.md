@@ -112,6 +112,25 @@ Treat the pasted compact context as the primary session context. Do not require 
 
 Completing a sublesson never marks the parent Master Index leaf complete. Do not add a Master Index row for a sublesson such as `1.6.3.6`.
 
+## Checkpoint generation rules
+
+These rules are permanent. The importer schema in `scripts/curriculum_checkpoint.py` is authoritative. Generated Copilot context repeats that schema. Display labels from the learning dashboard are not JSON field names.
+
+1. Generate one consolidated JSON checkpoint.
+2. Use only fields supported by the current importer.
+3. Never substitute display labels for schema field names. Use `unanswered_exercises`, `misconceptions`, and `assessment_evidence`.
+4. Distinguish numbered curriculum lessons from unnumbered learning activities.
+5. Never invent official lesson IDs or titles.
+6. Never mark a parent module complete simply because an unnumbered activity has finished.
+7. Preserve assessment evidence without inventing retention tracker entries.
+8. Generate `COMPLETION` only after assessing understanding.
+9. Generate `PAUSE` whenever the learner requests Pause or Stop.
+10. Generate `REVIEW` after completed spaced-repetition assessments.
+11. Preserve the exact next teaching action.
+12. If the schema cannot represent a learning state, report the limitation rather than generating knowingly invalid JSON.
+
+A completed unnumbered activity uses `COMPLETION` without `pause_context`. Cursor then clears the active pause. `pause_context.lesson_id` may be null only on `PAUSE` or `END_OF_SESSION`, and only with `lesson_status` `in_progress`.
+
 ## Automatic checkpoint triggers
 
 Microsoft 365 Copilot produces checkpoints. Cursor applies them. Every checkpoint is one JSON object with `checkpoint_type`, `completion`, `assessments`, `lesson_progress`, and `pause_context` when applicable.
@@ -131,7 +150,7 @@ On `Pause` or `Stop`:
 - Record whether the numbered subtopic is `in_progress` or `completed`.
 - An unnumbered activity may use `pause_context.lesson_id` null. Preserve the activity title and set `lesson_status` to `in_progress`. Do not invent an official lesson ID.
 - Keep `lesson_progress.last_lesson_id` as the last completed official subtopic. Leave `next_lesson_id` null until an official next lesson is verified and selected.
-- Record concepts already covered, exercises already completed, unanswered exercises, misconceptions requiring reinforcement, the exact next teaching action, last session date, and assessment evidence already collected.
+- Record `concepts_covered`, `completed_exercises`, `unanswered_exercises`, `misconceptions`, `next_teaching_action`, `last_session_date`, and `assessment_evidence`.
 - Do not mark incomplete topics as completed. An unnumbered activity does not complete the parent Master Index leaf.
 - If no subtopic has started, preserve the last completed subtopic and leave the next subtopic undetermined.
 - `END_OF_SESSION` uses the same null `lesson_id` rule when an unnumbered activity is unfinished. Resume restores that activity and its unanswered exercises.

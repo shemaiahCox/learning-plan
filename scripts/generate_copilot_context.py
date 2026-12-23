@@ -1152,6 +1152,10 @@ def _render_full_context(data: LoadedCurriculum) -> str:
             "",
             "---",
             "",
+            checkpoint.format_checkpoint_schema_section(compact=False).rstrip(),
+            "",
+            "---",
+            "",
             _git_agent_rules().rstrip(),
             "",
         ]
@@ -1430,7 +1434,7 @@ A total of 0–6 exists only when all three dimensions are scored in the same re
 
 - If Shemaiah says `Pause` or `Stop`, emit a PAUSE checkpoint and stop teaching.
 - Preserve the current module and subtopic. Record whether the subtopic is `in_progress` or `completed`.
-- Record concepts already covered, exercises already completed, unanswered exercises, misconceptions requiring reinforcement, the exact next teaching action, last session date, and assessment evidence already collected.
+- Record `concepts_covered`, `completed_exercises`, `unanswered_exercises`, `misconceptions`, `next_teaching_action`, `last_session_date`, and `assessment_evidence`. Dashboard labels are not JSON field names.
 - If no subtopic has started, preserve the last completed subtopic and leave the next subtopic `not_determined`.
 - An unnumbered activity may set `pause_context.lesson_id` to null and keep the activity title in `pause_context.lesson_title` with `lesson_status` `in_progress`. Do not invent an official ID for that activity.
 - Keep `last_lesson_id` as the last completed official subtopic. Leave `next_lesson_id` null until an official next lesson is verified and selected.
@@ -1463,6 +1467,21 @@ Emit exactly one consolidated JSON checkpoint. Do not wait to be asked.
 - Retention review completed: generate a `REVIEW` checkpoint.
 - Session ended: generate an `END_OF_SESSION` checkpoint.
 - After each subtopic, emit a JSON checkpoint automatically.
+
+### Checkpoint generation rules
+
+1. Generate one consolidated JSON checkpoint.
+2. Use only fields supported by the current importer.
+3. Never substitute display labels for schema field names.
+4. Distinguish numbered curriculum lessons from unnumbered learning activities.
+5. Never invent official lesson IDs or titles.
+6. Never mark a parent module complete simply because an unnumbered activity has finished.
+7. Preserve assessment evidence without inventing retention tracker entries.
+8. Generate `COMPLETION` only after assessing understanding.
+9. Generate `PAUSE` whenever the learner requests Pause or Stop.
+10. Generate `REVIEW` after completed spaced-repetition assessments.
+11. Preserve the exact next teaching action.
+12. If the schema cannot represent a learning state, report the limitation rather than generating knowingly invalid JSON.
 
 ### Continue my curriculum
 
@@ -1608,58 +1627,7 @@ def format_assessment_context(
 
 
 def _consolidated_checkpoint_schema() -> str:
-    return r'''### Consolidated checkpoint JSON
-
-Every checkpoint is one JSON object. Keep the existing `completion`, `assessments`, and `lesson_progress` schemas. Include `pause_context` for `PAUSE`, and for `END_OF_SESSION` when a subtopic is unfinished.
-
-```json
-{
-  "checkpoint_type": "PAUSE",
-  "completion": {
-    "topic_id": "CURRENT_LEAF_ID",
-    "mark_complete": false,
-    "summary": null,
-    "evidence": "Observed assessment evidence"
-  },
-  "assessments": [],
-  "lesson_progress": {
-    "module_id": "CURRENT_LEAF_ID",
-    "last_lesson_id": "CURRENT_LEAF_ID.SUBLESSON",
-    "last_lesson_title": "Actual lesson title",
-    "last_lesson_status": "in_progress",
-    "next_lesson_id": null,
-    "next_lesson_title": null,
-    "next_lesson_status": "not_determined",
-    "last_session_date": "YYYY-MM-DD"
-  },
-  "pause_context": {
-    "module_id": "CURRENT_LEAF_ID",
-    "lesson_id": "CURRENT_LEAF_ID.SUBLESSON or null for an unnumbered activity",
-    "lesson_title": "Actual lesson title",
-    "lesson_status": "in_progress",
-    "concepts_covered": ["Concept actually taught"],
-    "completed_exercises": ["Exercise already completed"],
-    "unanswered_exercises": ["Exercise still unanswered"],
-    "misconceptions": ["Misconception that still needs reinforcement"],
-    "next_teaching_action": "Exact next teaching action on resume",
-    "assessment_evidence": ["Observed answer already collected"],
-    "last_session_date": "YYYY-MM-DD"
-  }
-}
-```
-
-This is an illustrative schema example, not the learner's current position. Use empty arrays when a pause list has no items. Do not invent concepts, exercises, scores, lesson IDs, or titles.
-
-Rules:
-
-- `checkpoint_type` is `REVIEW`, `COMPLETION`, `PAUSE`, or `END_OF_SESSION`.
-- `PAUSE` and `Stop` use `PAUSE`. Session end uses `END_OF_SESSION`.
-- `completion.mark_complete` is true only when the whole current leaf was demonstrated.
-- A completed subtopic does not set `mark_complete` to true.
-- `PAUSE` and `REVIEW` must keep `mark_complete` false.
-- Score only completed leaves in `assessments`. Omit untested dimensions.
-- Put a newly completed leaf review in `pending_after_sync` until that leaf is `[x]` and `sync` has run.
-'''
+    return checkpoint.format_checkpoint_schema_section(compact=True)
 
 
 def _session_handoff() -> str:
@@ -1689,8 +1657,9 @@ Use this when Shemaiah says `Pause` or `Stop`.
 
 - Set `last_lesson_status` to `in_progress` if the current numbered subtopic is unfinished, or `completed` if that subtopic was finished.
 - Keep `completion.mark_complete` false.
-- Include `pause_context` with concepts covered, unanswered exercises, misconceptions, next teaching action, and assessment evidence already collected.
+- Include `pause_context` with `concepts_covered`, `unanswered_exercises`, `misconceptions`, `next_teaching_action`, and `assessment_evidence`.
 - If the current activity has no verified official lesson ID, set `pause_context.lesson_id` to null, keep the activity title in `pause_context.lesson_title`, and set `lesson_status` to `in_progress`. Do not invent an ID.
+- For a completed unnumbered activity, emit `COMPLETION` without `pause_context`. Do not invent an official lesson ID.
 - Keep `last_lesson_id` as the last completed official subtopic. Leave `next_lesson_id` null and `next_lesson_status` as `not_determined` until an official next lesson is verified.
 - If no subtopic has started, preserve the last completed subtopic and leave the next subtopic `not_determined`.
 - If the next subtopic is unknown, set `next_lesson_id` and `next_lesson_title` to null and `next_lesson_status` to `not_determined`.
@@ -1728,60 +1697,6 @@ A newly completed leaf may be assessed only after its checkbox is `[x]` and `syn
 """
         + _consolidated_checkpoint_schema()
         + """
-### Completion JSON schema
-
-Illustrative schema, not an actual completion decision. `mark_complete` is true only when the whole leaf was demonstrated. Then `summary` is one short reminder sentence. When `mark_complete` is false, `summary` is null.
-
-```json
-{
-  "completion": {
-    "topic_id": "CURRENT_LEAF_ID",
-    "mark_complete": false,
-    "summary": null,
-    "evidence": "Observed assessment evidence"
-  }
-}
-```
-
-### Retention JSON schema
-
-Illustrative schema, not an actual assessment. `topic_id` must be a completed leaf listed above. Scores are integers 0–2. Omit any dimension that was not tested. Do not invent scores or evidence.
-
-```json
-{
-  "assessments": [
-    {
-      "topic_id": "EXISTING_COMPLETED_LEAF_ID",
-      "reviewed_at": "YYYY-MM-DD",
-      "recall": 2,
-      "technical_reasoning": 1,
-      "practical_application": 2,
-      "source": "copilot",
-      "notes": "Observed assessment evidence"
-    }
-  ]
-}
-```
-
-### Lesson progress JSON schema
-
-Illustrative schema, not the stored lesson position. Read the exact lesson continuation section for the current values. Use null and `not_determined` when the next lesson is unknown. Do not invent a lesson ID or title.
-
-```json
-{
-  "lesson_progress": {
-    "module_id": "CURRENT_LEAF_ID",
-    "last_lesson_id": "CURRENT_LEAF_ID.SUBLESSON",
-    "last_lesson_title": "Actual lesson title",
-    "last_lesson_status": "completed",
-    "next_lesson_id": null,
-    "next_lesson_title": null,
-    "next_lesson_status": "not_determined",
-    "last_session_date": "YYYY-MM-DD"
-  }
-}
-```
-
 ### Applying checkpoints via Cursor
 
 Shemaiah pastes the checkpoint handoff into Cursor. Cursor reads the repository files, validates the JSON, and imports it with the checkpoint command below. A PAUSE or subtopic COMPLETION checkpoint updates lesson progress and pause context only. It does not tick the parent leaf. Cursor regenerates this snapshot afterwards. Commit or push only when Shemaiah asks.
@@ -2033,13 +1948,19 @@ def main() -> int:
         full_status = _check_generated(output, full_text)
         session_status = _check_generated(session_path, session_text)
         progress_errors = []
+        schema_errors = checkpoint.checkpoint_schema_consistency_errors(session_text)
+        schema_errors.extend(checkpoint.checkpoint_schema_consistency_errors(full_text))
+        for message in schema_errors:
+            print(message, file=sys.stderr)
         if output == OUTPUT.resolve():
             progress_errors = progress.check_generated_progress()
             for message in progress_errors:
                 print(message, file=sys.stderr)
             if not progress_errors:
                 print("LEARNING_PROGRESS.json, RESUME_PROMPT.md, and README progress are up to date.")
-        return 1 if full_status or session_status or progress_errors else 0
+        if not schema_errors:
+            print("Checkpoint schema documentation matches the importer.")
+        return 1 if full_status or session_status or progress_errors or schema_errors else 0
 
     output.write_text(full_text, encoding="utf-8")
     session_path.write_text(session_text, encoding="utf-8")

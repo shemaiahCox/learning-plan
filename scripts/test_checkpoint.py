@@ -433,6 +433,80 @@ class CheckpointImportTests(fixtures._PatchedRepoTest):
         for name, text in before.items():
             self.assertEqual((self.tmp / name).read_text(encoding="utf-8"), text)
 
+    def test_valid_completion_without_pause_context_clears_pause(self) -> None:
+        pause_before = json.loads((self.tmp / "CURRICULUM_PAUSE_STATE.json").read_text(encoding="utf-8"))
+        pause_before["paused"] = True
+        pause_before["checkpoint_type"] = "PAUSE"
+        pause_before["lesson_id"] = None
+        pause_before["lesson_title"] = "Illustrative unnumbered activity"
+        pause_before["lesson_status"] = "in_progress"
+        pause_before["unanswered_exercises"] = ["Illustrative unanswered exercise"]
+        pause_before["next_teaching_action"] = "Resume the illustrative unnumbered activity."
+        (self.tmp / "CURRICULUM_PAUSE_STATE.json").write_text(
+            json.dumps(pause_before, indent=2) + "\n", encoding="utf-8"
+        )
+        retention_before = (self.tmp / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8")
+        log_before = self._log()
+        payload = _checkpoint("COMPLETION")
+        path = self._write(payload)
+        self.assertEqual(checkpoint.cmd_checkpoint(path, check_only=True), 0)
+        self.assertEqual(checkpoint.cmd_checkpoint(path), 0)
+        stored = json.loads((self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
+        pause = json.loads((self.tmp / "CURRICULUM_PAUSE_STATE.json").read_text(encoding="utf-8"))
+        self.assertEqual(stored["last_lesson_id"], "1.6.3.6")
+        self.assertEqual(stored["last_lesson_title"], "Class Inheritance Using extends")
+        self.assertIsNone(stored["next_lesson_id"])
+        self.assertEqual(stored["next_lesson_status"], "not_determined")
+        self.assertFalse(pause["paused"])
+        self.assertEqual(pause["unanswered_exercises"], [])
+        self.assertIn("[ ]    | `1.6.3` Classes", self._master())
+        self.assertEqual((self.tmp / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8"), retention_before)
+        self.assertEqual(self._log(), log_before)
+
+    def test_unsupported_pause_fields_are_rejected(self) -> None:
+        payload = _checkpoint(
+            "PAUSE",
+            lesson_progress=_lesson(last_lesson_status="in_progress"),
+            pause_context=_pause(
+                outstanding_exercises=["Display label must not be used"],
+                current_concept="Display label",
+            ),
+        )
+        self.assertEqual(checkpoint.cmd_checkpoint(self._write(payload), check_only=True), 1)
+
+    def test_missing_required_pause_fields_are_rejected(self) -> None:
+        pause = _pause()
+        del pause["assessment_evidence"]
+        del pause["unanswered_exercises"]
+        payload = _checkpoint(
+            "PAUSE",
+            lesson_progress=_lesson(last_lesson_status="in_progress"),
+            pause_context=pause,
+        )
+        self.assertEqual(checkpoint.cmd_checkpoint(self._write(payload), check_only=True), 1)
+
+    def test_completion_rejects_null_unnumbered_lesson_id(self) -> None:
+        payload = _checkpoint(
+            "COMPLETION",
+            pause_context=_pause(
+                lesson_id=None,
+                lesson_title="Illustrative unnumbered activity",
+                lesson_status="in_progress",
+            ),
+        )
+        self.assertEqual(checkpoint.cmd_checkpoint(self._write(payload), check_only=True), 1)
+
+    def test_unnumbered_pause_rejects_completed_status(self) -> None:
+        payload = _checkpoint(
+            "PAUSE",
+            pause_context=_pause(
+                lesson_id=None,
+                lesson_title="Illustrative unnumbered activity",
+                lesson_status="completed",
+            ),
+        )
+        self.assertEqual(checkpoint.cmd_checkpoint(self._write(payload), check_only=True), 1)
+
     def test_historical_assessments_are_preserved(self) -> None:
         before = self._log()
         payload = _checkpoint(
