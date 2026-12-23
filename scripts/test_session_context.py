@@ -67,7 +67,7 @@ class CompactContextLiveTests(unittest.TestCase):
         self.assertIsNone(record["next_lesson_id"])
         self.assertIsNone(record["next_lesson_title"])
         self.assertEqual(record["next_lesson_status"], "not_determined")
-        self.assertEqual(record["last_session_date"], "2026-12-22")
+        self.assertEqual(record["last_session_date"], "2026-12-23")
         self.assertIn("**Parent module complete:** no", self.compact)
         source = (REPO / "scripts" / "generate_copilot_context.py").read_text(encoding="utf-8")
         self.assertNotIn("1.6.3.6", source)
@@ -99,14 +99,16 @@ class CompactContextLiveTests(unittest.TestCase):
         positions = [self.compact.index(heading) for heading in headings]
         self.assertEqual(positions, sorted(positions))
         due = self.compact.split("### 5. Due not_assessed topics", 1)[1].split("### 6. Other due topics", 1)[0]
-        self.assertEqual(_topic_ids(due), ["1.2", "1.5.1", "1.6.2"])
+        self.assertEqual(_topic_ids(due), [])
+        self.assertIn("_None._", due)
         upcoming = self.compact.split("### 7. Upcoming reviews", 1)[1].split("---", 1)[0]
         self.assertEqual(_topic_ids(upcoming)[:4], ["1.3", "1.4", "1.5.2", "1.5.3"])
         self.assertIn("recall 2", upcoming)
         self.assertIn("practical application 1", upcoming)
         recent = self.compact.split("## Recent assessment evidence", 1)[1].split("---", 1)[0]
-        self.assertIn("`1.5.2` Event Loop", recent)
-        self.assertIn("timer callbacks with microtasks", recent)
+        self.assertIn("`1.5.1` Call Stack", recent)
+        self.assertIn("reversed outer and inner", recent)
+        self.assertIn("`1.2` Scope & Lexical Scope", recent)
         self.assertLessEqual(recent.count("\n- "), 5)
 
     def test_handoff_schemas_are_sufficient_without_the_full_context(self) -> None:
@@ -162,12 +164,15 @@ class CompactContextLiveTests(unittest.TestCase):
             "After each subtopic, emit a JSON checkpoint automatically.",
             "### Pause and resume",
             "### Subtopic completion",
-            "| **Current subtopic** | Next lesson not selected |",
-            "| **Last pause date** | Not paused |",
-            "| **Concepts already covered** | No detailed lesson notes recorded |",
+            "| **Current subtopic** | Static Methods and Static Properties (in progress) |",
+            "| **Current learning activity** | Static Methods and Static Properties (in_progress; unnumbered) |",
+            "| **Current concept** | Static Methods and Inheritance |",
+            "| **Next official lesson** | Next lesson not selected |",
+            "| **Last pause date** | 2026-12-23 |",
             "| **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |",
             "| **Exact stop point** |",
-            "| **Outstanding exercises** | None recorded |",
+            "| **Outstanding exercises** |",
+            "Exercise 3.1",
             "| **Concepts already covered** |",
             "| **Misconceptions requiring reinforcement** |",
             "| **Exact pause/resume position** |",
@@ -204,8 +209,11 @@ class CompactContextLiveTests(unittest.TestCase):
         for token in required:
             self.assertIn(token, self.compact)
         self.assertNotIn("See CURRICULUM_TUTOR_PROTOCOL.md for the teaching rules", self.compact)
+        self.assertIn("| **Next official lesson** | Next lesson not selected |", self.compact)
         action = self.compact.split("| **Next learning action** |", 1)[1].split("|", 1)[0]
-        self.assertIn("Next lesson not selected", action)
+        self.assertIn("Resume Static Methods and Inheritance", action)
+        self.assertIn("Exercise 3", action)
+        self.assertIn("Do not invent an official subtopic ID", action)
         self.assertNotIn("1.6.3.7", action)
 
     def test_full_and_compact_contexts_share_authoritative_position(self) -> None:

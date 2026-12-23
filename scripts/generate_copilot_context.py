@@ -1012,6 +1012,20 @@ def load_curriculum() -> LoadedCurriculum:
         lesson,
         lesson.current_module_id in index.completed_leaf_ids,
     )
+    activity_id, activity_title, activity_status = progress.current_activity(lesson, pause)
+    if activity_id and activity_title:
+        activity_cell = f"`{activity_id}` {activity_title} ({activity_status})"
+    elif activity_title:
+        activity_cell = f"{activity_title} ({activity_status}; unnumbered)"
+    else:
+        activity_cell = progress.NEXT_LESSON_NOT_SELECTED
+    lesson_section = lesson_section.rstrip() + (
+        "\n"
+        f"| **Current learning activity** | {activity_cell} |\n"
+        f"| **Current concept** | {progress.current_concept_display(pause)} |\n"
+        f"| **Next official lesson** | {progress.next_official_lesson_display(lesson)} |\n"
+        f"| **Pause status** | {'Paused' if pause.get('paused') else progress.NOT_PAUSED} |\n"
+    )
 
     completed_ids = index.completed_leaf_ids
     tracker_ids = set(states)
@@ -1418,8 +1432,10 @@ A total of 0–6 exists only when all three dimensions are scored in the same re
 - Preserve the current module and subtopic. Record whether the subtopic is `in_progress` or `completed`.
 - Record concepts already covered, exercises already completed, unanswered exercises, misconceptions requiring reinforcement, the exact next teaching action, last session date, and assessment evidence already collected.
 - If no subtopic has started, preserve the last completed subtopic and leave the next subtopic `not_determined`.
-- Do not mark incomplete topics as completed.
-- On resume, continue the unfinished subtopic when `last_lesson_status` is `in_progress`, using the recorded pause context.
+- An unnumbered activity may set `pause_context.lesson_id` to null and keep the activity title in `pause_context.lesson_title` with `lesson_status` `in_progress`. Do not invent an official ID for that activity.
+- Keep `last_lesson_id` as the last completed official subtopic. Leave `next_lesson_id` null until an official next lesson is verified and selected.
+- Do not mark incomplete topics as completed. An unnumbered activity does not complete the parent Master Index leaf.
+- On resume, continue the unfinished subtopic when `last_lesson_status` is `in_progress`, or the unnumbered activity recorded in pause context, using the recorded concepts, exercises, and next teaching action.
 - When the last subtopic is `completed` and the next subtopic is `not_determined`, state where learning stopped and determine the next action without inventing an ID.
 
 ### Copilot commands
@@ -1463,11 +1479,11 @@ def _pause_list_cell(items: Any) -> str:
 
 
 def _pause_position_cell(pause: dict[str, Any], lesson: cr.LessonState) -> str:
-    if pause.get("paused") and pause.get("lesson_id") and pause.get("lesson_title"):
-        return (
-            f"Paused at `{pause['lesson_id']}` {pause['lesson_title']} "
-            f"({pause.get('lesson_status') or lesson.last_lesson_status})."
-        )
+    if pause.get("paused") and pause.get("lesson_title"):
+        status = pause.get("lesson_status") or lesson.last_lesson_status
+        if pause.get("lesson_id"):
+            return f"Paused at `{pause['lesson_id']}` {pause['lesson_title']} ({status})."
+        return f"Paused at {pause['lesson_title']} ({status}; unnumbered)."
     return (
         f"No active pause. Last recorded lesson `{lesson.last_lesson_id}` "
         f"{lesson.last_lesson_title} ({lesson.last_lesson_status})."
@@ -1618,7 +1634,7 @@ Every checkpoint is one JSON object. Keep the existing `completion`, `assessment
   },
   "pause_context": {
     "module_id": "CURRENT_LEAF_ID",
-    "lesson_id": "CURRENT_LEAF_ID.SUBLESSON",
+    "lesson_id": "CURRENT_LEAF_ID.SUBLESSON or null for an unnumbered activity",
     "lesson_title": "Actual lesson title",
     "lesson_status": "in_progress",
     "concepts_covered": ["Concept actually taught"],
@@ -1671,9 +1687,11 @@ Use this when a subtopic or the parent leaf has been assessed.
 
 Use this when Shemaiah says `Pause` or `Stop`.
 
-- Set `last_lesson_status` to `in_progress` if the current subtopic is unfinished, or `completed` if that subtopic was finished.
+- Set `last_lesson_status` to `in_progress` if the current numbered subtopic is unfinished, or `completed` if that subtopic was finished.
 - Keep `completion.mark_complete` false.
 - Include `pause_context` with concepts covered, unanswered exercises, misconceptions, next teaching action, and assessment evidence already collected.
+- If the current activity has no verified official lesson ID, set `pause_context.lesson_id` to null, keep the activity title in `pause_context.lesson_title`, and set `lesson_status` to `in_progress`. Do not invent an ID.
+- Keep `last_lesson_id` as the last completed official subtopic. Leave `next_lesson_id` null and `next_lesson_status` as `not_determined` until an official next lesson is verified.
 - If no subtopic has started, preserve the last completed subtopic and leave the next subtopic `not_determined`.
 - If the next subtopic is unknown, set `next_lesson_id` and `next_lesson_title` to null and `next_lesson_status` to `not_determined`.
 - If no retention question was scored, use `"assessments": []`.
@@ -1689,7 +1707,7 @@ Use this after spaced-repetition questions.
 
 ### END_OF_SESSION checkpoint
 
-Use this when the session ends. Include completion, assessments, and lesson progress. Include `pause_context` when a subtopic is unfinished.
+Use this when the session ends. Include completion, assessments, and lesson progress. Include `pause_context` when a numbered subtopic or an unnumbered activity is unfinished. An unfinished unnumbered activity uses `pause_context.lesson_id` null and keeps the activity title.
 
 ## End-of-session handoff
 
@@ -1836,8 +1854,15 @@ def _render_session_context(data: LoadedCurriculum) -> str:
         next_lesson_id=lesson.next_lesson_id,
         next_lesson_status=lesson.next_lesson_status,
     )
-    current_subtopic = progress.current_subtopic_display(lesson, status, leaf_complete)
+    current_subtopic = progress.current_subtopic_display(lesson, status, leaf_complete, pause)
     last_completed_subtopic = progress.last_completed_subtopic_display(lesson, pause)
+    activity_id, activity_title, activity_status = progress.current_activity(lesson, pause)
+    if activity_id and activity_title:
+        activity_cell = f"`{activity_id}` {activity_title} ({activity_status})"
+    elif activity_title:
+        activity_cell = f"{activity_title} ({activity_status}; unnumbered)"
+    else:
+        activity_cell = progress.NEXT_LESSON_NOT_SELECTED
 
     parts = [
         "# Copilot session context",
@@ -1866,7 +1891,11 @@ def _render_session_context(data: LoadedCurriculum) -> str:
         f"| **Current Master Index leaf** | `{current_id or '—'}` {current_title} |",
         f"| **Leaf completion** | {current_status} |",
         f"| **Current subtopic** | {current_subtopic} |",
+        f"| **Current learning activity** | {activity_cell} |",
+        f"| **Current concept** | {progress.current_concept_display(pause)} |",
+        f"| **Next official lesson** | {progress.next_official_lesson_display(lesson)} |",
         f"| **Last completed subtopic** | {last_completed_subtopic} |",
+        f"| **Pause status** | {'Paused' if pause.get('paused') else progress.NOT_PAUSED} |",
         f"| **Last completed leaf** | {index.last_completed} |",
         f"| **Completed leaves** | {completed_count} |",
         f"| **Exact stop point** | {learning_stop_point(lesson, pause, leaf_complete)} |",

@@ -9,18 +9,22 @@ This summary is generated from the Master Index, lesson state, and pause state. 
 | Field | Value |
 | --- | --- |
 | **Current module** | `1.6.3` Classes |
-| **Current subtopic** | Next lesson not selected |
+| **Current subtopic** | Static Methods and Static Properties (in progress) |
+| **Current learning activity** | Static Methods and Static Properties |
+| **Current concept** | Static Methods and Inheritance |
+| **Next official lesson** | Next lesson not selected |
 | **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
+| **Pause status** | Paused |
 | **Last completed Master Index leaf** | `1.6.2` Constructors |
 | **Parent leaf** | Not complete |
-| **Current learning status** | Between subtopics |
-| **Exact stopping point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-23. Next subtopic: Next lesson not selected. |
-| **Last pause date** | Not paused |
-| **Concepts already covered** | No detailed lesson notes recorded |
-| **Outstanding exercises** | None recorded |
-| **Misconceptions requiring reinforcement** | None recorded |
-| **Next learning action** | Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
-| **Last recorded session date** | 2026-12-22 |
+| **Current learning status** | Paused |
+| **Exact stopping point** | Paused at Static Methods and Static Properties (in_progress; unnumbered). Next action: Resume Static Methods and Inheritance within 1.6.3 Classes. Present the existing Vehicle/Car Exercise 3 without revealing answers. Wait for responses to questions 3.1, 3.2 and 3.3. Assess understanding before completing the selected topic. Do not invent an official subtopic ID. |
+| **Last pause date** | 2026-12-23 |
+| **Concepts already covered** | Static properties belong to the class constructor rather than instances.; Static methods are called through the class.; Instance methods can call static methods using the class name.; Missing properties return undefined; invoking a missing method throws TypeError.; Static methods are inherited through the constructor prototype chain.; Child classes can override inherited static methods.; super can invoke a parent static method. |
+| **Outstanding exercises** | Exercise 3.1: Predict outputs for Vehicle.describe(), Car.describe(), Object.getPrototypeOf(Car) === Vehicle, and car1.category.; Exercise 3.2: Explain what this refers to inside Vehicle.describe() when called through super.describe() from Car.; Exercise 3.3: Predict Car.describe() after removing Car's static category property and explain property lookup. |
+| **Misconceptions requiring reinforcement** | Previously confused missing property access with ReferenceError; corrected.; Previously confused static method property access with invocation; corrected.; Minor arithmetic error when calculating discounted total. |
+| **Next learning action** | Resume Static Methods and Inheritance within 1.6.3 Classes. Present the existing Vehicle/Car Exercise 3 without revealing answers. Wait for responses to questions 3.1, 3.2 and 3.3. Assess understanding before completing the selected topic. Do not invent an official subtopic ID. |
+| **Last recorded session date** | 2026-12-23 |
 
 ## Copilot Commands
 
@@ -306,6 +310,8 @@ A `PAUSE` checkpoint preserves:
 - Unanswered exercises.
 - Misconceptions requiring reinforcement.
 - Exact next teaching action.
+
+A pause can happen during an unnumbered activity. In that case `pause_context.lesson_id` is null, `pause_context.lesson_title` stores the activity title, and `lesson_status` stays `in_progress`. The last completed official lesson stays in `lesson_progress.last_lesson_id`. The next official lesson stays null until it is verified and selected. The parent Master Index leaf stays incomplete until the whole leaf is assessed. Resume restores the unfinished activity. A checkpoint must not invent a lesson ID. `END_OF_SESSION` follows the same null-ID rule when an unnumbered activity is unfinished. Null `lesson_id` is valid only when the next official lesson is still undetermined. A numbered `lesson_id` must still be a real Master Index leaf or a hierarchical sublesson of the current module.
 
 Pausing does **not** mark a lesson complete. An unfinished subtopic stays `in_progress`. If no subtopic has started, the last completed subtopic is preserved and the next subtopic stays undetermined. Cursor stores that pause record in [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json). After Cursor imports the checkpoint, it regenerates `LEARNING_PROGRESS.json` and [RESUME_PROMPT.md](RESUME_PROMPT.md) from the saved lesson and pause records. The resume prompt then includes the current module, selected topic when one is recorded, lesson status, and exact stopping point. If no next topic is selected, the prompt stays generic and does not invent a lesson ID or title.
 

@@ -3,8 +3,8 @@
 > **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.
 > Preferred paste for a new Microsoft 365 Copilot conversation. The full audit snapshot remains `COPILOT_LEARNING_CONTEXT.md`.
 
-**Generated at:** 2026-12-23 10:46:10 UTC  
-**Source fingerprint:** `c2ded74a3ce1320671774d3ffcb5ce9a79b2ffe7f001af8e2774d57a1f07bab0`  
+**Generated at:** 2026-12-23 12:39:23 UTC  
+**Source fingerprint:** `810d7472cb3c68e3a4ab0ef991da0e51a6bae04cf88ee4bb633b6d1a68110a19`  
 **Retention protocol version:** Option B v2
 
 ---
@@ -67,8 +67,10 @@ A total of 0–6 exists only when all three dimensions are scored in the same re
 - Preserve the current module and subtopic. Record whether the subtopic is `in_progress` or `completed`.
 - Record concepts already covered, exercises already completed, unanswered exercises, misconceptions requiring reinforcement, the exact next teaching action, last session date, and assessment evidence already collected.
 - If no subtopic has started, preserve the last completed subtopic and leave the next subtopic `not_determined`.
-- Do not mark incomplete topics as completed.
-- On resume, continue the unfinished subtopic when `last_lesson_status` is `in_progress`, using the recorded pause context.
+- An unnumbered activity may set `pause_context.lesson_id` to null and keep the activity title in `pause_context.lesson_title` with `lesson_status` `in_progress`. Do not invent an official ID for that activity.
+- Keep `last_lesson_id` as the last completed official subtopic. Leave `next_lesson_id` null until an official next lesson is verified and selected.
+- Do not mark incomplete topics as completed. An unnumbered activity does not complete the parent Master Index leaf.
+- On resume, continue the unfinished subtopic when `last_lesson_status` is `in_progress`, or the unnumbered activity recorded in pause context, using the recorded concepts, exercises, and next teaching action.
 - When the last subtopic is `completed` and the next subtopic is `not_determined`, state where learning stopped and determine the next action without inventing an ID.
 
 ### Copilot commands
@@ -114,19 +116,23 @@ Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, and `
 | **Current module** | `1.6.3` Classes |
 | **Current Master Index leaf** | `1.6.3` Classes |
 | **Leaf completion** | not complete |
-| **Current subtopic** | Next lesson not selected |
+| **Current subtopic** | Static Methods and Static Properties (in progress) |
+| **Current learning activity** | Static Methods and Static Properties (in_progress; unnumbered) |
+| **Current concept** | Static Methods and Inheritance |
+| **Next official lesson** | Next lesson not selected |
 | **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
+| **Pause status** | Paused |
 | **Last completed leaf** | `1.6.2` Constructors |
 | **Completed leaves** | 10 |
-| **Exact stop point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-23. Next subtopic: Next lesson not selected. |
-| **Last pause date** | Not paused |
-| **Last recorded session date** | 2026-12-22 |
-| **Outstanding exercises** | None recorded |
-| **Concepts already covered** | No detailed lesson notes recorded |
-| **Exercises already completed** | None recorded |
-| **Misconceptions requiring reinforcement** | None recorded |
-| **Exact pause/resume position** | No active pause. Last recorded lesson `1.6.3.6` Class Inheritance Using extends (completed). |
-| **Next learning action** | Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
+| **Exact stop point** | Paused at Static Methods and Static Properties (in_progress; unnumbered). Next action: Resume Static Methods and Inheritance within 1.6.3 Classes. Present the existing Vehicle/Car Exercise 3 without revealing answers. Wait for responses to questions 3.1, 3.2 and 3.3. Assess understanding before completing the selected topic. Do not invent an official subtopic ID. |
+| **Last pause date** | 2026-12-23 |
+| **Last recorded session date** | 2026-12-23 |
+| **Outstanding exercises** | Exercise 3.1: Predict outputs for Vehicle.describe(), Car.describe(), Object.getPrototypeOf(Car) === Vehicle, and car1.category.; Exercise 3.2: Explain what this refers to inside Vehicle.describe() when called through super.describe() from Car.; Exercise 3.3: Predict Car.describe() after removing Car's static category property and explain property lookup. |
+| **Concepts already covered** | Static properties belong to the class constructor rather than instances.; Static methods are called through the class.; Instance methods can call static methods using the class name.; Missing properties return undefined; invoking a missing method throws TypeError.; Static methods are inherited through the constructor prototype chain.; Child classes can override inherited static methods.; super can invoke a parent static method. |
+| **Exercises already completed** | Static Properties reinforcement: 6/6.; Static Methods reinforcement: 5/6. |
+| **Misconceptions requiring reinforcement** | Previously confused missing property access with ReferenceError; corrected.; Previously confused static method property access with invocation; corrected.; Minor arithmetic error when calculating discounted total. |
+| **Exact pause/resume position** | Paused at Static Methods and Static Properties (in_progress; unnumbered). |
+| **Next learning action** | Resume Static Methods and Inheritance within 1.6.3 Classes. Present the existing Vehicle/Car Exercise 3 without revealing answers. Wait for responses to questions 3.1, 3.2 and 3.3. Assess understanding before completing the selected topic. Do not invent an official subtopic ID. |
 
 ### Relevant prerequisites
 
@@ -165,34 +171,47 @@ Generated from `CURRICULUM_PAUSE_STATE.json`. This is the authoritative pause re
 
 | Field | Value |
 | --- | --- |
-| **Paused** | no |
-| **Checkpoint type** | — |
-| **Paused at** | — |
+| **Paused** | yes |
+| **Checkpoint type** | PAUSE |
+| **Paused at** | 2026-12-23 |
 | **Module** | `1.6.3` |
-| **Lesson** | `1.6.3.6` Class Inheritance Using extends (completed) |
+| **Lesson** | Static Methods and Static Properties (in_progress; unnumbered) |
 | **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
-| **Last session date** | 2026-12-22 |
-| **Next teaching action** | none recorded |
+| **Last session date** | 2026-12-23 |
+| **Next teaching action** | Resume Static Methods and Inheritance within 1.6.3 Classes. Present the existing Vehicle/Car Exercise 3 without revealing answers. Wait for responses to questions 3.1, 3.2 and 3.3. Assess understanding before completing the selected topic. Do not invent an official subtopic ID. |
 
 ### Concepts already covered
 
-_None recorded._
+- Static properties belong to the class constructor rather than instances.
+- Static methods are called through the class.
+- Instance methods can call static methods using the class name.
+- Missing properties return undefined; invoking a missing method throws TypeError.
+- Static methods are inherited through the constructor prototype chain.
+- Child classes can override inherited static methods.
+- super can invoke a parent static method.
 
 ### Exercises already completed
 
-_None recorded._
+- Static Properties reinforcement: 6/6.
+- Static Methods reinforcement: 5/6.
 
 ### Unanswered exercises
 
-_None recorded._
+- Exercise 3.1: Predict outputs for Vehicle.describe(), Car.describe(), Object.getPrototypeOf(Car) === Vehicle, and car1.category.
+- Exercise 3.2: Explain what this refers to inside Vehicle.describe() when called through super.describe() from Car.
+- Exercise 3.3: Predict Car.describe() after removing Car's static category property and explain property lookup.
 
 ### Misconceptions requiring reinforcement
 
-_None recorded._
+- Previously confused missing property access with ReferenceError; corrected.
+- Previously confused static method property access with invocation; corrected.
+- Minor arithmetic error when calculating discounted total.
 
 ### Assessment evidence already collected
 
-_None recorded._
+- Static Properties: recall 2, technical reasoning 2, practical application 2.
+- Static Methods: recall 2, technical reasoning 2, practical application 1.
+- Static inheritance concepts introduced but not yet assessed.
 
 ---
 
@@ -350,9 +369,11 @@ Use this when a subtopic or the parent leaf has been assessed.
 
 Use this when Shemaiah says `Pause` or `Stop`.
 
-- Set `last_lesson_status` to `in_progress` if the current subtopic is unfinished, or `completed` if that subtopic was finished.
+- Set `last_lesson_status` to `in_progress` if the current numbered subtopic is unfinished, or `completed` if that subtopic was finished.
 - Keep `completion.mark_complete` false.
 - Include `pause_context` with concepts covered, unanswered exercises, misconceptions, next teaching action, and assessment evidence already collected.
+- If the current activity has no verified official lesson ID, set `pause_context.lesson_id` to null, keep the activity title in `pause_context.lesson_title`, and set `lesson_status` to `in_progress`. Do not invent an ID.
+- Keep `last_lesson_id` as the last completed official subtopic. Leave `next_lesson_id` null and `next_lesson_status` as `not_determined` until an official next lesson is verified.
 - If no subtopic has started, preserve the last completed subtopic and leave the next subtopic `not_determined`.
 - If the next subtopic is unknown, set `next_lesson_id` and `next_lesson_title` to null and `next_lesson_status` to `not_determined`.
 - If no retention question was scored, use `"assessments": []`.
@@ -368,7 +389,7 @@ Use this after spaced-repetition questions.
 
 ### END_OF_SESSION checkpoint
 
-Use this when the session ends. Include completion, assessments, and lesson progress. Include `pause_context` when a subtopic is unfinished.
+Use this when the session ends. Include completion, assessments, and lesson progress. Include `pause_context` when a numbered subtopic or an unnumbered activity is unfinished. An unfinished unnumbered activity uses `pause_context.lesson_id` null and keeps the activity title.
 
 ## End-of-session handoff
 
@@ -412,7 +433,7 @@ Every checkpoint is one JSON object. Keep the existing `completion`, `assessment
   },
   "pause_context": {
     "module_id": "CURRENT_LEAF_ID",
-    "lesson_id": "CURRENT_LEAF_ID.SUBLESSON",
+    "lesson_id": "CURRENT_LEAF_ID.SUBLESSON or null for an unnumbered activity",
     "lesson_title": "Actual lesson title",
     "lesson_status": "in_progress",
     "concepts_covered": ["Concept actually taught"],

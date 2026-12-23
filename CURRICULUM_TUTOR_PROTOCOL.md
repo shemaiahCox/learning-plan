@@ -98,7 +98,7 @@ When Shemaiah pastes the compact session context and says **Continue** or **Cont
 
 1. Identify the current Master Index leaf.
 2. Read the exact lesson continuation state.
-3. Resume from the recorded next lesson if `next_lesson_id` and `next_lesson_title` are known. If the pause record shows an unfinished subtopic, continue that subtopic from the recorded concepts, exercises, and next teaching action.
+3. Resume from the recorded next lesson if `next_lesson_id` and `next_lesson_title` are known. If the pause record shows an unfinished numbered subtopic, continue that subtopic from the recorded concepts, exercises, and next teaching action. If `pause_context.lesson_id` is null and `lesson_title` is present, resume that unnumbered activity. Do not treat the unnumbered title as a completed official subtopic.
 4. If the next lesson is unknown (`next_lesson_status` is `not_determined`), check verified curriculum records first. Use an existing recorded next lesson if one is present. Otherwise leave the official next lesson ID null. Copilot may propose an appropriate next topic from verified material, or ask Shemaiah. Do not invent a hierarchical lesson ID or title. Persist the next lesson only after it is verified and selected. If no subtopic has started, preserve the last completed subtopic and leave the next subtopic unselected.
 5. Provide a brief, skippable refresher.
 6. Ask 2–3 historical review questions from completed topics.
@@ -128,10 +128,13 @@ Microsoft 365 Copilot produces checkpoints. Cursor applies them. Every checkpoin
 On `Pause` or `Stop`:
 
 - Preserve the current module and subtopic.
-- Record whether the subtopic is `in_progress` or `completed`.
+- Record whether the numbered subtopic is `in_progress` or `completed`.
+- An unnumbered activity may use `pause_context.lesson_id` null. Preserve the activity title and set `lesson_status` to `in_progress`. Do not invent an official lesson ID.
+- Keep `lesson_progress.last_lesson_id` as the last completed official subtopic. Leave `next_lesson_id` null until an official next lesson is verified and selected.
 - Record concepts already covered, exercises already completed, unanswered exercises, misconceptions requiring reinforcement, the exact next teaching action, last session date, and assessment evidence already collected.
-- Do not mark incomplete topics as completed.
+- Do not mark incomplete topics as completed. An unnumbered activity does not complete the parent Master Index leaf.
 - If no subtopic has started, preserve the last completed subtopic and leave the next subtopic undetermined.
+- `END_OF_SESSION` uses the same null `lesson_id` rule when an unnumbered activity is unfinished. Resume restores that activity and its unanswered exercises.
 
 ---
 

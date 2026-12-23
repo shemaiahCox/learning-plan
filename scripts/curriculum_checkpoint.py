@@ -190,10 +190,38 @@ def parse_checkpoint_text(raw: str) -> Any:
     raise ValueError("Checkpoint payload is not valid JSON.")
 
 
+UNNUMBERED_PAUSE_TYPES = frozenset({"PAUSE", "END_OF_SESSION"})
+
+
+def _unnumbered_activity_allowed(
+    checkpoint_type: str | None,
+    lesson_progress: dict[str, Any] | None,
+) -> list[str]:
+    errors: list[str] = []
+    if checkpoint_type is not None and checkpoint_type not in UNNUMBERED_PAUSE_TYPES:
+        errors.append(
+            "pause_context.lesson_id may be null only for PAUSE or END_OF_SESSION "
+            "checkpoints of an unnumbered activity."
+        )
+    if lesson_progress is None:
+        return errors
+    if lesson_progress.get("next_lesson_id") is not None:
+        errors.append(
+            "pause_context.lesson_id may be null only when lesson_progress.next_lesson_id is null."
+        )
+    if lesson_progress.get("next_lesson_status") != "not_determined":
+        errors.append(
+            "pause_context.lesson_id may be null only when "
+            "lesson_progress.next_lesson_status is not_determined."
+        )
+    return errors
+
+
 def validate_pause_context(
     payload: Any,
     leaves: dict[str, str],
     lesson_progress: dict[str, Any] | None = None,
+    checkpoint_type: str | None = None,
 ) -> list[str]:
     if not isinstance(payload, dict):
         return ["pause_context must be an object."]
@@ -214,17 +242,8 @@ def validate_pause_context(
         errors.append("pause_context.module_id must match lesson_progress.module_id.")
 
     lesson_id = payload.get("lesson_id")
-    errors.extend(cr._check_lesson_id(lesson_id, "pause_context.lesson_id", module_id, leaves))
-    if isinstance(lesson_id, str):
-        errors.extend(
-            cr._check_lesson_title(
-                payload.get("lesson_title"),
-                "pause_context.lesson_title",
-                lesson_id,
-                leaves,
-            )
-        )
-    else:
+    if lesson_id is None:
+        errors.extend(_unnumbered_activity_allowed(checkpoint_type, lesson_progress))
         errors.extend(
             cr._check_lesson_title(
                 payload.get("lesson_title"),
@@ -233,17 +252,41 @@ def validate_pause_context(
                 leaves,
             )
         )
+        if payload.get("lesson_status") != "in_progress":
+            errors.append(
+                "pause_context.lesson_status must be in_progress when lesson_id is null."
+            )
+    else:
+        errors.extend(cr._check_lesson_id(lesson_id, "pause_context.lesson_id", module_id, leaves))
+        if isinstance(lesson_id, str):
+            errors.extend(
+                cr._check_lesson_title(
+                    payload.get("lesson_title"),
+                    "pause_context.lesson_title",
+                    lesson_id,
+                    leaves,
+                )
+            )
+        else:
+            errors.extend(
+                cr._check_lesson_title(
+                    payload.get("lesson_title"),
+                    "pause_context.lesson_title",
+                    None,
+                    leaves,
+                )
+            )
 
-    if payload.get("lesson_status") not in cr.LAST_LESSON_STATUSES:
-        errors.append("pause_context.lesson_status must be completed or in_progress.")
-    elif (
-        lesson_progress
-        and payload.get("lesson_id") == lesson_progress.get("last_lesson_id")
-        and payload.get("lesson_status") != lesson_progress.get("last_lesson_status")
-    ):
-        errors.append(
-            "pause_context.lesson_status must match lesson_progress.last_lesson_status."
-        )
+        if payload.get("lesson_status") not in cr.LAST_LESSON_STATUSES:
+            errors.append("pause_context.lesson_status must be completed or in_progress.")
+        elif (
+            lesson_progress
+            and payload.get("lesson_id") == lesson_progress.get("last_lesson_id")
+            and payload.get("lesson_status") != lesson_progress.get("last_lesson_status")
+        ):
+            errors.append(
+                "pause_context.lesson_status must match lesson_progress.last_lesson_status."
+            )
 
     for field in (
         "concepts_covered",
@@ -352,7 +395,13 @@ def validate_stored_pause_state(
     context = {key: data.get(key) for key in ALLOWED_PAUSE_KEYS if key in data}
     for key in PAUSE_KEYS:
         context.setdefault(key, data.get(key))
-    errors.extend(validate_pause_context(context, catalog))
+    errors.extend(
+        validate_pause_context(
+            context,
+            catalog,
+            checkpoint_type=data.get("checkpoint_type"),
+        )
+    )
     return errors
 
 
@@ -410,7 +459,7 @@ def pause_record_from_context(
         "module_id": module_id,
         "module_title": (context.get("module_title") or leaves.get(module_id) or "").strip() or None,
         "lesson_id": context["lesson_id"],
-        "lesson_title": context["lesson_title"].strip(),
+        "lesson_title": str(context["lesson_title"]).strip(),
         "lesson_status": lesson_status,
         "last_completed_lesson_id": last_completed_id,
         "last_completed_lesson_title": (
@@ -448,11 +497,12 @@ def format_pause_section(state: dict[str, Any]) -> str:
         return "\n".join(f"- {item}" for item in items)
 
     paused = "yes" if state.get("paused") else "no"
-    lesson = (
-        f"`{state['lesson_id']}` {state['lesson_title']} ({state['lesson_status']})"
-        if state.get("lesson_id") and state.get("lesson_title")
-        else "none recorded"
-    )
+    if state.get("lesson_id") and state.get("lesson_title"):
+        lesson = f"`{state['lesson_id']}` {state['lesson_title']} ({state['lesson_status']})"
+    elif state.get("lesson_title"):
+        lesson = f"{state['lesson_title']} ({state.get('lesson_status') or 'in_progress'}; unnumbered)"
+    else:
+        lesson = "none recorded"
     module = f"`{state['module_id']}`" if state.get("module_id") else "—"
     action = state.get("next_teaching_action") or "none recorded"
     return (
@@ -574,7 +624,14 @@ def validate_checkpoint(payload: Any) -> list[str]:
         if pause_required:
             errors.append(f"{checkpoint_type} checkpoints require pause_context.")
     else:
-        errors.extend(validate_pause_context(pause_context, leaves, progress or None))
+        errors.extend(
+            validate_pause_context(
+                pause_context,
+                leaves,
+                progress or None,
+                checkpoint_type=checkpoint_type if isinstance(checkpoint_type, str) else None,
+            )
+        )
 
     pending = payload.get("pending_after_sync")
     pending_items: list[Any] = []
@@ -886,9 +943,18 @@ def apply_checkpoint(payload: dict[str, Any], check_only: bool = False) -> tuple
         paused = checkpoint_type in {"PAUSE", "END_OF_SESSION"} or progress.get(
             "last_lesson_status"
         ) == "in_progress"
-        write_pause_state(
-            pause_record_from_context(pause_context, checkpoint_type, paused_at, paused)
+        pause_record = pause_record_from_context(
+            pause_context, checkpoint_type, paused_at, paused
         )
+        if (
+            not pause_record.get("last_completed_lesson_id")
+            and progress.get("last_lesson_status") == "completed"
+            and progress.get("last_lesson_id")
+            and progress.get("last_lesson_title")
+        ):
+            pause_record["last_completed_lesson_id"] = progress.get("last_lesson_id")
+            pause_record["last_completed_lesson_title"] = progress.get("last_lesson_title")
+        write_pause_state(pause_record)
         notes.append(f"Updated {pause_state_path().name}.")
     elif checkpoint_type == "COMPLETION" and progress.get("last_lesson_status") == "completed":
         write_pause_state(cleared_pause_state(record))

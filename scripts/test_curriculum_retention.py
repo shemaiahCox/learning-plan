@@ -73,7 +73,7 @@ class SessionGenerationTests(unittest.TestCase):
         due, overdue, _, not_assessed = cr.partition_revision_buckets(states, date(2099, 1, 1))
         unassessed_count = sum(1 for state in states.values() if state.mastery == "not_assessed")
         self.assertEqual(len(not_assessed), unassessed_count)
-        self.assertGreater(unassessed_count, 0)
+        self.assertEqual(unassessed_count, 0)
         self.assertEqual(len(due), len(states))
         self.assertEqual(len(overdue), len(states) - unassessed_count)
         for state in not_assessed:
@@ -97,7 +97,7 @@ class SessionGenerationTests(unittest.TestCase):
     def test_last_assessment_date_comes_from_tracker(self) -> None:
         states = cr.parse_tracker()
         expected = cr.last_assessment_date(states)
-        self.assertEqual(expected, "2026-12-22")
+        self.assertEqual(expected, "2026-12-23")
         body = cr.build_session_state_markdown(
             datetime(2026, 1, 1, tzinfo=timezone.utc)
         )

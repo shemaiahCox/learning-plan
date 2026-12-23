@@ -116,6 +116,11 @@ class HierarchyAndPositionTests(unittest.TestCase):
         lesson = json.loads((REPO / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
         self.assertIn(f"`{lesson['last_lesson_id']}` {lesson['last_lesson_title']}", text)
         self.assertIn("**Parent module complete** | no", text)
+        self.assertIn("**Current learning activity** | Static Methods and Static Properties (in_progress; unnumbered)", text)
+        self.assertIn("**Current concept** | Static Methods and Inheritance", text)
+        self.assertIn("**Next official lesson** | Next lesson not selected", text)
+        self.assertIn("**Pause status** | Paused", text)
+        self.assertNotIn("1.6.3.7", text)
         protocol = (REPO / "CURRICULUM_TUTOR_PROTOCOL.md").read_text(encoding="utf-8")
         self.assertIn("Continue my curriculum", protocol)
         self.assertIn("lesson_progress", protocol)
@@ -157,9 +162,9 @@ class RetentionContextTests(unittest.TestCase):
 
     def test_does_not_invent_scores_or_history(self) -> None:
         text = gcc.build_context()
-        self.assertIn("2026-12-21 — `1.3` Closures", text)
+        self.assertIn("| `1.3` | Closures | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 2 | 6 |", text)
         self.assertIn("| `1.1` | Execution Contexts | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 2 | 6 |", text)
-        self.assertIn("| `1.2` | Scope & Lexical Scope | not_assessed | — | — | 0 | — | — | — | — |", text)
+        self.assertIn("| `1.2` | Scope & Lexical Scope | strong | 2026-12-23 | 2026-12-30 | 1 | 2 | 2 | 1 | 5 |", text)
         self.assertNotIn("`9.9.9`", text)
 
 
@@ -353,8 +358,9 @@ class GenerationSafetyTests(_PatchedRepoTest):
         gcc.write_context()
         self.assertEqual(log_path.read_text(encoding="utf-8"), original)
         generated = (self.tmp / "COPILOT_LEARNING_CONTEXT.md").read_text(encoding="utf-8")
-        self.assertIn("2026-12-01 — `1.1` Execution Contexts", generated)
-        self.assertIn("notes=historical", generated)
+        self.assertIn("## 2026-12-01 — `1.1` Execution Contexts", log_path.read_text(encoding="utf-8"))
+        self.assertIn("notes | historical", log_path.read_text(encoding="utf-8"))
+        self.assertIn("2026-12-23 — `1.5.1` Call Stack", generated)
 
     def test_missing_source_file_fails_safely(self) -> None:
         (self.tmp / "Curriculum-Master-Index.md").unlink()

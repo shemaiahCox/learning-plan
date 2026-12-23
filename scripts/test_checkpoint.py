@@ -243,6 +243,100 @@ class CheckpointImportTests(fixtures._PatchedRepoTest):
         self.assertEqual(self._log(), log_once)
         self.assertEqual(log_once.count("Partial review used for duplicate detection."), 1)
 
+    def test_pause_with_null_lesson_id_keeps_official_position(self) -> None:
+        payload = _checkpoint(
+            "PAUSE",
+            pause_context=_pause(
+                lesson_id=None,
+                lesson_title="Static Methods and Static Properties",
+                lesson_status="in_progress",
+                unanswered_exercises=["Exercise 3.1: Predict outputs."],
+                next_teaching_action=(
+                    "Resume Static Methods and Inheritance within 1.6.3 Classes. "
+                    "Present Exercise 3 without revealing answers."
+                ),
+            ),
+        )
+        path = self._write(payload)
+        log_before = self._log()
+        self.assertEqual(checkpoint.cmd_checkpoint(path, check_only=True), 0)
+        self.assertEqual(checkpoint.cmd_checkpoint(path), 0)
+        stored = json.loads((self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
+        pause = json.loads((self.tmp / "CURRICULUM_PAUSE_STATE.json").read_text(encoding="utf-8"))
+        self.assertEqual(stored["last_lesson_id"], "1.6.3.6")
+        self.assertEqual(stored["last_lesson_status"], "completed")
+        self.assertIsNone(stored["next_lesson_id"])
+        self.assertEqual(stored["next_lesson_status"], "not_determined")
+        self.assertTrue(pause["paused"])
+        self.assertIsNone(pause["lesson_id"])
+        self.assertEqual(pause["lesson_title"], "Static Methods and Static Properties")
+        self.assertEqual(pause["lesson_status"], "in_progress")
+        self.assertEqual(pause["last_completed_lesson_id"], "1.6.3.6")
+        self.assertEqual(pause["unanswered_exercises"], ["Exercise 3.1: Predict outputs."])
+        self.assertIn("[ ]    | `1.6.3` Classes", self._master())
+        self.assertEqual(self._log(), log_before)
+        compact = gcc.build_session_context()
+        self.assertIn("| **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |", compact)
+        self.assertIn("| **Current learning activity** | Static Methods and Static Properties (in_progress; unnumbered) |", compact)
+        self.assertIn("| **Current concept** | Static Methods and Inheritance |", compact)
+        self.assertIn("| **Next official lesson** | Next lesson not selected |", compact)
+        self.assertIn("Exercise 3.1: Predict outputs.", compact)
+        self.assertNotIn("1.6.3.7", compact)
+        prompt = (self.tmp / "RESUME_PROMPT.md").read_text(encoding="utf-8")
+        self.assertIn("Current activity: Static Methods and Static Properties.", prompt)
+        self.assertIn("Current concept: Static Methods and Inheritance.", prompt)
+        self.assertNotIn("1.6.3.7", prompt)
+
+    def test_numbered_pause_still_validates(self) -> None:
+        payload = _checkpoint(
+            "PAUSE",
+            lesson_progress=_lesson(last_lesson_status="in_progress"),
+            pause_context=_pause(),
+        )
+        self.assertEqual(checkpoint.cmd_checkpoint(self._write(payload), check_only=True), 0)
+
+    def test_null_lesson_id_rejected_when_next_official_lesson_is_known(self) -> None:
+        payload = _checkpoint(
+            "PAUSE",
+            lesson_progress=_lesson(
+                next_lesson_id="1.6.4",
+                next_lesson_title="Inheritance",
+                next_lesson_status="not_started",
+            ),
+            pause_context=_pause(lesson_id=None, lesson_title="Unnumbered topic"),
+        )
+        self.assertEqual(checkpoint.cmd_checkpoint(self._write(payload), check_only=True), 1)
+
+    def test_mismatched_pause_module_is_rejected(self) -> None:
+        payload = _checkpoint(
+            "PAUSE",
+            pause_context=_pause(module_id="1.6.2", lesson_id="1.6.2", lesson_title="Constructors"),
+        )
+        self.assertEqual(checkpoint.cmd_checkpoint(self._write(payload), check_only=True), 1)
+
+    def test_end_of_session_unnumbered_activity_preserves_resume(self) -> None:
+        payload = _checkpoint(
+            "END_OF_SESSION",
+            pause_context=_pause(
+                lesson_id=None,
+                lesson_title="Static Methods and Static Properties",
+                lesson_status="in_progress",
+                unanswered_exercises=["Exercise 3 remains unanswered."],
+                next_teaching_action="Resume Static Methods and Inheritance within 1.6.3 Classes.",
+            ),
+        )
+        path = self._write(payload)
+        self.assertEqual(checkpoint.cmd_checkpoint(path, check_only=True), 0)
+        self.assertEqual(checkpoint.cmd_checkpoint(path), 0)
+        pause = json.loads((self.tmp / "CURRICULUM_PAUSE_STATE.json").read_text(encoding="utf-8"))
+        stored = json.loads((self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
+        self.assertEqual(pause["checkpoint_type"], "END_OF_SESSION")
+        self.assertTrue(pause["paused"])
+        self.assertIsNone(pause["lesson_id"])
+        self.assertEqual(pause["lesson_title"], "Static Methods and Static Properties")
+        self.assertEqual(stored["last_lesson_id"], "1.6.3.6")
+        self.assertIn("[ ]    | `1.6.3` Classes", self._master())
+
     def test_invalid_lesson_id_is_rejected(self) -> None:
         payload = _checkpoint(
             "PAUSE",

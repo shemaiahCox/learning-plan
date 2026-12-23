@@ -291,6 +291,24 @@ def homepage_progress_section(data: dict) -> str:
             ),
         ),
         (
+            "Current learning activity",
+            html.escape(
+                str(
+                    data.get("current_activity_title")
+                    or data.get("current_subtopic_display")
+                    or progress.current_subtopic_fallback(data)
+                )
+            ),
+        ),
+        (
+            "Current concept",
+            html.escape(str(data.get("current_concept") or progress.NOT_APPLICABLE)),
+        ),
+        (
+            "Next official lesson",
+            html.escape(str(data.get("next_official_lesson_display") or progress.NEXT_LESSON_NOT_SELECTED)),
+        ),
+        (
             "Last completed subtopic",
             html.escape(
                 str(
@@ -311,6 +329,10 @@ def homepage_progress_section(data: dict) -> str:
         ),
         ("Parent leaf", html.escape(parent)),
         ("Current learning status", html.escape(_progress_value(data.get("status")))),
+        (
+            "Pause status",
+            html.escape(str(data.get("pause_status") or progress.NOT_PAUSED)),
+        ),
         ("Exact stopping point", html.escape(_progress_value(data.get("stop_point")))),
         (
             "Last pause date",

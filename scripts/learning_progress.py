@@ -141,6 +141,65 @@ def learning_status(
     return "Between subtopics"
 
 
+def unnumbered_activity(pause: dict[str, Any]) -> str | None:
+    if (
+        pause.get("paused")
+        and pause.get("lesson_id") in (None, "")
+        and pause.get("lesson_title")
+        and pause.get("lesson_status") == "in_progress"
+    ):
+        return str(pause["lesson_title"]).strip()
+    return None
+
+
+def current_activity(
+    lesson: cr.LessonState,
+    pause: dict[str, Any],
+) -> tuple[str | None, str | None, str | None]:
+    """Return current activity ID, title, and status without inventing an ID."""
+    unnumbered = unnumbered_activity(pause)
+    if unnumbered:
+        return None, unnumbered, "in_progress"
+    if (
+        pause.get("paused")
+        and pause.get("lesson_status") == "in_progress"
+        and pause.get("lesson_id")
+        and pause.get("lesson_title")
+    ):
+        return str(pause["lesson_id"]), str(pause["lesson_title"]), "in_progress"
+    if lesson.last_lesson_status == "in_progress":
+        return lesson.last_lesson_id, lesson.last_lesson_title, "in_progress"
+    next_id, next_title = recorded_next_lesson(lesson)
+    if next_id and next_title:
+        return next_id, next_title, lesson.next_lesson_status
+    return None, None, None
+
+
+def current_concept_display(pause: dict[str, Any]) -> str:
+    if not pause.get("paused"):
+        return NOT_APPLICABLE
+    action = str(pause.get("next_teaching_action") or "").strip()
+    if action.lower().startswith("resume "):
+        rest = action[7:]
+        for separator in (" within ", ". ", ","):
+            if separator in rest:
+                rest = rest.split(separator, 1)[0]
+                break
+        concept = rest.strip(" .")
+        if concept:
+            return concept
+    return NOT_DETERMINED
+
+
+def next_official_lesson_display(lesson: cr.LessonState) -> str:
+    next_id, next_title = recorded_next_lesson(lesson)
+    if next_id and next_title:
+        return _id_title(next_id, next_title)
+    if lesson.next_lesson_id:
+        return _id_title(lesson.next_lesson_id, lesson.next_lesson_title)
+    return NEXT_LESSON_NOT_SELECTED
+
+
 def current_subtopic(lesson: cr.LessonState) -> tuple[str | None, str | None]:
     if lesson.last_lesson_status == "in_progress":
         return lesson.last_lesson_id, lesson.last_lesson_title
@@ -172,13 +231,25 @@ def current_subtopic_display(
     lesson: cr.LessonState,
     status: str,
     leaf_complete: bool,
+    pause: dict[str, Any] | None = None,
 ) -> str:
+    pause = pause or {}
+    unnumbered = unnumbered_activity(pause)
+    if unnumbered:
+        return f"{unnumbered} (in progress)"
     if leaf_complete or status == "Completed":
         return NOT_APPLICABLE
     if status == "Not started" or not lesson.last_lesson_id:
         return NO_ACTIVE_LESSON
     if lesson.last_lesson_status == "in_progress":
         return f"{_id_title(lesson.last_lesson_id, lesson.last_lesson_title)} (in progress)"
+    if (
+        pause.get("paused")
+        and pause.get("lesson_status") == "in_progress"
+        and pause.get("lesson_id")
+        and pause.get("lesson_title")
+    ):
+        return f"{_id_title(pause.get('lesson_id'), pause.get('lesson_title'))} (in progress)"
     next_id, next_title = recorded_next_lesson(lesson)
     if next_id and next_title:
         return _id_title(next_id, next_title)
@@ -237,16 +308,23 @@ def next_learning_action(lesson: cr.LessonState, pause: dict[str, Any], leaf_com
 
 
 def stop_point(lesson: cr.LessonState, pause: dict[str, Any], status: str, leaf_complete: bool) -> str:
-    if pause.get("paused") and pause.get("lesson_id") and pause.get("lesson_title"):
-        action = pause.get("next_teaching_action")
-        suffix = f" Next action: {action}." if action else ""
-        return (
-            f"Paused at `{pause['lesson_id']}` {pause['lesson_title']} "
-            f"({pause.get('lesson_status') or lesson.last_lesson_status}).{suffix}"
-        )
+    if pause.get("paused") and pause.get("lesson_title"):
+        action = str(pause.get("next_teaching_action") or "").strip()
+        suffix = ""
+        if action:
+            suffix = f" Next action: {action}"
+            if not suffix.endswith("."):
+                suffix += "."
+        status_text = pause.get("lesson_status") or lesson.last_lesson_status
+        if pause.get("lesson_id"):
+            return (
+                f"Paused at `{pause['lesson_id']}` {pause['lesson_title']} "
+                f"({status_text}).{suffix}"
+            )
+        return f"Paused at {pause['lesson_title']} ({status_text}; unnumbered).{suffix}"
     if not lesson.last_lesson_id:
         return NO_ACTIVE_LESSON
-    next_text = current_subtopic_display(lesson, status, leaf_complete)
+    next_text = current_subtopic_display(lesson, status, leaf_complete, pause)
     if lesson.last_lesson_status == "in_progress":
         next_text = "unfinished current subtopic"
     return (
@@ -260,16 +338,12 @@ def selected_topic(
     lesson: cr.LessonState,
     pause: dict[str, Any],
 ) -> tuple[str | None, str | None]:
-    """Return a recorded topic only when both ID and title are present."""
-    if (
-        pause.get("paused")
-        and pause.get("lesson_status") == "in_progress"
-        and pause.get("lesson_id")
-        and pause.get("lesson_title")
-    ):
-        return str(pause["lesson_id"]), str(pause["lesson_title"])
-    if lesson.last_lesson_status == "in_progress" and lesson.last_lesson_id and lesson.last_lesson_title:
-        return lesson.last_lesson_id, lesson.last_lesson_title
+    """Return a recorded topic. Unnumbered activities keep a null ID."""
+    activity_id, activity_title, activity_status = current_activity(lesson, pause)
+    if activity_status == "in_progress" and activity_title:
+        return activity_id, activity_title
+    if activity_id and activity_title:
+        return activity_id, activity_title
     return recorded_next_lesson(lesson)
 
 
@@ -301,6 +375,8 @@ def build_resume_context(
         "current_module_title": lesson.current_module_title,
         "selected_topic_id": topic_id,
         "selected_topic_title": topic_title,
+        "current_activity_title": topic_title,
+        "current_concept": current_concept_display(pause),
         "lesson_status": resume_lesson_status(lesson, pause),
         "learning_status": status,
         "stop_point": stop,
@@ -343,9 +419,13 @@ def build_resume_prompt(resume: dict[str, Any]) -> str:
     topic_id = resume.get("selected_topic_id")
     topic_title = resume.get("selected_topic_title")
     topic_selected = bool(topic_id and topic_title)
+    activity_title = resume.get("current_activity_title") or topic_title
+    unnumbered = bool(activity_title) and not topic_id and resume.get("paused")
 
     if topic_selected and module_id:
         lines.append(f"Continue Module {module_id}: {topic_title}.")
+    elif unnumbered and module_id:
+        lines.append(f"Continue Module {module_id}: {module_title or activity_title}.")
     else:
         lines.append("Continue my curriculum.")
     lines.append("Resume from my saved learning position.")
@@ -355,6 +435,20 @@ def build_resume_prompt(resume: dict[str, Any]) -> str:
         lines.append(f"Current module: {module_label}.")
     if topic_selected:
         lines.append(f"Selected topic: {_plain_id_title(topic_id, topic_title)}.")
+    elif unnumbered:
+        lines.append(f"Current activity: {activity_title}.")
+        if resume.get("current_concept") and resume.get("current_concept") not in {
+            NOT_DETERMINED,
+            NOT_APPLICABLE,
+        }:
+            lines.append(f"Current concept: {resume['current_concept']}.")
+        lines.append("The next official lesson is not selected. Do not invent a lesson ID or title.")
+        last_label = _plain_id_title(
+            resume.get("last_completed_lesson_id"),
+            resume.get("last_completed_lesson_title"),
+        )
+        if last_label:
+            lines.append(f"Last completed subtopic: {last_label}.")
     elif resume.get("learning_status") == "Between subtopics" or not resume.get("next_lesson_selected"):
         lines.append("The next lesson is not selected. Do not invent a lesson ID or title.")
         last_label = _plain_id_title(
@@ -454,7 +548,12 @@ def build_progress() -> dict[str, Any]:
         "current_module_title": current_title,
         "current_subtopic_id": subtopic_id,
         "current_subtopic_title": subtopic_title,
-        "current_subtopic_display": current_subtopic_display(lesson, status, leaf_complete),
+        "current_subtopic_display": current_subtopic_display(lesson, status, leaf_complete, pause),
+        "current_activity_title": resume.get("current_activity_title"),
+        "current_activity_status": resume.get("lesson_status"),
+        "current_concept": resume.get("current_concept"),
+        "next_official_lesson_display": next_official_lesson_display(lesson),
+        "pause_status": "Paused" if pause.get("paused") else NOT_PAUSED,
         "last_completed_subtopic_id": last_sub_id,
         "last_completed_subtopic_title": last_sub_title,
         "last_completed_subtopic_display": last_completed_subtopic_display(lesson, pause),
@@ -529,7 +628,11 @@ def render_readme_dashboard(progress: dict[str, Any] | None = None) -> str:
             "| --- | --- |",
             f"| **Current module** | {_id_title(data['current_module_id'], data['current_module_title'])} |",
             f"| **Current subtopic** | {data.get('current_subtopic_display') or current_subtopic_fallback(data)} |",
+            f"| **Current learning activity** | {data.get('current_activity_title') or data.get('current_subtopic_display') or current_subtopic_fallback(data)} |",
+            f"| **Current concept** | {data.get('current_concept') or NOT_APPLICABLE} |",
+            f"| **Next official lesson** | {data.get('next_official_lesson_display') or NEXT_LESSON_NOT_SELECTED} |",
             f"| **Last completed subtopic** | {data.get('last_completed_subtopic_display') or _id_title(data['last_completed_subtopic_id'], data['last_completed_subtopic_title'])} |",
+            f"| **Pause status** | {data.get('pause_status') or NOT_PAUSED} |",
             f"| **Last completed Master Index leaf** | {_id_title(data['last_completed_leaf_id'], data['last_completed_leaf_title'])} |",
             f"| **Parent leaf** | {parent} |",
             f"| **Current learning status** | {_display(data['status'])} |",
