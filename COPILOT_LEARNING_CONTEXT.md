@@ -4,8 +4,8 @@
 > This file is the full audit snapshot for Microsoft 365 Copilot. Authoritative sources remain the Master Index, lesson continuation state, retention tracker, and review log.
 > Everyday paste: `COPILOT_SESSION_CONTEXT.md`.
 
-**Generated at:** 2026-12-23 10:10:16 UTC  
-**Source fingerprint:** `4759252a8e8bf2958ce5c9c2310e412818ab9cfc0c78658dfe42ef72e0d76eda`  
+**Generated at:** 2026-12-23 10:46:10 UTC  
+**Source fingerprint:** `c2ded74a3ce1320671774d3ffcb5ce9a79b2ffe7f001af8e2774d57a1f07bab0`  
 **Retention protocol version:** Option B v2
 
 ### Source files
@@ -392,7 +392,7 @@ Only these IDs may appear in the primary retention `assessments` array:
 | `1.2` | Scope & Lexical Scope | strong | 2026-12-23 | 2026-12-30 | 1 | 2 | 2 | 1 | 5 |
 | `1.3` | Closures | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 2 | 6 |
 | `1.4` | Objects & References | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 2 | 6 |
-| `1.5.1` | Call Stack | developing | 2026-12-23 | 2026-12-26 | 0 | 1 | 2 | 1 | 4 |
+| `1.5.1` | Call Stack | strong | 2026-12-23 | 2026-12-30 | 1 | 2 | 2 | 1 | 5 |
 | `1.5.2` | Event Loop | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 1 | 5 |
 | `1.5.3` | Microtasks vs Macrotasks | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 1 | 5 |
 | `1.5.4` | `this` Keyword | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 1 | 5 |
@@ -401,7 +401,7 @@ Only these IDs may appear in the primary retention `assessments` array:
 
 ### Weak areas
 
-- `1.5.1` Call Stack — `developing`
+_None recorded._
 
 ### Overdue review topics
 
@@ -413,7 +413,6 @@ _None._
 
 ### Upcoming review dates
 
-- `1.5.1` Call Stack — 2026-12-26 (`developing`)
 - `1.3` Closures — 2026-12-28 (`strong`)
 - `1.4` Objects & References — 2026-12-28 (`strong`)
 - `1.5.2` Event Loop — 2026-12-28 (`strong`)
@@ -422,6 +421,7 @@ _None._
 - `1.5.4` `this` Keyword — 2026-12-29 (`strong`)
 - `1.6.1` Prototype Chain — 2026-12-29 (`strong`)
 - `1.2` Scope & Lexical Scope — 2026-12-30 (`strong`)
+- `1.5.1` Call Stack — 2026-12-30 (`strong`)
 - `1.6.2` Constructors — 2026-12-30 (`strong`)
 
 ### Not yet assessed
@@ -430,7 +430,6 @@ _None._
 
 ### Recent assessment history
 
-- 2026-12-21 — `1.3` Closures — recall=2, technical_reasoning=2, practical_application=2, total=6, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-28, source=copilot, notes=Correctly predicted independent closure counter outputs and explained lexical environments and retained bindings.
 - 2026-12-21 — `1.4` Objects & References — recall=2, technical_reasoning=2, practical_application=2, total=6, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-28, source=copilot, notes=Correctly predicted object reference equality and mutation behaviour, explaining shared references and distinct object identities.
 - 2026-12-21 — `1.5.2` Event Loop — recall=2, technical_reasoning=2, practical_application=1, total=5, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-28, source=copilot, notes=Initially confused timer callbacks with microtasks. After correction, accurately predicted execution order and explained microtask processing before subsequent tasks.
 - 2026-12-21 — `1.5.3` Microtasks vs Macrotasks — recall=2, technical_reasoning=2, practical_application=1, total=5, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-28, source=copilot, notes=Correctly distinguished Promise microtasks from timer tasks after reinforcement. Explained that newly queued microtasks are drained before the next task.
@@ -440,6 +439,7 @@ _None._
 - 2026-12-23 — `1.2` Scope & Lexical Scope — recall=2, technical_reasoning=2, practical_application=1, total=5, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-30, source=copilot, notes=Correctly identified lexical scope and explained that callbacks retain their defining environment. Understood shared closure state but initially calculated mutation outputs incorrectly.
 - 2026-12-23 — `1.5.1` Call Stack — recall=1, technical_reasoning=2, practical_application=1, total=4, classification=developing, incomplete=False, consecutive_strong_after=0, next_review=2026-12-26, source=copilot, notes=Initially confused nested function execution order. After reinforcement, correctly explained LIFO and return-to-caller behaviour. Minor output error remained and the currently executing function was omitted from the call stack.
 - 2026-12-23 — `1.6.2` Constructors — recall=2, technical_reasoning=2, practical_application=2, total=6, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-30, source=copilot, notes=Correctly predicted constructor outputs, identified own versus inherited properties, explained prototype linkage and shared methods, and demonstrated property shadowing through instance-level method replacement.
+- 2026-12-23 — `1.5.1` Call Stack — recall=2, technical_reasoning=2, practical_application=1, total=5, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-30, source=copilot, notes=Correctly predicted A, C, B, D and explained that outer resumes after inner returns. Identified all active execution contexts but reversed outer and inner in bottom-to-top stack order.
 
 ### Not eligible for retention assess yet
 

@@ -122,7 +122,7 @@ On Linux/macOS, use `python3` instead of `py`.
 | `1.2` | Scope & Lexical Scope | strong | 2026-12-23 | 2026-12-30 | 1 | 2 | 2 | 1 | 5 |
 | `1.3` | Closures | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 2 | 6 |
 | `1.4` | Objects & References | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 2 | 6 |
-| `1.5.1` | Call Stack | developing | 2026-12-23 | 2026-12-26 | 0 | 1 | 2 | 1 | 4 |
+| `1.5.1` | Call Stack | strong | 2026-12-23 | 2026-12-30 | 1 | 2 | 2 | 1 | 5 |
 | `1.5.2` | Event Loop | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 1 | 5 |
 | `1.5.3` | Microtasks vs Macrotasks | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 1 | 5 |
 | `1.5.4` | `this` Keyword | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 1 | 5 |

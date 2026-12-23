@@ -188,3 +188,21 @@ Log format: one `## {reviewed_at} — \`{topic_id}\` {topic name}` section per r
 
 ---
 
+## 2026-12-23 — `1.5.1` Call Stack
+
+
+| Field | Value |
+| --- | --- |
+| recall | 2 |
+| technical_reasoning | 2 |
+| practical_application | 1 |
+| total | 5 |
+| classification | strong |
+| incomplete | False |
+| consecutive_strong_after | 1 |
+| next_review | 2026-12-30 |
+| source | copilot |
+| notes | Correctly predicted A, C, B, D and explained that outer resumes after inner returns. Identified all active execution contexts but reversed outer and inner in bottom-to-top stack order. |
+
+---
+
