@@ -14,7 +14,7 @@ This summary is generated from the Master Index, lesson state, and pause state. 
 | **Last completed Master Index leaf** | `1.6.2` Constructors |
 | **Parent leaf** | Not complete |
 | **Current learning status** | Between subtopics |
-| **Exact stopping point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-22. Next subtopic: Next lesson not selected. |
+| **Exact stopping point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-23. Next subtopic: Next lesson not selected. |
 | **Last pause date** | Not paused |
 | **Concepts already covered** | No detailed lesson notes recorded |
 | **Outstanding exercises** | None recorded |

@@ -5,7 +5,7 @@
 Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md).
 
 **Retention protocol version:** Option B v2  
-**Generated at:** 2026-12-22 14:41:06 UTC
+**Generated at:** 2026-12-23 10:10:16 UTC
 
 ---
 
@@ -31,7 +31,7 @@ Generated from `CURRICULUM_LESSON_STATE.json`. Lesson position is separate from 
 | **Last completed lesson** | `1.6.3.6` Class Inheritance Using extends |
 | **Last lesson status** | completed |
 | **Next lesson** | not determined |
-| **Last learning session** | 2026-12-22 |
+| **Last learning session** | 2026-12-23 |
 
 ---
 
@@ -77,11 +77,11 @@ _None recorded._
 | Metric | Count |
 | --- | ---: |
 | Tracked completed topics | 10 |
-| Due for revision | 3 |
+| Due for revision | 0 |
 | Overdue for revision | 0 |
 | Requiring reinforcement | 0 |
-| Not yet assessed | 3 |
-| **Last assessment date** | 2026-12-22 |
+| Not yet assessed | 0 |
+| **Last assessment date** | 2026-12-23 |
 
 ---
 
@@ -89,11 +89,7 @@ _None recorded._
 
 Eligible today: `not_assessed`, no next-review date, or next review on or before today.
 
-| Topic ID | Topic | Mastery | Next review |
-| :--- | --- | :--- | :--- |
-| `1.2` | Scope & Lexical Scope | not_assessed | — |
-| `1.5.1` | Call Stack | not_assessed | — |
-| `1.6.2` | Constructors | not_assessed | — |
+_None._
 
 
 ---
@@ -120,11 +116,7 @@ _None._
 
 Mastery `not_assessed` (retention not yet measured).
 
-| Topic ID | Topic | Mastery | Next review |
-| :--- | --- | :--- | :--- |
-| `1.2` | Scope & Lexical Scope | not_assessed | — |
-| `1.5.1` | Call Stack | not_assessed | — |
-| `1.6.2` | Constructors | not_assessed | — |
+_None._
 
 
 ---

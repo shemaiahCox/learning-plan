@@ -3,8 +3,8 @@
 > **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.
 > Preferred paste for a new Microsoft 365 Copilot conversation. The full audit snapshot remains `COPILOT_LEARNING_CONTEXT.md`.
 
-**Generated at:** 2026-12-22 14:41:06 UTC  
-**Source fingerprint:** `b65a8c35bcacbf89039e1f1e7ea2253ff7d916fae4734ba9063f4e66bedb8da4`  
+**Generated at:** 2026-12-23 10:10:16 UTC  
+**Source fingerprint:** `4759252a8e8bf2958ce5c9c2310e412818ab9cfc0c78658dfe42ef72e0d76eda`  
 **Retention protocol version:** Option B v2
 
 ---
@@ -118,7 +118,7 @@ Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, and `
 | **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
 | **Last completed leaf** | `1.6.2` Constructors |
 | **Completed leaves** | 10 |
-| **Exact stop point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-22. Next subtopic: Next lesson not selected. |
+| **Exact stop point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-23. Next subtopic: Next lesson not selected. |
 | **Last pause date** | Not paused |
 | **Last recorded session date** | 2026-12-22 |
 | **Outstanding exercises** | None recorded |
@@ -151,7 +151,7 @@ Stored record from `CURRICULUM_LESSON_STATE.json`. Do not invent a next lesson. 
   "next_lesson_id": null,
   "next_lesson_title": null,
   "next_lesson_status": "not_determined",
-  "last_session_date": "2026-12-22"
+  "last_session_date": "2026-12-23"
 }
 ```
 
@@ -233,7 +233,7 @@ The next leaves in Master Index order, for orientation. These are not sublesson 
 
 Use this order when choosing 2–3 historical questions from **completed** leaves. Include an unrelated topic when the list allows. High-priority groups are complete. Capped groups report how many topics were omitted.
 
-**As of:** 2026-12-22
+**As of:** 2026-12-23
 
 ### 1. Overdue reviews
 
@@ -249,13 +249,11 @@ _None._
 
 ### 4. developing
 
-_None._
+- `1.5.1` Call Stack — `developing` — last review 2026-12-23 — next review 2026-12-26 — recall 1, technical reasoning 2, practical application 1. Evidence: Initially confused nested function execution order. After reinforcement, correctly explained LIFO and return-to-caller behaviour. Minor output error remained and the currently executing function was omitted from the call stack.
 
 ### 5. Due not_assessed topics
 
-- `1.2` Scope & Lexical Scope — `not_assessed` — last review — — next review — — no dimension scores.
-- `1.5.1` Call Stack — `not_assessed` — last review — — next review — — no dimension scores.
-- `1.6.2` Constructors — `not_assessed` — last review — — next review — — no dimension scores.
+_None._
 
 ### 6. Other due topics
 
@@ -269,7 +267,7 @@ _None._
 - `1.5.3` Microtasks vs Macrotasks — `strong` — last review 2026-12-21 — next review 2026-12-28 — recall 2, technical reasoning 2, practical application 1. Evidence: Correctly distinguished Promise microtasks from timer tasks after reinforcement. Explained that newly queued microtasks are drained before the next task.
 - `1.1` Execution Contexts — `strong` — last review 2026-12-22 — next review 2026-12-29 — recall 2, technical reasoning 2, practical application 2. Evidence: Correctly calculated execution output, identified execution contexts and explained lexical scope resolution.
 
-_Omitted 2 further topics in this group, after the ones above, in the same sort order._
+_Omitted 4 further topics in this group, after the ones above, in the same sort order._
 
 ---
 
@@ -279,6 +277,9 @@ Latest results below come from the retention tracker and review log. Missing sco
 
 ### Latest assessment results
 
+- `1.6.2` Constructors — `strong` — last review 2026-12-23 — next review 2026-12-30 — recall 2, technical reasoning 2, practical application 2. Evidence: Correctly predicted constructor outputs, identified own versus inherited properties, explained prototype linkage and shared methods, and demonstrated property shadowing through instance-level method replacement.
+- `1.5.1` Call Stack — `developing` — last review 2026-12-23 — next review 2026-12-26 — recall 1, technical reasoning 2, practical application 1. Evidence: Initially confused nested function execution order. After reinforcement, correctly explained LIFO and return-to-caller behaviour. Minor output error remained and the currently executing function was omitted from the call stack.
+- `1.2` Scope & Lexical Scope — `strong` — last review 2026-12-23 — next review 2026-12-30 — recall 2, technical reasoning 2, practical application 1. Evidence: Correctly identified lexical scope and explained that callbacks retain their defining environment. Understood shared closure state but initially calculated mutation outputs incorrectly.
 - `1.6.1` Prototype Chain — `strong` — last review 2026-12-22 — next review 2026-12-29 — recall 2, technical reasoning 2, practical application 2. Evidence: Correctly distinguished constructor.prototype from instance internal prototype, identified shared inherited methods and explained prototype-based property lookup.
 - `1.5.4` `this` Keyword — `strong` — last review 2026-12-22 — next review 2026-12-29 — recall 2, technical reasoning 2, practical application 1. Evidence: Initially uncertain about standalone function invocation and Function.call. After reinforcement, correctly explained explicit this binding and function arguments. Minor calculation error in application.
 - `1.1` Execution Contexts — `strong` — last review 2026-12-22 — next review 2026-12-29 — recall 2, technical reasoning 2, practical application 2. Evidence: Correctly calculated execution output, identified execution contexts and explained lexical scope resolution.
@@ -289,6 +290,8 @@ Latest results below come from the retention tracker and review log. Missing sco
 
 ### Demonstrated understanding
 
+- `1.6.2` Constructors: recall 2, technical reasoning 2, practical application 2.
+- `1.2` Scope & Lexical Scope: recall 2, technical reasoning 2, practical application 1.
 - `1.6.1` Prototype Chain: recall 2, technical reasoning 2, practical application 2.
 - `1.5.4` `this` Keyword: recall 2, technical reasoning 2, practical application 1.
 - `1.1` Execution Contexts: recall 2, technical reasoning 2, practical application 2.
@@ -299,6 +302,8 @@ Latest results below come from the retention tracker and review log. Missing sco
 
 ### Misconceptions and weak areas
 
+- `1.5.1` Call Stack: recall 1, practical application 1. Evidence: Initially confused nested function execution order. After reinforcement, correctly explained LIFO and return-to-caller behaviour. Minor output error remained and the currently executing function was omitted from the call stack.
+- `1.2` Scope & Lexical Scope: practical application 1. Evidence: Correctly identified lexical scope and explained that callbacks retain their defining environment. Understood shared closure state but initially calculated mutation outputs incorrectly.
 - `1.5.4` `this` Keyword: practical application 1. Evidence: Initially uncertain about standalone function invocation and Function.call. After reinforcement, correctly explained explicit this binding and function arguments. Minor calculation error in application.
 - `1.5.3` Microtasks vs Macrotasks: practical application 1. Evidence: Correctly distinguished Promise microtasks from timer tasks after reinforcement. Explained that newly queued microtasks are drained before the next task.
 - `1.5.2` Event Loop: practical application 1. Evidence: Initially confused timer callbacks with microtasks. After correction, accurately predicted execution order and explained microtask processing before subsequent tasks.
@@ -307,22 +312,17 @@ Latest results below come from the retention tracker and review log. Missing sco
 
 _No incomplete scored reviews._
 
-Not yet assessed:
-- `1.2` Scope & Lexical Scope
-- `1.5.1` Call Stack
-- `1.6.2` Constructors
-
 ---
 
 ## Recent assessment evidence
 
 A short selection from the review log. This is not the full append-only history.
 
-- 2026-12-22 — `1.6.1` Prototype Chain — recall=2; technical_reasoning=2; practical_application=2; total=6; classification=strong; notes=Correctly distinguished constructor.prototype from instance internal prototype, identified shared inherited methods and explained prototype-based property lookup.
+- 2026-12-23 — `1.6.2` Constructors — recall=2; technical_reasoning=2; practical_application=2; total=6; classification=strong; notes=Correctly predicted constructor outputs, identified own versus inherited properties, explained prototype linkage and shared methods, and demonstrated property shadowing through instance-level method replacement.
+- 2026-12-23 — `1.5.1` Call Stack — recall=1; technical_reasoning=2; practical_application=1; total=4; classification=developing; notes=Initially confused nested function execution order. After reinforcement, correctly explained LIFO and return-to-caller behaviour. Minor output error remained and the currently executing function was omitted from the call stack.
+- 2026-12-23 — `1.2` Scope & Lexical Scope — recall=2; technical_reasoning=2; practical_application=1; total=5; classification=strong; notes=Correctly identified lexical scope and explained that callbacks retain their defining environment. Understood shared closure state but initially calculated mutation outputs incorrectly.
 - 2026-12-22 — `1.5.4` `this` Keyword — recall=2; technical_reasoning=2; practical_application=1; total=5; classification=strong; notes=Initially uncertain about standalone function invocation and Function.call. After reinforcement, correctly explained explicit this binding and function arguments. Minor calculation error in application.
-- 2026-12-22 — `1.1` Execution Contexts — recall=2; technical_reasoning=2; practical_application=2; total=6; classification=strong; notes=Correctly calculated execution output, identified execution contexts and explained lexical scope resolution.
 - 2026-12-21 — `1.5.3` Microtasks vs Macrotasks — recall=2; technical_reasoning=2; practical_application=1; total=5; classification=strong; notes=Correctly distinguished Promise microtasks from timer tasks after reinforcement. Explained that newly queued microtasks are drained before the next task.
-- 2026-12-21 — `1.5.2` Event Loop — recall=2; technical_reasoning=2; practical_application=1; total=5; classification=strong; notes=Initially confused timer callbacks with microtasks. After correction, accurately predicted execution order and explained microtask processing before subsequent tasks.
 
 ---
 

@@ -4,8 +4,8 @@
 > This file is the full audit snapshot for Microsoft 365 Copilot. Authoritative sources remain the Master Index, lesson continuation state, retention tracker, and review log.
 > Everyday paste: `COPILOT_SESSION_CONTEXT.md`.
 
-**Generated at:** 2026-12-22 14:41:06 UTC  
-**Source fingerprint:** `b65a8c35bcacbf89039e1f1e7ea2253ff7d916fae4734ba9063f4e66bedb8da4`  
+**Generated at:** 2026-12-23 10:10:16 UTC  
+**Source fingerprint:** `4759252a8e8bf2958ce5c9c2310e412818ab9cfc0c78658dfe42ef72e0d76eda`  
 **Retention protocol version:** Option B v2
 
 ### Source files
@@ -129,7 +129,7 @@ Generated from `CURRICULUM_LESSON_STATE.json`. Lesson position is separate from 
 | **Last completed lesson** | `1.6.3.6` Class Inheritance Using extends |
 | **Last lesson status** | completed |
 | **Next lesson** | not determined |
-| **Last learning session** | 2026-12-22 |
+| **Last learning session** | 2026-12-23 |
 
 ---
 
@@ -367,7 +367,7 @@ Understand how data is collected, structured, validated, analysed, interpreted, 
 
 Scores and dates below come from `CURRICULUM_RETENTION.md` and `CURRICULUM_REVIEW_LOG.md`. Missing values stay `—`. Nothing here is invented.
 
-**As of session-state date:** 2026-12-22
+**As of session-state date:** 2026-12-23
 
 ### Completed leaf topics eligible for assessment
 
@@ -389,19 +389,19 @@ Only these IDs may appear in the primary retention `assessments` array:
 | Topic ID | Topic | Mastery | Last review | Next review | Consecutive strong | Recall | Technical reasoning | Practical application | Total |
 | :--- | --- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | `1.1` | Execution Contexts | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 2 | 6 |
-| `1.2` | Scope & Lexical Scope | not_assessed | — | — | 0 | — | — | — | — |
+| `1.2` | Scope & Lexical Scope | strong | 2026-12-23 | 2026-12-30 | 1 | 2 | 2 | 1 | 5 |
 | `1.3` | Closures | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 2 | 6 |
 | `1.4` | Objects & References | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 2 | 6 |
-| `1.5.1` | Call Stack | not_assessed | — | — | 0 | — | — | — | — |
+| `1.5.1` | Call Stack | developing | 2026-12-23 | 2026-12-26 | 0 | 1 | 2 | 1 | 4 |
 | `1.5.2` | Event Loop | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 1 | 5 |
 | `1.5.3` | Microtasks vs Macrotasks | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 1 | 5 |
 | `1.5.4` | `this` Keyword | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 1 | 5 |
 | `1.6.1` | Prototype Chain | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 2 | 6 |
-| `1.6.2` | Constructors | not_assessed | — | — | 0 | — | — | — | — |
+| `1.6.2` | Constructors | strong | 2026-12-23 | 2026-12-30 | 1 | 2 | 2 | 2 | 6 |
 
 ### Weak areas
 
-_None recorded._
+- `1.5.1` Call Stack — `developing`
 
 ### Overdue review topics
 
@@ -409,12 +409,11 @@ _None._
 
 ### Due for review
 
-- `1.2` Scope & Lexical Scope — `not_assessed` — next review —
-- `1.5.1` Call Stack — `not_assessed` — next review —
-- `1.6.2` Constructors — `not_assessed` — next review —
+_None._
 
 ### Upcoming review dates
 
+- `1.5.1` Call Stack — 2026-12-26 (`developing`)
 - `1.3` Closures — 2026-12-28 (`strong`)
 - `1.4` Objects & References — 2026-12-28 (`strong`)
 - `1.5.2` Event Loop — 2026-12-28 (`strong`)
@@ -422,12 +421,12 @@ _None._
 - `1.1` Execution Contexts — 2026-12-29 (`strong`)
 - `1.5.4` `this` Keyword — 2026-12-29 (`strong`)
 - `1.6.1` Prototype Chain — 2026-12-29 (`strong`)
+- `1.2` Scope & Lexical Scope — 2026-12-30 (`strong`)
+- `1.6.2` Constructors — 2026-12-30 (`strong`)
 
 ### Not yet assessed
 
-- `1.2` Scope & Lexical Scope
-- `1.5.1` Call Stack
-- `1.6.2` Constructors
+_None._
 
 ### Recent assessment history
 
@@ -438,6 +437,9 @@ _None._
 - 2026-12-22 — `1.1` Execution Contexts — recall=2, technical_reasoning=2, practical_application=2, total=6, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-29, source=copilot, notes=Correctly calculated execution output, identified execution contexts and explained lexical scope resolution.
 - 2026-12-22 — `1.5.4` `this` Keyword — recall=2, technical_reasoning=2, practical_application=1, total=5, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-29, source=copilot, notes=Initially uncertain about standalone function invocation and Function.call. After reinforcement, correctly explained explicit this binding and function arguments. Minor calculation error in application.
 - 2026-12-22 — `1.6.1` Prototype Chain — recall=2, technical_reasoning=2, practical_application=2, total=6, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-29, source=copilot, notes=Correctly distinguished constructor.prototype from instance internal prototype, identified shared inherited methods and explained prototype-based property lookup.
+- 2026-12-23 — `1.2` Scope & Lexical Scope — recall=2, technical_reasoning=2, practical_application=1, total=5, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-30, source=copilot, notes=Correctly identified lexical scope and explained that callbacks retain their defining environment. Understood shared closure state but initially calculated mutation outputs incorrectly.
+- 2026-12-23 — `1.5.1` Call Stack — recall=1, technical_reasoning=2, practical_application=1, total=4, classification=developing, incomplete=False, consecutive_strong_after=0, next_review=2026-12-26, source=copilot, notes=Initially confused nested function execution order. After reinforcement, correctly explained LIFO and return-to-caller behaviour. Minor output error remained and the currently executing function was omitted from the call stack.
+- 2026-12-23 — `1.6.2` Constructors — recall=2, technical_reasoning=2, practical_application=2, total=6, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-30, source=copilot, notes=Correctly predicted constructor outputs, identified own versus inherited properties, explained prototype linkage and shared methods, and demonstrated property shadowing through instance-level method replacement.
 
 ### Not eligible for retention assess yet
 

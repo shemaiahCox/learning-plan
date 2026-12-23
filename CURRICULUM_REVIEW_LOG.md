@@ -134,3 +134,57 @@ Log format: one `## {reviewed_at} — \`{topic_id}\` {topic name}` section per r
 
 ---
 
+## 2026-12-23 — `1.2` Scope & Lexical Scope
+
+
+| Field | Value |
+| --- | --- |
+| recall | 2 |
+| technical_reasoning | 2 |
+| practical_application | 1 |
+| total | 5 |
+| classification | strong |
+| incomplete | False |
+| consecutive_strong_after | 1 |
+| next_review | 2026-12-30 |
+| source | copilot |
+| notes | Correctly identified lexical scope and explained that callbacks retain their defining environment. Understood shared closure state but initially calculated mutation outputs incorrectly. |
+
+---
+
+## 2026-12-23 — `1.5.1` Call Stack
+
+
+| Field | Value |
+| --- | --- |
+| recall | 1 |
+| technical_reasoning | 2 |
+| practical_application | 1 |
+| total | 4 |
+| classification | developing |
+| incomplete | False |
+| consecutive_strong_after | 0 |
+| next_review | 2026-12-26 |
+| source | copilot |
+| notes | Initially confused nested function execution order. After reinforcement, correctly explained LIFO and return-to-caller behaviour. Minor output error remained and the currently executing function was omitted from the call stack. |
+
+---
+
+## 2026-12-23 — `1.6.2` Constructors
+
+
+| Field | Value |
+| --- | --- |
+| recall | 2 |
+| technical_reasoning | 2 |
+| practical_application | 2 |
+| total | 6 |
+| classification | strong |
+| incomplete | False |
+| consecutive_strong_after | 1 |
+| next_review | 2026-12-30 |
+| source | copilot |
+| notes | Correctly predicted constructor outputs, identified own versus inherited properties, explained prototype linkage and shared methods, and demonstrated property shadowing through instance-level method replacement. |
+
+---
+
