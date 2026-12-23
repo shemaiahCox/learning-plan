@@ -36,6 +36,7 @@ SESSION_CONTEXT_MD = "COPILOT_SESSION_CONTEXT.md"
 RESUME_PROMPT_MD = "RESUME_PROMPT.md"
 ROADMAP_MD = "AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md"
 HREF_RE = re.compile(r'href="([^"]*)"')
+DETAILS_OPEN_RE = re.compile(r"<details(\s[^>]*)?>", re.IGNORECASE)
 
 PAGES: list[dict[str, str]] = [
     {
@@ -88,14 +89,27 @@ MD = markdown.Markdown(
         "fenced_code",
         "sane_lists",
         "nl2br",
+        "md_in_html",
     ],
     output_format="html5",
 )
 
 
+def enable_markdown_in_details(text: str) -> str:
+    """Python-Markdown leaves raw HTML alone unless the block opts in."""
+
+    def replace(match: re.Match[str]) -> str:
+        attrs = match.group(1) or ""
+        if re.search(r"\bmarkdown\s*=", attrs, flags=re.IGNORECASE):
+            return match.group(0)
+        return f'<details{attrs} markdown="1">'
+
+    return DETAILS_OPEN_RE.sub(replace, text)
+
+
 def convert_markdown(text: str) -> str:
     MD.reset()
-    return MD.convert(text)
+    return MD.convert(enable_markdown_in_details(text))
 
 
 def repo_root_filename(href_path: str) -> str | None:

@@ -133,6 +133,13 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         self.assertNotIn("Copy Copilot Context", html)
         self.assertIn("Version 5.2", source)
         self.assertIn("Version 5.2", html)
+        self.assertIn("<details", html.lower())
+        self.assertIn("<summary>", html.lower())
+        self.assertRegex(html, r"<h4[^>]*>\s*Outcome\s*</h4>", re.I)
+        self.assertRegex(html, r"<h5[^>]*>\s*Modular monolith\s*</h5>", re.I)
+        self.assertNotIn("#### Outcome", html)
+        self.assertNotIn("##### Modular monolith", html)
+        self.assertIn("<strong>Python API</strong>", html)
 
     def test_no_script_required_for_reading_pages(self) -> None:
         for slug in ("curriculum", "retention", "roadmap"):

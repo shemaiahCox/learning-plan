@@ -129,6 +129,19 @@ a {
   overflow-x: auto;
 }
 
+.doc-body details {
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem 0.35rem;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.doc-body summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
 .doc-list li {
   margin-bottom: 1rem;
 }
