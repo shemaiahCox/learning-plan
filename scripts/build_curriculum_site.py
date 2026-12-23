@@ -284,6 +284,32 @@ def _progress_list(items: object) -> str:
     return html.escape("; ".join(str(item) for item in items))
 
 
+def _recent_activities_html(records: object) -> str:
+    if not isinstance(records, list) or not records:
+        return "<p>None recorded.</p>"
+    items = []
+    for record in records[:5]:
+        if not isinstance(record, dict):
+            continue
+        title = html.escape(str(record.get("activity_title") or "Untitled activity"))
+        parent_id = html.escape(str(record.get("parent_module_id") or ""))
+        parent_title = html.escape(str(record.get("parent_module_title") or ""))
+        completed = html.escape(str(record.get("completion_date") or progress.NONE_RECORDED))
+        concepts = record.get("concepts_covered") if isinstance(record.get("concepts_covered"), list) else []
+        concept_text = html.escape("; ".join(str(item) for item in concepts) or progress.NONE_RECORDED)
+        assessment = html.escape(progress.activity.assessment_display(record))
+        items.append(
+            "<li>"
+            f"<strong>{title}</strong> — <code>{parent_id}</code> {parent_title} — "
+            f"{completed} — {assessment}<br>"
+            f"Concepts demonstrated: {concept_text}"
+            "</li>"
+        )
+    if not items:
+        return "<p>None recorded.</p>"
+    return "<ul>\n        " + "\n        ".join(items) + "\n      </ul>"
+
+
 def load_dashboard_progress() -> dict:
     path = REPO_ROOT / "LEARNING_PROGRESS.json"
     if path.is_file():
@@ -306,12 +332,24 @@ def homepage_progress_section(data: dict) -> str:
         ),
         (
             "Current learning activity",
+            html.escape(str(data.get("current_activity_display") or progress.NONE_ACTIVE)),
+        ),
+        (
+            "Last completed learning activity",
             html.escape(
-                str(
-                    data.get("current_activity_title")
-                    or data.get("current_subtopic_display")
-                    or progress.current_subtopic_fallback(data)
-                )
+                str(data.get("last_completed_activity_title") or progress.NONE_RECORDED)
+            ),
+        ),
+        (
+            "Last completed activity date",
+            html.escape(
+                str(data.get("last_completed_activity_date") or progress.NONE_RECORDED)
+            ),
+        ),
+        (
+            "Last completed activity assessment",
+            html.escape(
+                str(data.get("last_completed_activity_assessment") or progress.NONE_RECORDED)
             ),
         ),
         (
@@ -321,6 +359,20 @@ def homepage_progress_section(data: dict) -> str:
         (
             "Next official lesson",
             html.escape(str(data.get("next_official_lesson_display") or progress.NEXT_LESSON_NOT_SELECTED)),
+        ),
+        (
+            "Last completed numbered lesson",
+            _progress_id_title(
+                data.get("last_completed_subtopic_id"),
+                data.get("last_completed_subtopic_title"),
+            )
+            if data.get("last_completed_subtopic_id")
+            else html.escape(
+                str(
+                    data.get("last_completed_numbered_lesson_display")
+                    or progress.NONE_RECORDED
+                )
+            ),
         ),
         (
             "Last completed subtopic",
@@ -401,12 +453,14 @@ def homepage_progress_section(data: dict) -> str:
     )
     return f"""    <section class="home-card home-card-primary" id="my-learning-progress">
       <h2>My Learning Progress</h2>
-      <p>Generated from the Master Index, lesson state, and pause state. GitHub remains the source of truth.</p>
+      <p>Generated from the Master Index, lesson state, pause state, and activity history. GitHub remains the source of truth.</p>
       <table class="progress-table">
         <tbody>
 {body_rows}
         </tbody>
       </table>
+      <h3>Recently completed learning activities</h3>
+      {_recent_activities_html(data.get("recent_completed_activities"))}
       {resume_toolbar(0)}
     </section>"""
 

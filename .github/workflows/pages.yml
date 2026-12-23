@@ -8,6 +8,7 @@ on:
       - "CURRICULUM_*.md"
       - "CURRICULUM_LESSON_STATE.json"
       - "CURRICULUM_PAUSE_STATE.json"
+      - "CURRICULUM_ACTIVITY_HISTORY.json"
       - "COPILOT_LEARNING_CONTEXT.md"
       - "COPILOT_SESSION_CONTEXT.md"
       - "LEARNING_PROGRESS.json"
@@ -20,6 +21,7 @@ on:
       - "scripts/learning_progress.py"
       - "scripts/curriculum_retention.py"
       - "scripts/curriculum_checkpoint.py"
+      - "scripts/curriculum_activity.py"
       - "requirements-pages.txt"
       - ".github/workflows/pages.yml"
   workflow_dispatch:

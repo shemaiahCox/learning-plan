@@ -206,7 +206,7 @@ class CheckpointImportTests(fixtures._PatchedRepoTest):
         self.assertIsNone(progress["resume_context"]["selected_topic_id"])
         prompt = progress["resume_prompt"]
         self.assertIn("Continue my curriculum.", prompt)
-        self.assertIn("The next lesson is not selected.", prompt)
+        self.assertIn("The next official lesson has not been selected.", prompt)
         self.assertNotIn("1.6.3.7", prompt)
 
     def test_end_of_session_checkpoint_persists_pause_context(self) -> None:
@@ -426,6 +426,7 @@ class CheckpointImportTests(fixtures._PatchedRepoTest):
                 "Curriculum-Master-Index.md",
                 "CURRICULUM_LESSON_STATE.json",
                 "CURRICULUM_PAUSE_STATE.json",
+                "CURRICULUM_ACTIVITY_HISTORY.json",
                 "CURRICULUM_REVIEW_LOG.md",
             )
         }
@@ -462,6 +463,10 @@ class CheckpointImportTests(fixtures._PatchedRepoTest):
         self.assertIn("[ ]    | `1.6.3` Classes", self._master())
         self.assertEqual((self.tmp / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8"), retention_before)
         self.assertEqual(self._log(), log_before)
+        history = json.loads((self.tmp / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8"))
+        titles = [item["activity_title"] for item in history["activities"]]
+        self.assertIn("Illustrative unnumbered activity", titles)
+        self.assertEqual(titles.count("Illustrative unnumbered activity"), 1)
 
     def test_unsupported_pause_fields_are_rejected(self) -> None:
         payload = _checkpoint(

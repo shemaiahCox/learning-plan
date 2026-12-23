@@ -4,15 +4,19 @@
 
 ## My Learning Progress
 
-This summary is generated from the Master Index, lesson state, and pause state. Do not edit it by hand. GitHub remains the source of truth.
+This summary is generated from the Master Index, lesson state, pause state, and activity history. Do not edit it by hand. GitHub remains the source of truth.
 
 | Field | Value |
 | --- | --- |
 | **Current module** | `1.6.3` Classes |
 | **Current subtopic** | Next lesson not selected |
-| **Current learning activity** | Next lesson not selected |
+| **Current learning activity** | None active |
+| **Last completed learning activity** | Static Methods and Static Properties |
+| **Last completed activity date** | 2026-12-23 |
+| **Last completed activity assessment** | 6/6 (Strong) |
 | **Current concept** | Not applicable |
 | **Next official lesson** | Next lesson not selected |
+| **Last completed numbered lesson** | `1.6.3.6` Class Inheritance Using extends |
 | **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
 | **Pause status** | Not paused |
 | **Last completed Master Index leaf** | `1.6.2` Constructors |
@@ -25,6 +29,10 @@ This summary is generated from the Master Index, lesson state, and pause state. 
 | **Misconceptions requiring reinforcement** | None recorded |
 | **Next learning action** | Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
 | **Last recorded session date** | 2026-12-23 |
+
+## Recently completed learning activities
+
+- **Static Methods and Static Properties** — `1.6.3` Classes — 2026-12-23 — 6/6 (Strong). Concepts: Static properties; Static methods; Calling static methods from instance methods; Static method inheritance; Static method overriding; Using super inside static methods; this binding in inherited static methods; Constructor versus instance prototype inheritance
 
 ## Copilot Commands
 
@@ -110,6 +118,7 @@ There is no `CURRICULUM_SESSION_STATE.json`. Exact lesson position is stored in 
 | [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md) | Current mastery, scores, and next-review dates for completed leaves |
 | [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json) | Exact lesson inside the current leaf. Does not complete the parent leaf |
 | [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json) | Pause/resume context: concepts covered, unanswered exercises, misconceptions, next teaching action |
+| [CURRICULUM_ACTIVITY_HISTORY.json](CURRICULUM_ACTIVITY_HISTORY.json) | Completed unnumbered learning activities. Internal activity IDs are not official lesson IDs |
 | [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md) | Permanent Option B teaching workflow |
 | [AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md) | Career roadmap. Former repository `README.md`. Content was preserved on rename |
 
@@ -302,7 +311,23 @@ Every checkpoint is one consolidated JSON object with `checkpoint_type`, `comple
 
 A **numbered lesson** has a hierarchical ID such as `1.6.3.6`. An **unnumbered learning activity** has a title and a null `lesson_id`. Completing an unnumbered activity does not create a numbered subtopic and does not complete the parent leaf.
 
-`COMPLETION` may omit `pause_context`. When the last numbered lesson is `completed` and `pause_context` is omitted, Cursor clears the active pause. That is the correct handoff after a finished unnumbered activity.
+`COMPLETION` may omit `pause_context`. When the last numbered lesson is `completed` and `pause_context` is omitted, Cursor clears the active pause. That is the correct handoff after a finished unnumbered activity. Include `activity_completion` so Cursor can store the completed activity title, concepts, and assessment evidence before the pause is cleared.
+
+### Three progress types
+
+The curriculum keeps three records separate:
+
+1. **Official curriculum progress** lives in the Master Index and `CURRICULUM_LESSON_STATE.json`. It tracks numbered lessons such as `1.6.3.6` and leaf completion ticks.
+2. **Learning activity progress** lives in `CURRICULUM_ACTIVITY_HISTORY.json`. It tracks completed unnumbered activities such as Static Methods and Static Properties.
+3. **Knowledge retention** lives in `CURRICULUM_RETENTION.md` and `CURRICULUM_REVIEW_LOG.md`. It tracks assessment scores, weak areas, and spaced-repetition history for completed Master Index leaves.
+
+An unnumbered activity is recorded when a `COMPLETION` checkpoint includes `activity_completion`, or when Cursor can recover the activity title from an active unnumbered pause. Cursor writes that history record before it clears the pause. If history persistence fails, the pause stays in place so the learning evidence is not lost.
+
+Completed activities remain visible after the pause is cleared. Activity history is not the pause record: pause state describes unfinished work, while activity history describes finished unnumbered work. Activity history is also not retention history: a 6/6 activity assessment is stored with the activity, and a Master Index leaf review is stored only after that leaf is complete and `sync` has run.
+
+Re-importing the same activity completion does not create a duplicate record. Cursor uses a stable internal `act-` identifier derived from the parent module and activity title. That identifier is never presented as an official lesson ID, and it is never added to the Master Index.
+
+After a successful import, Cursor regenerates `CURRICULUM_SESSION_STATE.md`, both Copilot context files, `LEARNING_PROGRESS.json`, `RESUME_PROMPT.md`, and the README dashboard. GitHub Pages rebuilds from those published files and shows the current activity, the last completed activity, and the latest five completed activities.
 
 `PAUSE` preserves unfinished work with importer field names: `unanswered_exercises`, `misconceptions`, `assessment_evidence`, and `next_teaching_action`. Dashboard labels such as Outstanding exercises are display text only.
 
@@ -479,7 +504,7 @@ A newly completed leaf can be assessed only after it is `[x]` and `sync` has run
 
 `checkpoint` and `assess` skip an assessment when the review log already contains the same topic, date, scores, source, and notes. Re-importing the same checkpoint does not append a second copy.
 
-`lesson` overwrites `CURRICULUM_LESSON_STATE.json` with the new validated record. `checkpoint` also writes `CURRICULUM_PAUSE_STATE.json` when `pause_context` is present.
+`lesson` overwrites `CURRICULUM_LESSON_STATE.json` with the new validated record. `checkpoint` also writes `CURRICULUM_PAUSE_STATE.json` when `pause_context` is present, and writes `CURRICULUM_ACTIVITY_HISTORY.json` when a completed unnumbered activity is identified. Duplicate activity imports are skipped.
 
 Invalid `topic_id` values fail `assess` with a non-zero exit. Invalid lesson JSON fails `lesson --check` and does not write. `assess` currently lets invalid JSON raise `json.loads` errors rather than a custom message.
 
@@ -503,6 +528,7 @@ Source files:
 - `CURRICULUM_TUTOR_PROTOCOL.md`
 - `CURRICULUM_LESSON_STATE.json`
 - `CURRICULUM_PAUSE_STATE.json`
+- `CURRICULUM_ACTIVITY_HISTORY.json`
 
 Learning position comes from the Master Index. Exact lesson position comes from the lesson JSON. Retention priorities come from the tracker and review log. The generator uses the session-state `Generated at` timestamp as the as-of date.
 
@@ -521,7 +547,7 @@ Verify:
 py scripts/generate_copilot_context.py --check
 ```
 
-The session context is a portable snapshot. It is not the authoritative historical record. Outstanding exercises, concepts covered, misconceptions, and the next teaching action come from `CURRICULUM_PAUSE_STATE.json`.
+The session context is a portable snapshot. It is not the authoritative historical record. Outstanding exercises, concepts covered, misconceptions, and the next teaching action come from `CURRICULUM_PAUSE_STATE.json`. The last completed unnumbered activity comes from `CURRICULUM_ACTIVITY_HISTORY.json`. The compact session context includes only the latest relevant activity records. The full learning context may include more activity detail.
 
 Optional generator flags:
 

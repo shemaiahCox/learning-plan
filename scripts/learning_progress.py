@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+import curriculum_activity as activity
 import curriculum_checkpoint as checkpoint
 import curriculum_retention as cr
 
@@ -37,6 +38,7 @@ NO_ACTIVE_LESSON = "No active lesson"
 NEXT_LESSON_NOT_SELECTED = "Next lesson not selected"
 NOT_PAUSED = "Not paused"
 NONE_RECORDED = "None recorded"
+NONE_ACTIVE = activity.NONE_ACTIVE
 NO_DETAILED_NOTES = "No detailed lesson notes recorded"
 STATUS_LABELS = (
     "Not started",
@@ -400,6 +402,9 @@ def build_resume_context(
             if lesson.last_lesson_status == "completed"
             else pause.get("last_completed_lesson_title")
         ),
+        "last_completed_activity_title": None,
+        "last_completed_activity_date": None,
+        "last_completed_activity_assessment": None,
     }
 
 
@@ -450,13 +455,23 @@ def build_resume_prompt(resume: dict[str, Any]) -> str:
         if last_label:
             lines.append(f"Last completed subtopic: {last_label}.")
     elif resume.get("learning_status") == "Between subtopics" or not resume.get("next_lesson_selected"):
-        lines.append("The next lesson is not selected. Do not invent a lesson ID or title.")
+        if not resume.get("paused"):
+            lines.append("Current learning activity: None active.")
         last_label = _plain_id_title(
             resume.get("last_completed_lesson_id"),
             resume.get("last_completed_lesson_title"),
         )
         if last_label:
-            lines.append(f"Last completed subtopic: {last_label}.")
+            lines.append(f"Last completed numbered lesson: {last_label}.")
+        if resume.get("last_completed_activity_title"):
+            lines.append(
+                f"Last completed learning activity: {resume['last_completed_activity_title']}."
+            )
+            lines.append("The previous activity is complete.")
+        if not resume.get("paused"):
+            lines.append("There is no active pause.")
+        lines.append("The next official lesson has not been selected.")
+        lines.append("Do not invent a lesson ID or title.")
 
     if resume.get("lesson_status"):
         lines.append(f"Lesson status: {resume['lesson_status']}.")
@@ -512,7 +527,8 @@ def build_progress() -> dict[str, Any]:
         position = cr.parse_master_learning_position()
         completed = cr.parse_master_completed()
         leaves = cr.parse_master_leaves()
-    except (cr.LessonStateError, checkpoint.PauseStateError, OSError) as exc:
+        history = activity.load_history()
+    except (cr.LessonStateError, checkpoint.PauseStateError, activity.ActivityHistoryError, OSError) as exc:
         raise LearningProgressError(str(exc)) from exc
 
     current_id = lesson.current_module_id
@@ -543,6 +559,20 @@ def build_progress() -> dict[str, Any]:
         leaf_complete=leaf_complete,
         stop=stop,
     )
+    last_activity = activity.last_completed(history)
+    recent_activities = activity.recent_completed(5, history)
+    current_activity_display = (
+        resume.get("current_activity_title")
+        if pause.get("paused") and resume.get("current_activity_title")
+        else NONE_ACTIVE
+    )
+    resume["last_completed_activity_title"] = (
+        last_activity.get("activity_title") if last_activity else None
+    )
+    resume["last_completed_activity_date"] = (
+        last_activity.get("completion_date") if last_activity else None
+    )
+    resume["last_completed_activity_assessment"] = activity.assessment_display(last_activity)
     return {
         "current_module_id": current_id,
         "current_module_title": current_title,
@@ -550,7 +580,13 @@ def build_progress() -> dict[str, Any]:
         "current_subtopic_title": subtopic_title,
         "current_subtopic_display": current_subtopic_display(lesson, status, leaf_complete, pause),
         "current_activity_title": resume.get("current_activity_title"),
+        "current_activity_display": current_activity_display,
         "current_activity_status": resume.get("lesson_status"),
+        "last_completed_activity_title": resume.get("last_completed_activity_title"),
+        "last_completed_activity_date": resume.get("last_completed_activity_date"),
+        "last_completed_activity_assessment": resume.get("last_completed_activity_assessment"),
+        "last_completed_numbered_lesson_display": last_completed_subtopic_display(lesson, pause),
+        "recent_completed_activities": recent_activities,
         "current_concept": resume.get("current_concept"),
         "next_official_lesson_display": next_official_lesson_display(lesson),
         "pause_status": "Paused" if pause.get("paused") else NOT_PAUSED,
@@ -579,6 +615,20 @@ def build_progress() -> dict[str, Any]:
         "resume_context": resume,
         "resume_prompt": build_resume_prompt(resume),
     }
+
+
+def recent_activities_markdown(records: list[dict[str, Any]] | None) -> str:
+    if not records:
+        return "_None recorded._"
+    lines = []
+    for record in records:
+        concepts = "; ".join(record.get("concepts_covered") or []) or NONE_RECORDED
+        lines.append(
+            f"- **{record.get('activity_title')}** — `{record.get('parent_module_id')}` "
+            f"{record.get('parent_module_title')} — {record.get('completion_date')} — "
+            f"{activity.assessment_display(record)}. Concepts: {concepts}"
+        )
+    return "\n".join(lines)
 
 
 def progress_json_text(progress: dict[str, Any] | None = None) -> str:
@@ -621,16 +671,20 @@ def render_readme_dashboard(progress: dict[str, Any] | None = None) -> str:
             "",
             "## My Learning Progress",
             "",
-            "This summary is generated from the Master Index, lesson state, and pause state. "
-            "Do not edit it by hand. GitHub remains the source of truth.",
+            "This summary is generated from the Master Index, lesson state, pause state, "
+            "and activity history. Do not edit it by hand. GitHub remains the source of truth.",
             "",
             "| Field | Value |",
             "| --- | --- |",
             f"| **Current module** | {_id_title(data['current_module_id'], data['current_module_title'])} |",
             f"| **Current subtopic** | {data.get('current_subtopic_display') or current_subtopic_fallback(data)} |",
-            f"| **Current learning activity** | {data.get('current_activity_title') or data.get('current_subtopic_display') or current_subtopic_fallback(data)} |",
+            f"| **Current learning activity** | {data.get('current_activity_display') or NONE_ACTIVE} |",
+            f"| **Last completed learning activity** | {data.get('last_completed_activity_title') or NONE_RECORDED} |",
+            f"| **Last completed activity date** | {data.get('last_completed_activity_date') or NONE_RECORDED} |",
+            f"| **Last completed activity assessment** | {data.get('last_completed_activity_assessment') or NONE_RECORDED} |",
             f"| **Current concept** | {data.get('current_concept') or NOT_APPLICABLE} |",
             f"| **Next official lesson** | {data.get('next_official_lesson_display') or NEXT_LESSON_NOT_SELECTED} |",
+            f"| **Last completed numbered lesson** | {data.get('last_completed_numbered_lesson_display') or data.get('last_completed_subtopic_display') or _id_title(data['last_completed_subtopic_id'], data['last_completed_subtopic_title'])} |",
             f"| **Last completed subtopic** | {data.get('last_completed_subtopic_display') or _id_title(data['last_completed_subtopic_id'], data['last_completed_subtopic_title'])} |",
             f"| **Pause status** | {data.get('pause_status') or NOT_PAUSED} |",
             f"| **Last completed Master Index leaf** | {_id_title(data['last_completed_leaf_id'], data['last_completed_leaf_title'])} |",
@@ -643,6 +697,10 @@ def render_readme_dashboard(progress: dict[str, Any] | None = None) -> str:
             f"| **Misconceptions requiring reinforcement** | {data.get('misconceptions_display') or _md_list(data.get('misconceptions'))} |",
             f"| **Next learning action** | {_display(data['next_learning_action'])} |",
             f"| **Last recorded session date** | {_display(data['last_session_date'])} |",
+            "",
+            "## Recently completed learning activities",
+            "",
+            recent_activities_markdown(data.get("recent_completed_activities")),
             "",
             "## Copilot Commands",
             "",

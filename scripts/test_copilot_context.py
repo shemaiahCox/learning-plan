@@ -22,6 +22,7 @@ SOURCE_NAMES = (
     "CURRICULUM_TUTOR_PROTOCOL.md",
     "CURRICULUM_LESSON_STATE.json",
     "CURRICULUM_PAUSE_STATE.json",
+    "CURRICULUM_ACTIVITY_HISTORY.json",
     "README.md",
 )
 
@@ -116,7 +117,8 @@ class HierarchyAndPositionTests(unittest.TestCase):
         lesson = json.loads((REPO / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
         self.assertIn(f"`{lesson['last_lesson_id']}` {lesson['last_lesson_title']}", text)
         self.assertIn("**Parent module complete** | no", text)
-        self.assertIn("**Current learning activity** | Next lesson not selected", text)
+        self.assertIn("**Current learning activity** | None active", text)
+        self.assertIn("**Last completed learning activity** | Static Methods and Static Properties", text)
         self.assertIn("**Current concept** | Not applicable", text)
         self.assertIn("**Next official lesson** | Next lesson not selected", text)
         self.assertIn("**Pause status** | Not paused", text)

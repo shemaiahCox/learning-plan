@@ -5,7 +5,43 @@
   "current_subtopic_title": null,
   "current_subtopic_display": "Next lesson not selected",
   "current_activity_title": null,
+  "current_activity_display": "None active",
   "current_activity_status": "completed",
+  "last_completed_activity_title": "Static Methods and Static Properties",
+  "last_completed_activity_date": "2026-12-23",
+  "last_completed_activity_assessment": "6/6 (Strong)",
+  "last_completed_numbered_lesson_display": "`1.6.3.6` Class Inheritance Using extends",
+  "recent_completed_activities": [
+    {
+      "activity_id": "act-1-6-3-static-methods-and-static-properties",
+      "parent_module_id": "1.6.3",
+      "parent_module_title": "Classes",
+      "activity_title": "Static Methods and Static Properties",
+      "completion_date": "2026-12-23",
+      "completion_status": "completed",
+      "concepts_covered": [
+        "Static properties",
+        "Static methods",
+        "Calling static methods from instance methods",
+        "Static method inheritance",
+        "Static method overriding",
+        "Using super inside static methods",
+        "this binding in inherited static methods",
+        "Constructor versus instance prototype inheritance"
+      ],
+      "assessment_evidence": [
+        "Completed the unnumbered Static Methods and Static Properties activity within 1.6.3 Classes on 2026-12-23.",
+        "Demonstrated static properties, static methods, static method inheritance, overriding, super, this binding, and constructor versus instance prototype inheritance.",
+        "Final reinforcement assessment: recall 2, technical reasoning 2, practical application 2, total 6."
+      ],
+      "recall": 2,
+      "technical_reasoning": 2,
+      "practical_application": 2,
+      "total": 6,
+      "outstanding_exercises": [],
+      "misconceptions": []
+    }
+  ],
   "current_concept": "Not applicable",
   "next_official_lesson_display": "Next lesson not selected",
   "pause_status": "Not paused",
@@ -48,7 +84,10 @@
     "next_lesson_selected": false,
     "leaf_complete": false,
     "last_completed_lesson_id": "1.6.3.6",
-    "last_completed_lesson_title": "Class Inheritance Using extends"
+    "last_completed_lesson_title": "Class Inheritance Using extends",
+    "last_completed_activity_title": "Static Methods and Static Properties",
+    "last_completed_activity_date": "2026-12-23",
+    "last_completed_activity_assessment": "6/6 (Strong)"
   },
-  "resume_prompt": "Continue my curriculum.\nResume from my saved learning position.\nCurrent module: 1.6.3 Classes.\nThe next lesson is not selected. Do not invent a lesson ID or title.\nLast completed subtopic: 1.6.3.6 Class Inheritance Using extends.\nLesson status: completed.\nExact stopping point: Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-23. Next subtopic: Next lesson not selected.\nFollow Option B v2, including spaced repetition and automatic consolidated JSON checkpoints.\nUse this prompt only in an existing Copilot conversation that already has the latest learning context.\n"
+  "resume_prompt": "Continue my curriculum.\nResume from my saved learning position.\nCurrent module: 1.6.3 Classes.\nCurrent learning activity: None active.\nLast completed numbered lesson: 1.6.3.6 Class Inheritance Using extends.\nLast completed learning activity: Static Methods and Static Properties.\nThe previous activity is complete.\nThere is no active pause.\nThe next official lesson has not been selected.\nDo not invent a lesson ID or title.\nLesson status: completed.\nExact stopping point: Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-23. Next subtopic: Next lesson not selected.\nFollow Option B v2, including spaced repetition and automatic consolidated JSON checkpoints.\nUse this prompt only in an existing Copilot conversation that already has the latest learning context.\n"
 }

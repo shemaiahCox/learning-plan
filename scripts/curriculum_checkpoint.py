@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import curriculum_activity as activity
 import curriculum_retention as cr
 
 def pause_state_path() -> Path:
@@ -30,6 +31,7 @@ ALLOWED_TOP_LEVEL = frozenset(
         "lesson_progress",
         "pause_context",
         "pending_after_sync",
+        "activity_completion",
     }
 )
 COMPLETION_KEYS = frozenset({"topic_id", "mark_complete", "summary", "evidence"})
@@ -615,6 +617,19 @@ def validate_checkpoint(payload: Any) -> list[str]:
         errors.extend(_reject_extra_keys(progress, LESSON_KEYS, "lesson_progress"))
         errors.extend(cr.validate_lesson_progress({"lesson_progress": progress}, leaves))
 
+    activity_completion = payload.get("activity_completion")
+    if activity_completion is not None:
+        if checkpoint_type != "COMPLETION":
+            errors.append("activity_completion is allowed only on COMPLETION checkpoints.")
+        else:
+            errors.extend(
+                activity.validate_activity_completion(
+                    activity_completion,
+                    leaves,
+                    progress.get("module_id") if isinstance(progress.get("module_id"), str) else None,
+                )
+            )
+
     pause_context = payload.get("pause_context")
     pause_required = checkpoint_type == "PAUSE" or (
         checkpoint_type == "END_OF_SESSION"
@@ -924,6 +939,62 @@ def apply_checkpoint(payload: dict[str, Any], check_only: bool = False) -> tuple
     assessments = payload.get("assessments") or []
     pending = payload.get("pending_after_sync") or []
     pause_context = payload.get("pause_context")
+    activity_completion = payload.get("activity_completion")
+
+    try:
+        current_pause = load_pause_state()
+    except PauseStateError as exc:
+        return 1, [str(exc)]
+    try:
+        history = activity.load_history()
+    except activity.ActivityHistoryError as exc:
+        return 1, [str(exc)]
+
+    activity_record = None
+    if checkpoint_type == "COMPLETION":
+        leaves_for_activity = cr.parse_master_leaves()
+        if isinstance(activity_completion, dict):
+            activity_record = activity.record_from_completion(
+                activity_completion, leaves_for_activity
+            )
+        elif (
+            current_pause.get("paused")
+            and current_pause.get("lesson_id") in (None, "")
+            and current_pause.get("lesson_title")
+        ):
+            activity_record = activity.record_from_pause(
+                current_pause,
+                str(progress.get("last_session_date") or current_pause.get("last_session_date") or ""),
+                completion.get("evidence") if isinstance(completion.get("evidence"), str) else None,
+                leaves_for_activity,
+            )
+            if activity_record is None:
+                return 1, [
+                    "COMPLETION checkpoint could not identify the unnumbered activity title."
+                ]
+        if activity_record is not None:
+            stored_errors = activity.validate_stored_activity(
+                activity_record, leaves_for_activity
+            )
+            if stored_errors:
+                return 1, stored_errors + [
+                    "Active pause was left unchanged because activity history could not be saved."
+                ]
+            history, inserted = activity.upsert_activity(history, activity_record)
+            try:
+                activity.write_history(history)
+            except activity.ActivityHistoryError as exc:
+                return 1, [str(exc), "Active pause was left unchanged because activity history could not be saved."]
+            if inserted:
+                notes.append(
+                    f"Recorded completed activity `{activity_record['activity_title']}` in "
+                    f"{activity.activity_history_path().name}."
+                )
+            else:
+                notes.append(
+                    f"Skipped duplicate activity `{activity_record['activity_title']}` in "
+                    f"{activity.activity_history_path().name}."
+                )
 
     if completion.get("mark_complete") is True:
         notes.extend(apply_leaf_completion(completion["topic_id"], completion["summary"]))
@@ -987,6 +1058,7 @@ def apply_checkpoint(payload: dict[str, Any], check_only: bool = False) -> tuple
         "Curriculum-Master-Index.md",
         "CURRICULUM_LESSON_STATE.json",
         "CURRICULUM_PAUSE_STATE.json",
+        "CURRICULUM_ACTIVITY_HISTORY.json",
         "CURRICULUM_RETENTION.md",
         "CURRICULUM_REVIEW_LOG.md",
         "CURRICULUM_SESSION_STATE.md",
@@ -1028,6 +1100,7 @@ REQUIRED_TOP_LEVEL = (
 OPTIONAL_TOP_LEVEL = (
     "pause_context",
     "pending_after_sync",
+    "activity_completion",
 )
 REQUIRED_COMPLETION_KEYS = ("topic_id", "mark_complete")
 OPTIONAL_COMPLETION_KEYS = ("summary", "evidence")
@@ -1041,7 +1114,6 @@ OPTIONAL_ASSESSMENT_KEYS = (
     "notes",
 )
 DISPLAY_LABEL_FIELD_NAMES = (
-    "outstanding_exercises",
     "misconceptions_requiring_reinforcement",
     "current_concept",
 )
@@ -1149,6 +1221,19 @@ def illustrative_checkpoint_examples() -> dict[str, dict[str, Any]]:
             "completion": completion,
             "assessments": [],
             "lesson_progress": completed_progress,
+            "activity_completion": {
+                "activity_title": "Illustrative unnumbered activity",
+                "parent_module_id": module_id,
+                "completion_date": session_date,
+                "completion_status": "completed",
+                "concepts_covered": ["Illustrative concept demonstrated"],
+                "assessment_evidence": ["Illustrative observed answer. Do not import this example."],
+                "recall": 2,
+                "technical_reasoning": 2,
+                "practical_application": 2,
+                "outstanding_exercises": [],
+                "misconceptions": [],
+            },
         },
         "PAUSE_NUMBERED": {
             "checkpoint_type": "PAUSE",
@@ -1195,8 +1280,9 @@ def format_checkpoint_schema_section(*, compact: bool = True) -> str:
         f"## {SCHEMA_SECTION_TITLE}",
         "",
         "The checkpoint importer in `scripts/curriculum_checkpoint.py` is the authoritative schema. "
-        "Use only the field names below. Dashboard labels such as Outstanding exercises are display text, "
-        f"not JSON keys. Do not emit {display_warning}.",
+        "Use only the field names below. Dashboard labels such as Outstanding exercises are display text "
+        f"for pause lists. Do not emit {display_warning}. "
+        "Completed unnumbered activities use optional `activity_completion`.",
         "",
         "### A. Supported checkpoint types",
         "",
@@ -1216,13 +1302,18 @@ def format_checkpoint_schema_section(*, compact: bool = True) -> str:
         f"- `lesson_progress` fields: {lesson_fields}. All of these keys are required.",
         f"- `pause_context` required: {pause_required}.",
         f"- `pause_context` optional: {pause_optional}.",
+        "- `activity_completion` required fields: `activity_title`, `parent_module_id`, `completion_date`, "
+        "`completion_status`, `concepts_covered`, `assessment_evidence`.",
+        "- `activity_completion` optional fields: `recall`, `technical_reasoning`, `practical_application`, "
+        "`outstanding_exercises`, `misconceptions`.",
         "",
         "### D. Exact supported field names",
         "",
-        "- Use `unanswered_exercises`, not Outstanding exercises.",
+        "- Use `unanswered_exercises` in `pause_context`, not Outstanding exercises.",
         "- Use `misconceptions`, not Misconceptions requiring reinforcement.",
         "- Use `assessment_evidence` for observed answers already collected.",
         "- Use `concepts_covered`, `completed_exercises`, and `next_teaching_action`.",
+        "- Use `activity_completion` for a completed unnumbered activity. Do not put that record in `pause_context`.",
         "",
         "### E. Allowed values and data types",
         "",
@@ -1240,6 +1331,8 @@ def format_checkpoint_schema_section(*, compact: bool = True) -> str:
         "- `REVIEW` must keep `mark_complete` false and must include at least one assessment.",
         "- `END_OF_SESSION` requires `pause_context` when `last_lesson_status` is `in_progress`.",
         "- `COMPLETION` may omit `pause_context`. A completed numbered subtopic does not tick the parent leaf.",
+        "- `activity_completion` is allowed only on `COMPLETION`. `parent_module_id` must match `lesson_progress.module_id`.",
+        "- `activity_completion.activity_title` must not be an official lesson ID.",
         "- `pending_after_sync` is allowed only with a justified leaf completion.",
         "",
         "### G. Unnumbered learning activities",
@@ -1248,6 +1341,8 @@ def format_checkpoint_schema_section(*, compact: bool = True) -> str:
         "- When `lesson_id` is null, `lesson_status` must be `in_progress` and `lesson_title` is the activity title.",
         "- Null `lesson_id` also requires `next_lesson_id` null and `next_lesson_status` `not_determined`.",
         "- A completed unnumbered activity uses `COMPLETION` without `pause_context`. Do not invent an official ID.",
+        "- Include `activity_completion` when completing an unnumbered activity so the title and evidence can be stored.",
+        "- If `activity_completion` is omitted, the importer may recover the title from an active unnumbered pause. It must not infer a title from the parent module ID alone.",
         "",
         "### H. Preserving existing lesson progress",
         "",
@@ -1258,6 +1353,8 @@ def format_checkpoint_schema_section(*, compact: bool = True) -> str:
         "### I. Clearing completed pause states",
         "",
         "- A `COMPLETION` checkpoint with `last_lesson_status` `completed` and no `pause_context` clears the active pause.",
+        "- Completed unnumbered activity evidence is written to `CURRICULUM_ACTIVITY_HISTORY.json` before the pause is cleared.",
+        "- If activity-history persistence fails, the active pause is left unchanged.",
         "- `REVIEW` leaves the existing pause record unchanged.",
         "- `PAUSE` and unfinished `END_OF_SESSION` keep the pause active.",
         "",
@@ -1284,7 +1381,7 @@ def format_checkpoint_schema_section(*, compact: bool = True) -> str:
         "",
         "- `COMPLETION`: use after assessed completion of a numbered subtopic, unnumbered activity, or whole leaf. "
         "Keep `mark_complete` false unless the whole leaf was demonstrated. Preserve the last numbered lesson. "
-        "Omit `pause_context` for a completed unnumbered activity so the importer can clear the pause.",
+        "Omit `pause_context` for a completed unnumbered activity and include `activity_completion` so the importer can store the activity and then clear the pause.",
         "- `PAUSE`: use for Pause or Stop. Preserve unanswered exercises, misconceptions, assessment evidence, "
         "and the exact next teaching action with the importer field names.",
         "- `REVIEW`: record only tested dimensions. Do not change completion ticks or historical review records.",
@@ -1377,7 +1474,9 @@ def checkpoint_schema_consistency_errors(text: str) -> list[str]:
         + list(ASSESSMENT_KEYS)
         + list(LESSON_KEYS)
         + list(ALLOWED_PAUSE_KEYS)
+        + list(activity.ACTIVITY_COMPLETION_KEYS)
         + list(CHECKPOINT_TYPES)
+        + ["activity_completion"]
         + [
             "unanswered_exercises",
             "misconceptions",
@@ -1407,6 +1506,7 @@ def checkpoint_schema_consistency_errors(text: str) -> list[str]:
         | set(ASSESSMENT_KEYS)
         | set(LESSON_KEYS)
         | set(ALLOWED_PAUSE_KEYS)
+        | set(activity.ACTIVITY_COMPLETION_KEYS)
     )
     for index, example in enumerate(examples):
         extra = sorted(_collect_keys(example) - allowed)
@@ -1433,6 +1533,8 @@ def checkpoint_schema_consistency_errors(text: str) -> list[str]:
     completion_examples = [item for item in examples if item.get("checkpoint_type") == "COMPLETION"]
     if completion_examples and any("pause_context" in item for item in completion_examples):
         errors.append("The COMPLETION example must omit pause_context.")
+    if completion_examples and not any("activity_completion" in item for item in completion_examples):
+        errors.append("The COMPLETION example must include activity_completion for an unnumbered activity.")
     if "lesson_id` may be null only on `PAUSE` or `END_OF_SESSION`" not in section:
         errors.append("Schema documentation must state the unnumbered lesson_id rule.")
     if "clears the active pause" not in section:

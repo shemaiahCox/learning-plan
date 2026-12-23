@@ -596,6 +596,7 @@ def build_session_state_markdown(generated_at: datetime) -> str:
         lesson.current_module_id in completed,
     ).rstrip()
     pause_md = _pause_section_markdown()
+    activity_md = _activity_section_markdown()
 
     return f"""# Curriculum session state
 
@@ -624,6 +625,10 @@ Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRIC
 ---
 
 {pause_md}
+
+---
+
+{activity_md}
 
 ---
 
@@ -681,6 +686,7 @@ Mastery `not_assessed` (retention not yet measured).
 | [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md) | Append-only assessment history |
 | [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json) | Exact lesson continuation; does not change Master Index completion |
 | [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json) | Pause/resume context; does not change Master Index completion |
+| [CURRICULUM_ACTIVITY_HISTORY.json](CURRICULUM_ACTIVITY_HISTORY.json) | Completed unnumbered learning activities; internal IDs are not official lesson IDs |
 | [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md) | Option B tutor workflow for Copilot |
 """
 
@@ -693,6 +699,16 @@ def _pause_section_markdown() -> str:
     except checkpoint.PauseStateError as exc:
         raise LessonStateError(str(exc)) from exc
     return checkpoint.format_pause_section(state).rstrip()
+
+
+def _activity_section_markdown() -> str:
+    import curriculum_activity as activity
+
+    try:
+        history = activity.load_history()
+    except activity.ActivityHistoryError as exc:
+        raise LessonStateError(str(exc)) from exc
+    return activity.format_activity_section(history, compact=True).rstrip()
 
 
 def write_session_state(generated_at: datetime | None = None) -> None:

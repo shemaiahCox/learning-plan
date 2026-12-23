@@ -5,7 +5,7 @@
 Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md).
 
 **Retention protocol version:** Option B v2  
-**Generated at:** 2026-12-23 15:11:38 UTC
+**Generated at:** 2026-12-23 15:31:34 UTC
 
 ---
 
@@ -72,6 +72,23 @@ _None recorded._
 
 ---
 
+## Learning activity history
+
+Generated from `CURRICULUM_ACTIVITY_HISTORY.json`. Completed unnumbered activities are stored separately from official numbered lessons, active pause state, and retention scores. Internal activity IDs are not official lesson IDs.
+
+| Field | Value |
+| --- | --- |
+| **Last completed learning activity** | Static Methods and Static Properties |
+| **Last completed activity date** | 2026-12-23 |
+| **Last completed activity assessment** | 6/6 (Strong) |
+| **Concepts recently demonstrated** | Static properties; Static methods; Calling static methods from instance methods; Static method inheritance; Static method overriding; Using super inside static methods; this binding in inherited static methods; Constructor versus instance prototype inheritance |
+
+### Recently completed learning activities
+
+- Static Methods and Static Properties — `1.6.3` Classes — 2026-12-23 — 6/6 (Strong)
+
+---
+
 ## Retention snapshot
 
 | Metric | Count |
@@ -130,4 +147,5 @@ _None._
 | [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md) | Append-only assessment history |
 | [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json) | Exact lesson continuation; does not change Master Index completion |
 | [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json) | Pause/resume context; does not change Master Index completion |
+| [CURRICULUM_ACTIVITY_HISTORY.json](CURRICULUM_ACTIVITY_HISTORY.json) | Completed unnumbered learning activities; internal IDs are not official lesson IDs |
 | [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md) | Option B tutor workflow for Copilot |

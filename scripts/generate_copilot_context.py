@@ -17,6 +17,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+import curriculum_activity as activity
 import curriculum_checkpoint as checkpoint
 import curriculum_retention as cr
 import learning_progress as progress
@@ -58,6 +59,7 @@ def source_files() -> tuple[Path, ...]:
         PROTOCOL,
         cr.LESSON_STATE,
         checkpoint.pause_state_path(),
+        activity.activity_history_path(),
     )
 
 
@@ -433,6 +435,7 @@ Repository: https://github.com/shemaiahCox/learning-plan
 - **Curriculum Master Index** (`Curriculum-Master-Index.md`) is authoritative for topic IDs, completion `[x]` / `[ ]`, summaries, learning position, and progress.
 - **Lesson continuation** (`CURRICULUM_LESSON_STATE.json`) is authoritative for the exact lesson inside the current leaf. It does not change leaf completion.
 - **Pause context** (`CURRICULUM_PAUSE_STATE.json`) is authoritative for pause/resume details. It does not change leaf completion or retention scores.
+- **Learning activity history** (`CURRICULUM_ACTIVITY_HISTORY.json`) is authoritative for completed unnumbered activities. Internal activity IDs are not official lesson IDs.
 - **Retention tracker** (`CURRICULUM_RETENTION.md`) is authoritative for current mastery and review dates.
 - **Review log** (`CURRICULUM_REVIEW_LOG.md`) is append-only assessment history.
 - This generated file is **not** authoritative. If it conflicts with those sources, say so and follow the sources.
@@ -679,7 +682,7 @@ def _git_agent_rules() -> str:
 
 When Cursor receives a handoff:
 
-1. Read the latest authoritative repository files, including `CURRICULUM_LESSON_STATE.json` and `CURRICULUM_PAUSE_STATE.json`.
+1. Read the latest authoritative repository files, including `CURRICULUM_LESSON_STATE.json`, `CURRICULUM_PAUSE_STATE.json`, and `CURRICULUM_ACTIVITY_HISTORY.json`.
 2. Save the consolidated checkpoint JSON to a file.
 3. Run `py scripts/curriculum_retention.py checkpoint --check <file>`. If validation fails, stop.
 4. Run `py scripts/curriculum_retention.py checkpoint <file>`.
@@ -947,6 +950,15 @@ def _safe_date(value: str) -> date | None:
         return None
 
 
+def _current_activity_cell(lesson: cr.LessonState, pause: dict[str, Any]) -> str:
+    activity_id, activity_title, activity_status = progress.current_activity(lesson, pause)
+    if activity_id and activity_title:
+        return f"`{activity_id}` {activity_title} ({activity_status})"
+    if activity_title:
+        return f"{activity_title} ({activity_status}; unnumbered)"
+    return progress.NONE_ACTIVE
+
+
 @dataclass
 class LoadedCurriculum:
     index: MasterIndex
@@ -954,6 +966,7 @@ class LoadedCurriculum:
     log_entries: list[ReviewLogEntry]
     lesson: cr.LessonState
     pause: dict[str, Any]
+    activity_history: dict[str, Any]
     generated_at: str
     as_of: date
     fingerprint: str
@@ -999,6 +1012,10 @@ def load_curriculum() -> LoadedCurriculum:
         pause = checkpoint.load_pause_state()
     except checkpoint.PauseStateError as exc:
         raise ContextGenerationError(str(exc)) from exc
+    try:
+        activity_history = activity.load_history()
+    except activity.ActivityHistoryError as exc:
+        raise ContextGenerationError(str(exc)) from exc
     lesson_leaf = find_leaf(index, lesson.current_module_id)
     if lesson_leaf is None:
         raise ContextGenerationError(
@@ -1012,16 +1029,13 @@ def load_curriculum() -> LoadedCurriculum:
         lesson,
         lesson.current_module_id in index.completed_leaf_ids,
     )
-    activity_id, activity_title, activity_status = progress.current_activity(lesson, pause)
-    if activity_id and activity_title:
-        activity_cell = f"`{activity_id}` {activity_title} ({activity_status})"
-    elif activity_title:
-        activity_cell = f"{activity_title} ({activity_status}; unnumbered)"
-    else:
-        activity_cell = progress.NEXT_LESSON_NOT_SELECTED
+    activity_cell = _current_activity_cell(lesson, pause)
+    last_activity = activity.last_completed(activity_history)
     lesson_section = lesson_section.rstrip() + (
         "\n"
         f"| **Current learning activity** | {activity_cell} |\n"
+        f"| **Last completed learning activity** | {last_activity['activity_title'] if last_activity else activity.NO_COMPLETED_ACTIVITY} |\n"
+        f"| **Last completed activity assessment** | {activity.assessment_display(last_activity)} |\n"
         f"| **Current concept** | {progress.current_concept_display(pause)} |\n"
         f"| **Next official lesson** | {progress.next_official_lesson_display(lesson)} |\n"
         f"| **Pause status** | {'Paused' if pause.get('paused') else progress.NOT_PAUSED} |\n"
@@ -1068,6 +1082,7 @@ def load_curriculum() -> LoadedCurriculum:
         log_entries=log_entries,
         lesson=lesson,
         pause=pause,
+        activity_history=activity_history,
         generated_at=generated_at,
         as_of=as_of,
         fingerprint=fingerprint,
@@ -1120,6 +1135,7 @@ def _render_full_context(data: LoadedCurriculum) -> str:
             "| `CURRICULUM_SESSION_STATE.md` | Generated session snapshot and timestamp |",
             "| `CURRICULUM_LESSON_STATE.json` | Exact lesson continuation inside the current leaf |",
             "| `CURRICULUM_PAUSE_STATE.json` | Pause and resume context |",
+            "| `CURRICULUM_ACTIVITY_HISTORY.json` | Completed unnumbered learning activities |",
             "| `CURRICULUM_TUTOR_PROTOCOL.md` | Option B teaching workflow |",
             "",
             "---",
@@ -1137,6 +1153,10 @@ def _render_full_context(data: LoadedCurriculum) -> str:
             "---",
             "",
             checkpoint.format_pause_section(data.pause).rstrip(),
+            "",
+            "---",
+            "",
+            activity.format_activity_section(data.activity_history, compact=False).rstrip(),
             "",
             "---",
             "",
@@ -1771,13 +1791,18 @@ def _render_session_context(data: LoadedCurriculum) -> str:
     )
     current_subtopic = progress.current_subtopic_display(lesson, status, leaf_complete, pause)
     last_completed_subtopic = progress.last_completed_subtopic_display(lesson, pause)
-    activity_id, activity_title, activity_status = progress.current_activity(lesson, pause)
-    if activity_id and activity_title:
-        activity_cell = f"`{activity_id}` {activity_title} ({activity_status})"
-    elif activity_title:
-        activity_cell = f"{activity_title} ({activity_status}; unnumbered)"
-    else:
-        activity_cell = progress.NEXT_LESSON_NOT_SELECTED
+    activity_cell = _current_activity_cell(lesson, pause)
+    last_activity = activity.last_completed(data.activity_history)
+    last_activity_title = last_activity["activity_title"] if last_activity else activity.NO_COMPLETED_ACTIVITY
+    last_activity_assessment = activity.assessment_display(last_activity)
+    recent_concepts = (
+        "; ".join(last_activity.get("concepts_covered") or [])
+        if last_activity
+        else activity.NO_COMPLETED_ACTIVITY
+    )
+    next_teaching_action = pause.get("next_teaching_action") or next_learning_action(
+        lesson, bool(current_leaf and current_leaf.completed), pause
+    )
 
     parts = [
         "# Copilot session context",
@@ -1798,7 +1823,9 @@ def _render_session_context(data: LoadedCurriculum) -> str:
         "## Current learning position",
         "",
         "Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, "
-        "and `CURRICULUM_PAUSE_STATE.json`. Outstanding exercises come from the pause record.",
+        "`CURRICULUM_PAUSE_STATE.json`, and `CURRICULUM_ACTIVITY_HISTORY.json`. "
+        "Outstanding exercises come from the pause record. Completed unnumbered activities "
+        "come from activity history.",
         "",
         "| Field | Value |",
         "| --- | --- |",
@@ -1807,6 +1834,10 @@ def _render_session_context(data: LoadedCurriculum) -> str:
         f"| **Leaf completion** | {current_status} |",
         f"| **Current subtopic** | {current_subtopic} |",
         f"| **Current learning activity** | {activity_cell} |",
+        f"| **Last completed numbered lesson** | {last_completed_subtopic} |",
+        f"| **Last completed learning activity** | {last_activity_title} |",
+        f"| **Last completed activity assessment** | {last_activity_assessment} |",
+        f"| **Concepts recently demonstrated** | {recent_concepts} |",
         f"| **Current concept** | {progress.current_concept_display(pause)} |",
         f"| **Next official lesson** | {progress.next_official_lesson_display(lesson)} |",
         f"| **Last completed subtopic** | {last_completed_subtopic} |",
@@ -1821,6 +1852,7 @@ def _render_session_context(data: LoadedCurriculum) -> str:
         f"| **Exercises already completed** | {progress.list_display(progress.recorded_list(pause, 'completed_exercises'), empty_label=progress.NONE_RECORDED)} |",
         f"| **Misconceptions requiring reinforcement** | {progress.list_display(progress.recorded_list(pause, 'misconceptions'), empty_label=progress.NONE_RECORDED)} |",
         f"| **Exact pause/resume position** | {_pause_position_cell(pause, lesson)} |",
+        f"| **Next teaching action** | {next_teaching_action} |",
         f"| **Next learning action** | {next_learning_action(lesson, bool(current_leaf and current_leaf.completed), pause)} |",
         "",
         "### Relevant prerequisites",
@@ -1844,6 +1876,10 @@ def _render_session_context(data: LoadedCurriculum) -> str:
         "---",
         "",
         checkpoint.format_pause_section(pause).rstrip(),
+        "",
+        "---",
+        "",
+        activity.format_activity_section(data.activity_history, compact=True).rstrip(),
         "",
         "---",
         "",

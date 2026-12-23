@@ -15,7 +15,7 @@ Preferred workflow: one paste into Copilot, one handoff back into Cursor.
 5. Paste that handoff into Cursor. Cursor validates the checkpoint and imports it with `py scripts/curriculum_retention.py checkpoint`.
 6. Cursor regenerates both contexts. Copy the compact file for the next session.
 
-`COPILOT_SESSION_CONTEXT.md` and `COPILOT_LEARNING_CONTEXT.md` are generated. Neither is an authoritative source. Completion stays in [Curriculum-Master-Index.md](Curriculum-Master-Index.md). Exact lesson position stays in [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json). Pause/resume details stay in [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json). Scores stay in [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md). History stays in [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md).
+`COPILOT_SESSION_CONTEXT.md` and `COPILOT_LEARNING_CONTEXT.md` are generated. Neither is an authoritative source. Completion stays in [Curriculum-Master-Index.md](Curriculum-Master-Index.md). Exact lesson position stays in [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json). Pause/resume details stay in [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json). Completed unnumbered activities stay in [CURRICULUM_ACTIVITY_HISTORY.json](CURRICULUM_ACTIVITY_HISTORY.json). Scores stay in [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md). History stays in [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md).
 
 Generate or refresh the snapshot:
 
@@ -37,6 +37,7 @@ Fetch these via GitHub **raw** URLs (or the same files in a cloned repo). Verify
 | Session state | https://raw.githubusercontent.com/shemaiahCox/learning-plan/main/CURRICULUM_SESSION_STATE.md |
 | Lesson continuation | https://raw.githubusercontent.com/shemaiahCox/learning-plan/main/CURRICULUM_LESSON_STATE.json |
 | Pause context | https://raw.githubusercontent.com/shemaiahCox/learning-plan/main/CURRICULUM_PAUSE_STATE.json |
+| Activity history | https://raw.githubusercontent.com/shemaiahCox/learning-plan/main/CURRICULUM_ACTIVITY_HISTORY.json |
 | Retention tracker | https://raw.githubusercontent.com/shemaiahCox/learning-plan/main/CURRICULUM_RETENTION.md |
 | Master Index | https://raw.githubusercontent.com/shemaiahCox/learning-plan/main/Curriculum-Master-Index.md |
 | Review log | https://raw.githubusercontent.com/shemaiahCox/learning-plan/main/CURRICULUM_REVIEW_LOG.md |
@@ -51,7 +52,7 @@ On disk the Master Index is `Curriculum-Master-Index.md` (kebab-case). Topic IDs
 ## Synchronisation checklist (start of every lesson)
 
 0. Prefer a pasted [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) when it contains the position, lesson, completed leaves, and retention priorities. Use [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md) for the full curriculum and history. Otherwise retrieve the files below.
-1. Retrieve [CURRICULUM_SESSION_STATE.md](CURRICULUM_SESSION_STATE.md), [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json), and [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json) (module position, exact lesson, and pause/resume context).
+1. Retrieve [CURRICULUM_SESSION_STATE.md](CURRICULUM_SESSION_STATE.md), [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json), [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json), and [CURRICULUM_ACTIVITY_HISTORY.json](CURRICULUM_ACTIVITY_HISTORY.json) (module position, exact lesson, pause/resume context, and completed unnumbered activities).
 2. Retrieve [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md) (scoring rules and tracker).
 3. Retrieve [Curriculum-Master-Index.md](Curriculum-Master-Index.md) when you need summaries or tick state.
 4. **Verify** retrieved files mention curriculum topic IDs, learning position, and retention protocol **Option B v2**.
@@ -129,7 +130,23 @@ These rules are permanent. The importer schema in `scripts/curriculum_checkpoint
 11. Preserve the exact next teaching action.
 12. If the schema cannot represent a learning state, report the limitation rather than generating knowingly invalid JSON.
 
-A completed unnumbered activity uses `COMPLETION` without `pause_context`. Cursor then clears the active pause. `pause_context.lesson_id` may be null only on `PAUSE` or `END_OF_SESSION`, and only with `lesson_status` `in_progress`.
+A completed unnumbered activity uses `COMPLETION` without `pause_context`. Include `activity_completion` with the activity title, parent module, concepts demonstrated, and assessment evidence. Cursor stores that record in `CURRICULUM_ACTIVITY_HISTORY.json`, then clears the active pause. `pause_context.lesson_id` may be null only on `PAUSE` or `END_OF_SESSION`, and only with `lesson_status` `in_progress`.
+
+Permanent activity-history rules:
+
+1. Distinguish official lessons from unnumbered activities.
+2. Assess understanding before completing an activity.
+3. Record completed unnumbered activities separately.
+4. Preserve concepts demonstrated and assessment evidence.
+5. Never invent official lesson IDs.
+6. Never change Master Index completion ticks without verified completion evidence.
+7. Generate one consolidated JSON checkpoint.
+8. Use the exact importer schema.
+9. Preserve historical learning activity records.
+10. Do not repeat completed activities unnecessarily.
+11. Continue spaced repetition using the existing retention protocol.
+12. Preserve exact pause and resume positions.
+13. Never fabricate historical assessments.
 
 ## Automatic checkpoint triggers
 

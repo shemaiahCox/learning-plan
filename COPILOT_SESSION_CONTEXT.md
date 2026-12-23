@@ -3,8 +3,8 @@
 > **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.
 > Preferred paste for a new Microsoft 365 Copilot conversation. The full audit snapshot remains `COPILOT_LEARNING_CONTEXT.md`.
 
-**Generated at:** 2026-12-23 15:11:38 UTC  
-**Source fingerprint:** `21d4a1e34bf5e1c3087f6f09bb1df9f81d17df44783736778a76e93f6b8c5654`  
+**Generated at:** 2026-12-23 15:31:34 UTC  
+**Source fingerprint:** `1fb4f0d6efc916978a8fa599d80ed393dfbc632da4a59272603e0ad3aef6f24b`  
 **Retention protocol version:** Option B v2
 
 ---
@@ -124,7 +124,7 @@ A completed sublesson does not complete the parent Master Index leaf.
 
 ## Current learning position
 
-Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, and `CURRICULUM_PAUSE_STATE.json`. Outstanding exercises come from the pause record.
+Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, `CURRICULUM_PAUSE_STATE.json`, and `CURRICULUM_ACTIVITY_HISTORY.json`. Outstanding exercises come from the pause record. Completed unnumbered activities come from activity history.
 
 | Field | Value |
 | --- | --- |
@@ -132,7 +132,11 @@ Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, and `
 | **Current Master Index leaf** | `1.6.3` Classes |
 | **Leaf completion** | not complete |
 | **Current subtopic** | Next lesson not selected |
-| **Current learning activity** | Next lesson not selected |
+| **Current learning activity** | None active |
+| **Last completed numbered lesson** | `1.6.3.6` Class Inheritance Using extends |
+| **Last completed learning activity** | Static Methods and Static Properties |
+| **Last completed activity assessment** | 6/6 (Strong) |
+| **Concepts recently demonstrated** | Static properties; Static methods; Calling static methods from instance methods; Static method inheritance; Static method overriding; Using super inside static methods; this binding in inherited static methods; Constructor versus instance prototype inheritance |
 | **Current concept** | Not applicable |
 | **Next official lesson** | Next lesson not selected |
 | **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
@@ -147,6 +151,7 @@ Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, and `
 | **Exercises already completed** | None recorded |
 | **Misconceptions requiring reinforcement** | None recorded |
 | **Exact pause/resume position** | No active pause. Last recorded lesson `1.6.3.6` Class Inheritance Using extends (completed). |
+| **Next teaching action** | Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
 | **Next learning action** | Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
 
 ### Relevant prerequisites
@@ -214,6 +219,23 @@ _None recorded._
 ### Assessment evidence already collected
 
 _None recorded._
+
+---
+
+## Learning activity history
+
+Generated from `CURRICULUM_ACTIVITY_HISTORY.json`. Completed unnumbered activities are stored separately from official numbered lessons, active pause state, and retention scores. Internal activity IDs are not official lesson IDs.
+
+| Field | Value |
+| --- | --- |
+| **Last completed learning activity** | Static Methods and Static Properties |
+| **Last completed activity date** | 2026-12-23 |
+| **Last completed activity assessment** | 6/6 (Strong) |
+| **Concepts recently demonstrated** | Static properties; Static methods; Calling static methods from instance methods; Static method inheritance; Static method overriding; Using super inside static methods; this binding in inherited static methods; Constructor versus instance prototype inheritance |
+
+### Recently completed learning activities
+
+- Static Methods and Static Properties — `1.6.3` Classes — 2026-12-23 — 6/6 (Strong)
 
 ---
 
@@ -412,7 +434,7 @@ A newly completed leaf may be assessed only after its checkbox is `[x]` and `syn
 
 ## Option B v2: Checkpoint JSON Schema and Validation Rules
 
-The checkpoint importer in `scripts/curriculum_checkpoint.py` is the authoritative schema. Use only the field names below. Dashboard labels such as Outstanding exercises are display text, not JSON keys. Do not emit `outstanding_exercises`, `misconceptions_requiring_reinforcement`, `current_concept`.
+The checkpoint importer in `scripts/curriculum_checkpoint.py` is the authoritative schema. Use only the field names below. Dashboard labels such as Outstanding exercises are display text for pause lists. Do not emit `misconceptions_requiring_reinforcement`, `current_concept`. Completed unnumbered activities use optional `activity_completion`.
 
 ### A. Supported checkpoint types
 
@@ -421,7 +443,7 @@ The checkpoint importer in `scripts/curriculum_checkpoint.py` is the authoritati
 ### B. Required and optional top-level fields
 
 - Required: `checkpoint_type`, `completion`, `assessments`, `lesson_progress`
-- Optional: `pause_context`, `pending_after_sync`
+- Optional: `pause_context`, `pending_after_sync`, `activity_completion`
 - Any other top-level field is rejected.
 
 ### C. Required and optional nested fields
@@ -432,13 +454,16 @@ The checkpoint importer in `scripts/curriculum_checkpoint.py` is the authoritati
 - `lesson_progress` fields: `last_lesson_id`, `last_lesson_status`, `last_lesson_title`, `last_session_date`, `module_id`, `next_lesson_id`, `next_lesson_status`, `next_lesson_title`. All of these keys are required.
 - `pause_context` required: `assessment_evidence`, `concepts_covered`, `lesson_id`, `lesson_status`, `lesson_title`, `misconceptions`, `module_id`, `next_teaching_action`, `unanswered_exercises`.
 - `pause_context` optional: `completed_exercises`, `last_completed_lesson_id`, `last_completed_lesson_title`, `last_session_date`, `module_title`.
+- `activity_completion` required fields: `activity_title`, `parent_module_id`, `completion_date`, `completion_status`, `concepts_covered`, `assessment_evidence`.
+- `activity_completion` optional fields: `recall`, `technical_reasoning`, `practical_application`, `outstanding_exercises`, `misconceptions`.
 
 ### D. Exact supported field names
 
-- Use `unanswered_exercises`, not Outstanding exercises.
+- Use `unanswered_exercises` in `pause_context`, not Outstanding exercises.
 - Use `misconceptions`, not Misconceptions requiring reinforcement.
 - Use `assessment_evidence` for observed answers already collected.
 - Use `concepts_covered`, `completed_exercises`, and `next_teaching_action`.
+- Use `activity_completion` for a completed unnumbered activity. Do not put that record in `pause_context`.
 
 ### E. Allowed values and data types
 
@@ -456,6 +481,8 @@ The checkpoint importer in `scripts/curriculum_checkpoint.py` is the authoritati
 - `REVIEW` must keep `mark_complete` false and must include at least one assessment.
 - `END_OF_SESSION` requires `pause_context` when `last_lesson_status` is `in_progress`.
 - `COMPLETION` may omit `pause_context`. A completed numbered subtopic does not tick the parent leaf.
+- `activity_completion` is allowed only on `COMPLETION`. `parent_module_id` must match `lesson_progress.module_id`.
+- `activity_completion.activity_title` must not be an official lesson ID.
 - `pending_after_sync` is allowed only with a justified leaf completion.
 
 ### G. Unnumbered learning activities
@@ -464,6 +491,8 @@ The checkpoint importer in `scripts/curriculum_checkpoint.py` is the authoritati
 - When `lesson_id` is null, `lesson_status` must be `in_progress` and `lesson_title` is the activity title.
 - Null `lesson_id` also requires `next_lesson_id` null and `next_lesson_status` `not_determined`.
 - A completed unnumbered activity uses `COMPLETION` without `pause_context`. Do not invent an official ID.
+- Include `activity_completion` when completing an unnumbered activity so the title and evidence can be stored.
+- If `activity_completion` is omitted, the importer may recover the title from an active unnumbered pause. It must not infer a title from the parent module ID alone.
 
 ### H. Preserving existing lesson progress
 
@@ -474,6 +503,8 @@ The checkpoint importer in `scripts/curriculum_checkpoint.py` is the authoritati
 ### I. Clearing completed pause states
 
 - A `COMPLETION` checkpoint with `last_lesson_status` `completed` and no `pause_context` clears the active pause.
+- Completed unnumbered activity evidence is written to `CURRICULUM_ACTIVITY_HISTORY.json` before the pause is cleared.
+- If activity-history persistence fails, the active pause is left unchanged.
 - `REVIEW` leaves the existing pause record unchanged.
 - `PAUSE` and unfinished `END_OF_SESSION` keep the pause active.
 
@@ -498,7 +529,7 @@ The checkpoint importer in `scripts/curriculum_checkpoint.py` is the authoritati
 
 ### Checkpoint-specific rules
 
-- `COMPLETION`: use after assessed completion of a numbered subtopic, unnumbered activity, or whole leaf. Keep `mark_complete` false unless the whole leaf was demonstrated. Preserve the last numbered lesson. Omit `pause_context` for a completed unnumbered activity so the importer can clear the pause.
+- `COMPLETION`: use after assessed completion of a numbered subtopic, unnumbered activity, or whole leaf. Keep `mark_complete` false unless the whole leaf was demonstrated. Preserve the last numbered lesson. Omit `pause_context` for a completed unnumbered activity and include `activity_completion` so the importer can store the activity and then clear the pause.
 - `PAUSE`: use for Pause or Stop. Preserve unanswered exercises, misconceptions, assessment evidence, and the exact next teaching action with the importer field names.
 - `REVIEW`: record only tested dimensions. Do not change completion ticks or historical review records.
 - `END_OF_SESSION`: preserve the final position and outstanding work. Do not mark unfinished work complete.
@@ -563,6 +594,23 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
     "next_lesson_title": null,
     "next_lesson_status": "not_determined",
     "last_session_date": "2026-12-23"
+  },
+  "activity_completion": {
+    "activity_title": "Illustrative unnumbered activity",
+    "parent_module_id": "1.6.3",
+    "completion_date": "2026-12-23",
+    "completion_status": "completed",
+    "concepts_covered": [
+      "Illustrative concept demonstrated"
+    ],
+    "assessment_evidence": [
+      "Illustrative observed answer. Do not import this example."
+    ],
+    "recall": 2,
+    "technical_reasoning": 2,
+    "practical_application": 2,
+    "outstanding_exercises": [],
+    "misconceptions": []
   }
 }
 ```

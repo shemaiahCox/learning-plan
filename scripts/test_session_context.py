@@ -165,7 +165,9 @@ class CompactContextLiveTests(unittest.TestCase):
             "### Pause and resume",
             "### Subtopic completion",
             "| **Current subtopic** | Next lesson not selected |",
-            "| **Current learning activity** | Next lesson not selected |",
+            "| **Current learning activity** | None active |",
+            "| **Last completed learning activity** | Static Methods and Static Properties |",
+            "| **Last completed activity assessment** | 6/6 (Strong) |",
             "| **Current concept** | Not applicable |",
             "| **Next official lesson** | Next lesson not selected |",
             "| **Last pause date** | Not paused |",
@@ -216,6 +218,7 @@ class CompactContextLiveTests(unittest.TestCase):
         self.assertIn("Next lesson not selected", action)
         self.assertIn("Do not invent a lesson ID or title", action)
         self.assertNotIn("1.6.3.7", action)
+        self.assertIn("Static Methods and Static Properties", self.compact)
         self.assertNotIn("Static Methods and Static Properties (in_progress; unnumbered)", self.compact)
 
     def test_full_and_compact_contexts_share_authoritative_position(self) -> None:
