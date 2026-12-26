@@ -138,8 +138,10 @@ def learning_status(
         return "In progress"
     if last_lesson_status == "completed" and not next_lesson_id:
         return "Between subtopics"
-    if next_lesson_id:
+    if next_lesson_id and next_lesson_status == "in_progress":
         return "In progress"
+    if next_lesson_id:
+        return "Between subtopics"
     return "Between subtopics"
 
 
@@ -172,8 +174,9 @@ def current_activity(
     if lesson.last_lesson_status == "in_progress":
         return lesson.last_lesson_id, lesson.last_lesson_title, "in_progress"
     next_id, next_title = recorded_next_lesson(lesson)
-    if next_id and next_title:
-        return next_id, next_title, lesson.next_lesson_status
+    next_status = recorded_next_status(lesson)
+    if next_id and next_title and next_status == "in_progress":
+        return next_id, next_title, next_status
     return None, None, None
 
 
@@ -199,14 +202,20 @@ def next_official_lesson_display(lesson: cr.LessonState) -> str:
         return _id_title(next_id, next_title)
     if lesson.next_lesson_id:
         return _id_title(lesson.next_lesson_id, lesson.next_lesson_title)
+    import curriculum_hierarchy as hierarchy
+
+    blocked = hierarchy.blocked_next_lesson_message(lesson.current_module_id)
+    if blocked:
+        return blocked
     return NEXT_LESSON_NOT_SELECTED
 
 
 def current_subtopic(lesson: cr.LessonState) -> tuple[str | None, str | None]:
     if lesson.last_lesson_status == "in_progress":
         return lesson.last_lesson_id, lesson.last_lesson_title
-    if lesson.next_lesson_id and lesson.next_lesson_title:
-        return lesson.next_lesson_id, lesson.next_lesson_title
+    next_id, next_title = recorded_next_lesson(lesson)
+    if next_id and next_title:
+        return next_id, next_title
     return None, None
 
 
@@ -226,7 +235,26 @@ def last_completed_subtopic(
 def recorded_next_lesson(lesson: cr.LessonState) -> tuple[str | None, str | None]:
     if lesson.next_lesson_id and lesson.next_lesson_title:
         return lesson.next_lesson_id, lesson.next_lesson_title
+    if lesson.last_lesson_status == "in_progress":
+        return None, None
+    import curriculum_hierarchy as hierarchy
+
+    next_id, next_title, _status = hierarchy.next_lesson_from_hierarchy(
+        lesson.current_module_id,
+        last_lesson_status=lesson.last_lesson_status,
+    )
+    if next_id and next_title:
+        return next_id, next_title
     return None, None
+
+
+def recorded_next_status(lesson: cr.LessonState) -> str | None:
+    if lesson.next_lesson_id and lesson.next_lesson_status:
+        return lesson.next_lesson_status
+    next_id, next_title = recorded_next_lesson(lesson)
+    if next_id and next_title:
+        return "not_started"
+    return lesson.next_lesson_status
 
 
 def current_subtopic_display(
@@ -255,6 +283,11 @@ def current_subtopic_display(
     next_id, next_title = recorded_next_lesson(lesson)
     if next_id and next_title:
         return _id_title(next_id, next_title)
+    import curriculum_hierarchy as hierarchy
+
+    blocked = hierarchy.blocked_next_lesson_message(lesson.current_module_id)
+    if blocked:
+        return blocked
     if lesson.last_lesson_status == "completed" and not lesson.next_lesson_id:
         return NEXT_LESSON_NOT_SELECTED
     return NOT_DETERMINED
@@ -302,6 +335,12 @@ def next_learning_action(lesson: cr.LessonState, pause: dict[str, Any], leaf_com
     if not leaf_complete:
         import curriculum_hierarchy as hierarchy
 
+        blocked = hierarchy.blocked_next_lesson_message(lesson.current_module_id)
+        if blocked:
+            return (
+                f"{blocked} Preserve the current learning position. "
+                "Do not skip to a later lesson and do not invent a lesson ID or title."
+            )
         pending = hierarchy.parent_pending_message(lesson.current_module_id)
         base = (
             f"Stay inside `{lesson.current_module_id}` {lesson.current_module_title}. "
@@ -361,8 +400,9 @@ def resume_lesson_status(lesson: cr.LessonState, pause: dict[str, Any]) -> str |
     if lesson.last_lesson_status == "in_progress":
         return "in_progress"
     next_id, next_title = recorded_next_lesson(lesson)
-    if next_id and next_title and lesson.next_lesson_status:
-        return lesson.next_lesson_status
+    next_status = recorded_next_status(lesson)
+    if next_id and next_title and next_status:
+        return next_status
     if lesson.last_lesson_status:
         return lesson.last_lesson_status
     return None
@@ -378,12 +418,13 @@ def build_resume_context(
 ) -> dict[str, Any]:
     topic_id, topic_title = selected_topic(lesson, pause)
     next_id, next_title = recorded_next_lesson(lesson)
+    _activity_id, activity_title, activity_status = current_activity(lesson, pause)
     return {
         "current_module_id": lesson.current_module_id,
         "current_module_title": lesson.current_module_title,
         "selected_topic_id": topic_id,
         "selected_topic_title": topic_title,
-        "current_activity_title": topic_title,
+        "current_activity_title": activity_title if activity_status == "in_progress" else None,
         "current_concept": current_concept_display(pause),
         "lesson_status": resume_lesson_status(lesson, pause),
         "learning_status": status,
@@ -446,6 +487,25 @@ def build_resume_prompt(resume: dict[str, Any]) -> str:
         lines.append(f"Current module: {module_label}.")
     if topic_selected:
         lines.append(f"Selected topic: {_plain_id_title(topic_id, topic_title)}.")
+        if resume.get("lesson_status") == "not_started":
+            if not resume.get("paused"):
+                lines.append("Current learning activity: None active.")
+            last_label = _plain_id_title(
+                resume.get("last_completed_lesson_id"),
+                resume.get("last_completed_lesson_title"),
+            )
+            if last_label:
+                lines.append(f"Last completed numbered lesson: {last_label}.")
+            if resume.get("last_completed_activity_title"):
+                lines.append(
+                    f"Last completed learning activity: {resume['last_completed_activity_title']}."
+                )
+                lines.append("The previous activity is complete.")
+            if not resume.get("paused"):
+                lines.append("There is no active pause.")
+            next_label = _plain_id_title(resume.get("next_lesson_id"), resume.get("next_lesson_title"))
+            if next_label:
+                lines.append(f"Next official lesson: {next_label} (not_started).")
     elif unnumbered:
         lines.append(f"Current activity: {activity_title}.")
         if resume.get("current_concept") and resume.get("current_concept") not in {
@@ -476,8 +536,12 @@ def build_resume_prompt(resume: dict[str, Any]) -> str:
             lines.append("The previous activity is complete.")
         if not resume.get("paused"):
             lines.append("There is no active pause.")
-        lines.append("The next official lesson has not been selected.")
-        lines.append("Do not invent a lesson ID or title.")
+        next_label = _plain_id_title(resume.get("next_lesson_id"), resume.get("next_lesson_title"))
+        if next_label:
+            lines.append(f"Next official lesson: {next_label} (not_started).")
+        else:
+            lines.append("The next official lesson has not been selected.")
+            lines.append("Do not invent a lesson ID or title.")
 
     if resume.get("lesson_status"):
         lines.append(f"Lesson status: {resume['lesson_status']}.")
@@ -548,8 +612,8 @@ def build_progress() -> dict[str, Any]:
         leaf_complete=leaf_complete,
         last_lesson_id=lesson.last_lesson_id,
         last_lesson_status=lesson.last_lesson_status,
-        next_lesson_id=lesson.next_lesson_id,
-        next_lesson_status=lesson.next_lesson_status,
+        next_lesson_id=recorded_next_lesson(lesson)[0],
+        next_lesson_status=recorded_next_status(lesson),
     )
     last_pause_date = pause.get("paused_at") if pause.get("paused") else None
     last_session = pause.get("last_session_date") or lesson.last_session_date
@@ -614,8 +678,8 @@ def build_progress() -> dict[str, Any]:
         "misconceptions": misconceptions or [],
         "misconceptions_display": list_display(misconceptions, empty_label=NONE_RECORDED),
         "next_learning_action": next_learning_action(lesson, pause, leaf_complete),
-        "next_lesson_id": lesson.next_lesson_id,
-        "next_lesson_title": lesson.next_lesson_title,
+        "next_lesson_id": recorded_next_lesson(lesson)[0],
+        "next_lesson_title": recorded_next_lesson(lesson)[1],
         "last_session_date": last_session,
         "completed_leaf_count": len(completed),
         "official_subtopics": hierarchy_subtopics(current_id),

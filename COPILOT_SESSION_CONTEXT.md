@@ -3,8 +3,8 @@
 > **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.
 > Preferred paste for a new Microsoft 365 Copilot conversation. The full audit snapshot remains `COPILOT_LEARNING_CONTEXT.md`.
 
-**Generated at:** 2026-12-26 20:43:12 UTC  
-**Source fingerprint:** `0571fd3865df1835f043ca0aff81ea5e61f22da45bed63b6cfca1d4b5cfa6fda`  
+**Generated at:** 2026-12-26 21:48:59 UTC  
+**Source fingerprint:** `5c7e6e7c1fd2404bbd35b3f912155b6991bd68aad46cd9954da21f6924bf0c55`  
 **Retention protocol version:** Option B v2
 
 ---
@@ -60,7 +60,7 @@ A total of 0–6 exists only when all three dimensions are scored in the same re
 - A completed subtopic does not complete the parent Master Index leaf.
 - Mark the parent leaf complete only when every recorded official subtopic is complete, overall understanding has been demonstrated, supporting assessment evidence exists, and the completion checkpoint passes validation.
 - Official numbered subtopics belong in `Curriculum-Master-Index.md` beneath their parent leaf. Do not invent missing historical subtopics.
-- After a successful import, the next official lesson is the next incomplete recorded subtopic of the current leaf. If none is recorded, leave `next_lesson_id` null and `next_lesson_status` `not_determined`.
+- After a successful import, the next official lesson is the next incomplete official subtopic of the current leaf whose REQUIRED prerequisites are satisfied. If that lesson is blocked, keep the current position and report the unmet REQUIRED prerequisite. If none is recorded, leave `next_lesson_id` null and `next_lesson_status` `not_determined`.
 - If every recorded subtopic is complete and the parent leaf is still incomplete, report: All recorded subtopics completed. Parent leaf assessment pending. Do not advance to the next parent leaf.
 - If the next subtopic ID or title is not recorded, check verified curriculum records first. Use an existing recorded next lesson if one is present. Otherwise leave the official next lesson ID null. You may propose an appropriate next topic from verified material, or ask Shemaiah. Do not invent an ID or title. Persist the next lesson only after it is verified and selected.
 
@@ -71,7 +71,7 @@ A total of 0–6 exists only when all three dimensions are scored in the same re
 - Record `concepts_covered`, `completed_exercises`, `unanswered_exercises`, `misconceptions`, `next_teaching_action`, `last_session_date`, and `assessment_evidence`. Dashboard labels are not JSON field names.
 - If no subtopic has started, preserve the last completed subtopic and leave the next subtopic `not_determined`.
 - An unnumbered activity may set `pause_context.lesson_id` to null and keep the activity title in `pause_context.lesson_title` with `lesson_status` `in_progress`. Do not invent an official ID for that activity.
-- Keep `last_lesson_id` as the last completed official subtopic. Leave `next_lesson_id` null until an official next lesson is verified and selected.
+- Keep `last_lesson_id` as the last completed official subtopic. Use the verified official next lesson from the Master Index when one is recorded and eligible. Leave `next_lesson_id` null only when no official next lesson is determined.
 - Do not mark incomplete topics as completed. An unnumbered activity does not complete the parent Master Index leaf.
 - On resume, continue the unfinished subtopic when `last_lesson_status` is `in_progress`, or the unnumbered activity recorded in pause context, using the recorded concepts, exercises, and next teaching action.
 - When the last subtopic is `completed` and the next subtopic is `not_determined`, state where learning stopped and determine the next action without inventing an ID.
@@ -135,20 +135,20 @@ Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, `CURR
 | **Current Master Index leaf** | `1.6.3` Classes |
 | **Leaf completion** | not complete |
 | **Parent completion status** | not complete |
-| **Current subtopic** | Next lesson not selected |
-| **Current in-progress subtopic** | Next lesson not selected |
+| **Current subtopic** | `1.6.3.7` Class declarations and constructors |
+| **Current in-progress subtopic** | None active |
 | **Current learning activity** | None active |
 | **Last completed numbered lesson** | `1.6.3.6` Class Inheritance Using extends |
 | **Last completed learning activity** | Getters, Setters and Private Fields |
 | **Last completed activity assessment** | 6/6 (Strong) |
 | **Concepts recently demonstrated** | Getter syntax and property-style access; Setter syntax and validation; Private class fields using #; Backing properties and direct property access; Avoiding recursive setter invocation |
 | **Current concept** | Not applicable |
-| **Next official lesson** | Next lesson not selected |
+| **Next official lesson** | `1.6.3.7` Class declarations and constructors |
 | **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
 | **Pause status** | Not paused |
 | **Last completed leaf** | `1.6.2` Constructors |
 | **Completed leaves** | 10 |
-| **Exact stop point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-26. Next subtopic: Next lesson not selected. |
+| **Exact stop point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-26. Next subtopic: `1.6.3.7` Class declarations and constructors. |
 | **Last pause date** | Not paused |
 | **Last recorded session date** | 2026-12-26 |
 | **Outstanding exercises** | None recorded |
@@ -156,15 +156,16 @@ Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, `CURR
 | **Exercises already completed** | None recorded |
 | **Misconceptions requiring reinforcement** | None recorded |
 | **Exact pause/resume position** | No active pause. Last recorded lesson `1.6.3.6` Class Inheritance Using extends (completed). |
-| **Next teaching action** | All recorded subtopics completed. Parent leaf assessment pending. Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
-| **Next learning action** | All recorded subtopics completed. Parent leaf assessment pending. Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
+| **Next teaching action** | Resume `1.6.3.7` Class declarations and constructors (not_started). |
+| **Next learning action** | Resume `1.6.3.7` Class declarations and constructors (not_started). |
 
 ### Relevant prerequisites
 
 - Last completed module: `1.6.2` Constructors
 - Previous leaf in Master Index order: `1.6.2` Constructors
 - Parent grouping: `1.6` is a grouping ID, not an assessable leaf.
-- The Master Index does not list a separate prerequisite graph; use file order and the last completed module.
+- REQUIRED prerequisites block progression. RECOMMENDED and PREVIEW references do not.
+- A REQUIRED parent-leaf reference means that leaf must be complete. A REQUIRED subtopic reference means only that subtopic must be complete.
 
 ---
 
@@ -260,8 +261,15 @@ Parent leaf status: incomplete.
 | Status | Subtopic | Title |
 | :---: | --- | --- |
 | [x] | `1.6.3.6` | Class Inheritance Using extends |
+| [ ] | `1.6.3.7` | Class declarations and constructors |
+| [ ] | `1.6.3.8` | Instance methods and public fields |
+| [ ] | `1.6.3.9` | Getters, setters, and private fields |
+| [ ] | `1.6.3.10` | Static methods and static properties |
+| [ ] | `1.6.3.11` | Method overriding and super |
 
-All recorded subtopics completed. Parent leaf assessment pending.
+Reserved historical IDs `1.6.3.1`–`1.6.3.5` remain unused. They have no verified titles or completion and are not official rows.
+
+Existing unnumbered activity evidence may support abbreviated teaching and targeted assessment for `1.6.3.7`–`1.6.3.11`. It does not complete those numbered lessons. Official completion requires demonstrated coverage and a valid COMPLETION checkpoint.
 
 ---
 
@@ -423,7 +431,7 @@ Use this when Shemaiah says `Pause` or `Stop`.
 - Include `pause_context` with `concepts_covered`, `unanswered_exercises`, `misconceptions`, `next_teaching_action`, and `assessment_evidence`.
 - If the current activity has no verified official lesson ID, set `pause_context.lesson_id` to null, keep the activity title in `pause_context.lesson_title`, and set `lesson_status` to `in_progress`. Do not invent an ID.
 - For a completed unnumbered activity, emit `COMPLETION` without `pause_context`. Do not invent an official lesson ID.
-- Keep `last_lesson_id` as the last completed official subtopic. Leave `next_lesson_id` null and `next_lesson_status` as `not_determined` until an official next lesson is verified.
+- Keep `last_lesson_id` as the last completed official subtopic. Use the verified official next lesson from the Master Index when one is recorded and eligible.
 - If no subtopic has started, preserve the last completed subtopic and leave the next subtopic `not_determined`.
 - If the next subtopic is unknown, set `next_lesson_id` and `next_lesson_title` to null and `next_lesson_status` to `not_determined`.
 - If no retention question was scored, use `"assessments": []`.

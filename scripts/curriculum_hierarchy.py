@@ -154,18 +154,74 @@ def official_titles(text: str | None = None) -> dict[str, str]:
     return titles
 
 
+def _excluded_non_official_ids() -> set[str]:
+    try:
+        import curriculum_prerequisites as prereq
+
+        spec = prereq.load_spec()
+        return prereq.reserved_ids(spec) | prereq.reference_ids(spec)
+    except Exception:
+        return {"1.6.3.1", "1.6.3.2", "1.6.3.3", "1.6.3.4", "1.6.3.5"}
+
+
+def official_subtopics_for_leaf(
+    leaf_id: str,
+    text: str | None = None,
+) -> list[dict[str, Any]]:
+    excluded = _excluded_non_official_ids()
+    return [
+        item
+        for item in subtopics_for_leaf(leaf_id, text)
+        if item["topic_id"] not in excluded
+    ]
+
+
 def next_incomplete_subtopic(
     leaf_id: str,
     text: str | None = None,
 ) -> dict[str, Any] | None:
-    for item in subtopics_for_leaf(leaf_id, text):
+    """Return the first incomplete official subtopic in numeric order.
+
+    Does not skip a blocked lesson to select a later one.
+    """
+    for item in official_subtopics_for_leaf(leaf_id, text):
         if not item["completed"]:
             return item
     return None
 
 
+def next_lesson_blockers(
+    leaf_id: str,
+    text: str | None = None,
+) -> list[str]:
+    nxt = next_incomplete_subtopic(leaf_id, text)
+    if nxt is None:
+        return []
+    try:
+        import curriculum_prerequisites as prereq
+
+        return prereq.unmet_required(str(nxt["topic_id"]), text=text)
+    except Exception:
+        return []
+
+
+def blocked_next_lesson_message(
+    leaf_id: str,
+    text: str | None = None,
+) -> str | None:
+    nxt = next_incomplete_subtopic(leaf_id, text)
+    blockers = next_lesson_blockers(leaf_id, text)
+    if nxt is None or not blockers:
+        return None
+    missing = ", ".join(f"`{item}`" for item in blockers)
+    return (
+        f"Next official lesson `{nxt['topic_id']}` {nxt['title']} is blocked. "
+        f"Unmet REQUIRED prerequisites: {missing}."
+    )
+
+
 def all_recorded_subtopics_complete(leaf_id: str, text: str | None = None) -> bool:
-    items = subtopics_for_leaf(leaf_id, text)
+    items = official_subtopics_for_leaf(leaf_id, text)
     return bool(items) and all(item["completed"] for item in items)
 
 
@@ -177,7 +233,7 @@ def parent_completion_errors(
 ) -> list[str]:
     """Return why a parent leaf cannot be marked complete. Empty means allowed."""
     errors: list[str] = []
-    items = subtopics_for_leaf(leaf_id, text)
+    items = official_subtopics_for_leaf(leaf_id, text)
     incomplete = [item for item in items if not item["completed"]]
     if incomplete:
         missing = ", ".join(f"`{item['topic_id']}`" for item in incomplete)
@@ -198,11 +254,17 @@ def next_lesson_from_hierarchy(
     last_lesson_status: str | None = None,
     text: str | None = None,
 ) -> tuple[str | None, str | None, str]:
-    """Return verified next official subtopic, or null/not_determined."""
+    """Return verified next official subtopic, or null/not_determined.
+
+    If the next incomplete official lesson is blocked by REQUIRED prerequisites,
+    do not skip ahead to a later lesson.
+    """
     if last_lesson_status == "in_progress":
         return None, None, "not_determined"
     nxt = next_incomplete_subtopic(module_id, text)
     if nxt is None:
+        return None, None, "not_determined"
+    if next_lesson_blockers(module_id, text):
         return None, None, "not_determined"
     return str(nxt["topic_id"]), str(nxt["title"]), "not_started"
 
@@ -253,7 +315,7 @@ def format_subtopic_section(leaf_id: str | None = None, text: str | None = None)
     for current_id in leaf_ids:
         if current_id not in leaves:
             continue
-        items = subtopics_for_leaf(current_id, text)
+        items = official_subtopics_for_leaf(current_id, text)
         if not items:
             continue
         rendered = True
@@ -273,6 +335,23 @@ def format_subtopic_section(leaf_id: str | None = None, text: str | None = None)
         if pending:
             lines.append("")
             lines.append(pending)
+        blocked = blocked_next_lesson_message(current_id, text)
+        if blocked:
+            lines.append("")
+            lines.append(blocked)
+        if current_id == "1.6.3":
+            lines.append("")
+            lines.append(
+                "Reserved historical IDs `1.6.3.1`–`1.6.3.5` remain unused. "
+                "They have no verified titles or completion and are not official rows."
+            )
+            lines.append("")
+            lines.append(
+                "Existing unnumbered activity evidence may support abbreviated teaching "
+                "and targeted assessment for `1.6.3.7`–`1.6.3.11`. It does not complete "
+                "those numbered lessons. Official completion requires demonstrated coverage "
+                "and a valid COMPLETION checkpoint."
+            )
         lines.append("")
     if not rendered:
         lines.append("_No official numbered subtopics are recorded for this leaf._")

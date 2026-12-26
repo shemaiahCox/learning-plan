@@ -266,6 +266,18 @@ py scripts/curriculum_retention.py checkpoint checkpoint.json
 
 ---
 
+## Stage 1 official Classes lessons
+
+Official remaining Classes lessons are `1.6.3.7`–`1.6.3.11`. `1.6.3.6` remains the last verified completed numbered lesson until a later lesson is completed. Reserved IDs `1.6.3.1`–`1.6.3.5` stay unused.
+
+Existing unnumbered activity evidence may support abbreviated teaching and targeted assessment. It does not complete a numbered lesson. Record official completion only after demonstrated coverage and a valid COMPLETION checkpoint.
+
+REQUIRED prerequisites block the next official lesson. RECOMMENDED and PREVIEW references do not. If the next incomplete lesson is blocked, keep the current position and report the unmet REQUIRED prerequisite. Do not skip to a later lesson.
+
+`CURRICULUM_LESSON_STATE.json` stores the last imported checkpoint. Its `next_lesson_id` may remain null until a later import refreshes it. Generated contexts display the derived next official lesson from the Master Index and prerequisite validator. Do not rewrite stored checkpoint history merely to match that derived display.
+
+---
+
 ## Related automation
 
 - [`.cursor/rules/curriculum-retention.mdc`](.cursor/rules/curriculum-retention.mdc) — Cursor agent retention and session sync.

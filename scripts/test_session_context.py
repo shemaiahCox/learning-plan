@@ -85,7 +85,7 @@ class CompactContextLiveTests(unittest.TestCase):
         self.assertEqual(_topic_ids(orientation), ["1.6.4", "2.1", "2.2"])
         self.assertNotIn("`11.18`", self.compact)
         self.assertIn("`11.18`", self.full)
-        self.assertNotIn("1.6.3.7", self.compact)
+        self.assertIn("`1.6.3.7` Class declarations and constructors", self.compact)
 
     def test_retention_priority_order_and_actionable_topics(self) -> None:
         headings = [
@@ -170,12 +170,12 @@ class CompactContextLiveTests(unittest.TestCase):
             "After each subtopic, emit a JSON checkpoint automatically.",
             "### Pause and resume",
             "### Subtopic completion",
-            "| **Current subtopic** | Next lesson not selected |",
+            "| **Current subtopic** | `1.6.3.7` Class declarations and constructors |",
             "| **Current learning activity** | None active |",
             "| **Last completed learning activity** |",
             "| **Last completed activity assessment** | 6/6 (Strong) |",
             "| **Current concept** | Not applicable |",
-            "| **Next official lesson** | Next lesson not selected |",
+            "| **Next official lesson** | `1.6.3.7` Class declarations and constructors |",
             "| **Last pause date** | Not paused |",
             "| **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |",
             "| **Exact stop point** |",
@@ -195,7 +195,7 @@ class CompactContextLiveTests(unittest.TestCase):
             "`Review`: start spaced-repetition questions",
             "`Complete a subtopic`: generate a `COMPLETION` checkpoint only after demonstrated understanding",
             "Session ended: generate an `END_OF_SESSION` checkpoint.",
-            "Do not invent a lesson ID or title",
+            "Do not invent an ID or title",
             "## Assessment context",
             "### Latest assessment results",
             "recall 2",
@@ -219,11 +219,10 @@ class CompactContextLiveTests(unittest.TestCase):
         for token in required:
             self.assertIn(token, self.compact)
         self.assertNotIn("See CURRICULUM_TUTOR_PROTOCOL.md for the teaching rules", self.compact)
-        self.assertIn("| **Next official lesson** | Next lesson not selected |", self.compact)
+        self.assertIn("| **Next official lesson** | `1.6.3.7` Class declarations and constructors |", self.compact)
         action = self.compact.split("| **Next learning action** |", 1)[1].split("|", 1)[0]
-        self.assertIn("Next lesson not selected", action)
-        self.assertIn("Do not invent a lesson ID or title", action)
-        self.assertNotIn("1.6.3.7", action)
+        self.assertIn("1.6.3.7", action)
+        self.assertIn("Class declarations and constructors", action)
         history = json.loads((REPO / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8"))
         latest = activity.last_completed(history)
         self.assertIsNotNone(latest)

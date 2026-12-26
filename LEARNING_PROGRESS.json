@@ -1,12 +1,12 @@
 {
   "current_module_id": "1.6.3",
   "current_module_title": "Classes",
-  "current_subtopic_id": null,
-  "current_subtopic_title": null,
-  "current_subtopic_display": "Next lesson not selected",
+  "current_subtopic_id": "1.6.3.7",
+  "current_subtopic_title": "Class declarations and constructors",
+  "current_subtopic_display": "`1.6.3.7` Class declarations and constructors",
   "current_activity_title": null,
   "current_activity_display": "None active",
-  "current_activity_status": "completed",
+  "current_activity_status": "not_started",
   "last_completed_activity_title": "Getters, Setters and Private Fields",
   "last_completed_activity_date": "2026-12-26",
   "last_completed_activity_assessment": "6/6 (Strong)",
@@ -102,7 +102,7 @@
     }
   ],
   "current_concept": "Not applicable",
-  "next_official_lesson_display": "Next lesson not selected",
+  "next_official_lesson_display": "`1.6.3.7` Class declarations and constructors",
   "pause_status": "Not paused",
   "last_completed_subtopic_id": "1.6.3.6",
   "last_completed_subtopic_title": "Class Inheritance Using extends",
@@ -111,7 +111,7 @@
   "last_completed_leaf_title": "Constructors",
   "leaf_complete": false,
   "status": "Between subtopics",
-  "stop_point": "Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-26. Next subtopic: Next lesson not selected.",
+  "stop_point": "Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-26. Next subtopic: `1.6.3.7` Class declarations and constructors.",
   "last_pause_date": null,
   "last_pause_date_display": "Not paused",
   "concepts_covered": [],
@@ -121,9 +121,9 @@
   "outstanding_exercises_display": "None recorded",
   "misconceptions": [],
   "misconceptions_display": "None recorded",
-  "next_learning_action": "All recorded subtopics completed. Parent leaf assessment pending. Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title.",
-  "next_lesson_id": null,
-  "next_lesson_title": null,
+  "next_learning_action": "Resume `1.6.3.7` Class declarations and constructors.",
+  "next_lesson_id": "1.6.3.7",
+  "next_lesson_title": "Class declarations and constructors",
   "last_session_date": "2026-12-26",
   "completed_leaf_count": 10,
   "official_subtopics": [
@@ -134,24 +134,64 @@
       "order": 1,
       "completed": true,
       "summary": "Class inheritance uses `extends`."
+    },
+    {
+      "topic_id": "1.6.3.7",
+      "title": "Class declarations and constructors",
+      "parent_id": "1.6.3",
+      "order": 2,
+      "completed": false,
+      "summary": "—"
+    },
+    {
+      "topic_id": "1.6.3.8",
+      "title": "Instance methods and public fields",
+      "parent_id": "1.6.3",
+      "order": 3,
+      "completed": false,
+      "summary": "—"
+    },
+    {
+      "topic_id": "1.6.3.9",
+      "title": "Getters, setters, and private fields",
+      "parent_id": "1.6.3",
+      "order": 4,
+      "completed": false,
+      "summary": "—"
+    },
+    {
+      "topic_id": "1.6.3.10",
+      "title": "Static methods and static properties",
+      "parent_id": "1.6.3",
+      "order": 5,
+      "completed": false,
+      "summary": "—"
+    },
+    {
+      "topic_id": "1.6.3.11",
+      "title": "Method overriding and super",
+      "parent_id": "1.6.3",
+      "order": 6,
+      "completed": false,
+      "summary": "—"
     }
   ],
-  "parent_pending_message": "All recorded subtopics completed. Parent leaf assessment pending.",
+  "parent_pending_message": null,
   "resume_context": {
     "current_module_id": "1.6.3",
     "current_module_title": "Classes",
-    "selected_topic_id": null,
-    "selected_topic_title": null,
+    "selected_topic_id": "1.6.3.7",
+    "selected_topic_title": "Class declarations and constructors",
     "current_activity_title": null,
     "current_concept": "Not applicable",
-    "lesson_status": "completed",
+    "lesson_status": "not_started",
     "learning_status": "Between subtopics",
-    "stop_point": "Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-26. Next subtopic: Next lesson not selected.",
+    "stop_point": "Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-26. Next subtopic: `1.6.3.7` Class declarations and constructors.",
     "paused": false,
     "next_teaching_action": null,
-    "next_lesson_id": null,
-    "next_lesson_title": null,
-    "next_lesson_selected": false,
+    "next_lesson_id": "1.6.3.7",
+    "next_lesson_title": "Class declarations and constructors",
+    "next_lesson_selected": true,
     "leaf_complete": false,
     "last_completed_lesson_id": "1.6.3.6",
     "last_completed_lesson_title": "Class Inheritance Using extends",
@@ -159,5 +199,5 @@
     "last_completed_activity_date": "2026-12-26",
     "last_completed_activity_assessment": "6/6 (Strong)"
   },
-  "resume_prompt": "Continue my curriculum.\nResume from my saved learning position.\nCurrent module: 1.6.3 Classes.\nCurrent learning activity: None active.\nLast completed numbered lesson: 1.6.3.6 Class Inheritance Using extends.\nLast completed learning activity: Getters, Setters and Private Fields.\nThe previous activity is complete.\nThere is no active pause.\nThe next official lesson has not been selected.\nDo not invent a lesson ID or title.\nLesson status: completed.\nExact stopping point: Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-26. Next subtopic: Next lesson not selected.\nFollow Option B v2, including spaced repetition and automatic consolidated JSON checkpoints.\nUse this prompt only in an existing Copilot conversation that already has the latest learning context.\n"
+  "resume_prompt": "Continue Module 1.6.3: Class declarations and constructors.\nResume from my saved learning position.\nCurrent module: 1.6.3 Classes.\nSelected topic: 1.6.3.7 Class declarations and constructors.\nCurrent learning activity: None active.\nLast completed numbered lesson: 1.6.3.6 Class Inheritance Using extends.\nLast completed learning activity: Getters, Setters and Private Fields.\nThe previous activity is complete.\nThere is no active pause.\nNext official lesson: 1.6.3.7 Class declarations and constructors (not_started).\nLesson status: not_started.\nExact stopping point: Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-26. Next subtopic: `1.6.3.7` Class declarations and constructors.\nFollow Option B v2, including spaced repetition and automatic consolidated JSON checkpoints.\nUse this prompt only in an existing Copilot conversation that already has the latest learning context.\n"
 }

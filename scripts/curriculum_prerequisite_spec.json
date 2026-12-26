@@ -1,0 +1,89 @@
+{
+  "stage": 1,
+  "description": "Approved Stage 1 prerequisite specification for official Classes lessons. Remaining Option C lessons are not activated.",
+  "reserved_historical_ids": [
+    "1.6.3.1",
+    "1.6.3.2",
+    "1.6.3.3",
+    "1.6.3.4",
+    "1.6.3.5"
+  ],
+  "proposed_new_leaves": [
+    "1.7",
+    "6.11",
+    "6.12",
+    "8.9",
+    "10.6"
+  ],
+  "documentation_only_reference_ids": [
+    "1.1.1",
+    "1.1.2",
+    "1.2.1",
+    "1.2.2",
+    "1.2.3",
+    "1.3.1",
+    "1.3.2",
+    "1.4.1",
+    "1.4.2",
+    "1.4.3",
+    "1.5.1.1",
+    "1.5.1.2",
+    "1.5.2.1",
+    "1.5.2.2",
+    "1.5.2.3",
+    "1.5.3.1",
+    "1.5.3.2",
+    "1.5.4.1",
+    "1.5.4.2",
+    "1.5.4.3",
+    "1.6.1.1",
+    "1.6.1.2",
+    "1.6.1.3",
+    "1.6.2.1",
+    "1.6.2.2"
+  ],
+  "lessons": {
+    "1.6.3.6": {
+      "title": "Class Inheritance Using extends",
+      "parent": "1.6.3",
+      "required": ["1.6.2", "1.6.1"],
+      "recommended": [],
+      "preview": []
+    },
+    "1.6.3.7": {
+      "title": "Class declarations and constructors",
+      "parent": "1.6.3",
+      "required": ["1.6.2", "1.6.1"],
+      "recommended": [],
+      "preview": []
+    },
+    "1.6.3.8": {
+      "title": "Instance methods and public fields",
+      "parent": "1.6.3",
+      "required": ["1.6.3.7"],
+      "recommended": [],
+      "preview": []
+    },
+    "1.6.3.9": {
+      "title": "Getters, setters, and private fields",
+      "parent": "1.6.3",
+      "required": ["1.6.3.8"],
+      "recommended": [],
+      "preview": []
+    },
+    "1.6.3.10": {
+      "title": "Static methods and static properties",
+      "parent": "1.6.3",
+      "required": ["1.6.3.7", "1.6.3.6"],
+      "recommended": [],
+      "preview": []
+    },
+    "1.6.3.11": {
+      "title": "Method overriding and super",
+      "parent": "1.6.3",
+      "required": ["1.6.3.6"],
+      "recommended": [],
+      "preview": []
+    }
+  }
+}

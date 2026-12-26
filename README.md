@@ -9,26 +9,26 @@ This summary is generated from the Master Index, lesson state, pause state, and 
 | Field | Value |
 | --- | --- |
 | **Current module** | `1.6.3` Classes |
-| **Current subtopic** | Next lesson not selected |
+| **Current subtopic** | `1.6.3.7` Class declarations and constructors |
 | **Current learning activity** | None active |
 | **Last completed learning activity** | Getters, Setters and Private Fields |
 | **Last completed activity date** | 2026-12-26 |
 | **Last completed activity assessment** | 6/6 (Strong) |
 | **Current concept** | Not applicable |
-| **Next official lesson** | Next lesson not selected |
+| **Next official lesson** | `1.6.3.7` Class declarations and constructors |
 | **Last completed numbered lesson** | `1.6.3.6` Class Inheritance Using extends |
 | **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
 | **Pause status** | Not paused |
 | **Last completed Master Index leaf** | `1.6.2` Constructors |
 | **Parent leaf** | Not complete |
-| **Official subtopics** | `1.6.3.6` Class Inheritance Using extends (complete) |
+| **Official subtopics** | `1.6.3.6` Class Inheritance Using extends (complete); `1.6.3.7` Class declarations and constructors (incomplete); `1.6.3.8` Instance methods and public fields (incomplete); `1.6.3.9` Getters, setters, and private fields (incomplete); `1.6.3.10` Static methods and static properties (incomplete); `1.6.3.11` Method overriding and super (incomplete) |
 | **Current learning status** | Between subtopics |
-| **Exact stopping point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-26. Next subtopic: Next lesson not selected. |
+| **Exact stopping point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-26. Next subtopic: `1.6.3.7` Class declarations and constructors. |
 | **Last pause date** | Not paused |
 | **Concepts already covered** | No detailed lesson notes recorded |
 | **Outstanding exercises** | None recorded |
 | **Misconceptions requiring reinforcement** | None recorded |
-| **Next learning action** | All recorded subtopics completed. Parent leaf assessment pending. Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
+| **Next learning action** | Resume `1.6.3.7` Class declarations and constructors. |
 | **Last recorded session date** | 2026-12-26 |
 
 ## Recently completed learning activities
@@ -115,7 +115,7 @@ GitHub is the source of truth. Generated Copilot files and Pages HTML are snapsh
 2. **Independent subtopic completion.** Each official subtopic has its own Master Index tick. Completing a subtopic does not tick the parent leaf.
 3. **Parent-leaf completion.** A parent leaf may be marked complete only when every recorded official subtopic is complete, overall understanding has been demonstrated, supporting assessment evidence exists, and the completion checkpoint passes validation.
 4. **Retention eligibility.** The primary tracker assesses completed Master Index leaves only. Nested subtopics are not added to the assessments array.
-5. **Automatic next-lesson identification.** After a successful import, the next official lesson is the next incomplete recorded subtopic of the current leaf. If none is recorded, `next_lesson_id` stays null and `next_lesson_status` stays `not_determined`.
+5. **Automatic next-lesson identification.** After a successful import, the next official lesson is the next incomplete official subtopic of the current leaf in numeric order, provided its REQUIRED prerequisites are satisfied. RECOMMENDED and PREVIEW references do not block. If the next incomplete lesson is blocked, the current position is preserved and the unmet REQUIRED prerequisite is reported. If none is recorded, `next_lesson_id` stays null and `next_lesson_status` stays `not_determined`.
 6. **Unnumbered activity history.** Completed unnumbered activities stay in `CURRICULUM_ACTIVITY_HISTORY.json`. They are not converted into official numbered subtopics.
 7. **Recent activity visibility.** Generated Copilot session context lists the three most recently completed unnumbered activities from activity history, newest first.
 8. **Automatic context regeneration.** Checkpoint import, `sync`, `assess`, `lesson`, and `session` regenerate session state, both Copilot contexts, the dashboard, and the resume prompt.
@@ -123,10 +123,12 @@ GitHub is the source of truth. Generated Copilot files and Pages HTML are snapsh
 10. **Option B v2 compatibility.** Existing `COMPLETION`, `REVIEW`, `PAUSE`, and `END_OF_SESSION` checkpoints remain valid. No new external checkpoint fields were added.
 11. **GitHub Pages.** The public dashboard shows the parent leaf, official subtopics, current position, next official lesson, and recent activities.
 12. **Adding future official subtopics.** Add a verified hierarchical ID and title as a Master Index row beneath the parent leaf. Do not invent missing historical IDs.
-13. **Unknown next lesson.** Leave the official next lesson null. Copilot may propose a topic from verified material, but must not invent an ID or title.
+13. **Unknown next lesson.** Leave the official next lesson null only when no official next lesson is determined. Copilot may propose a topic from verified material, but must not invent an ID or title.
 14. **Generated Markdown.** Do not edit `COPILOT_SESSION_CONTEXT.md`, `COPILOT_LEARNING_CONTEXT.md`, `CURRICULUM_SESSION_STATE.md`, `LEARNING_PROGRESS.json`, or the README progress block by hand. Regenerate them from the authoritative records.
 
-Historical records for `1.6.3` currently verify `1.6.3.6` Class Inheritance Using extends. Titles and completion evidence for `1.6.3.1` through `1.6.3.5` are not present in the repository, so those IDs were not added.
+Historical records for `1.6.3` currently verify `1.6.3.6` Class Inheritance Using extends. Titles and completion evidence for `1.6.3.1` through `1.6.3.5` are not present in the repository, so those IDs remain reserved and unused. Stage 1 adds official incomplete rows `1.6.3.7`–`1.6.3.11`. Prerequisite edges live in `scripts/curriculum_prerequisite_spec.json` and are validated by `scripts/curriculum_prerequisites.py`. The 25 Option C reference-syllabus items under completed leaves remain documentation-only and are not Master Index rows. Existing Classes activity evidence may shorten teaching, but it does not complete `1.6.3.7`–`1.6.3.11`.
+
+**Stored versus derived next lesson.** `CURRICULUM_LESSON_STATE.json` stores the last imported checkpoint record. That stored `next_lesson_id` may remain `null` with `next_lesson_status` `not_determined` until a later checkpoint or lesson import refreshes it. The Master Index hierarchy and prerequisite validator determine the next available official lesson. Generated session state, Copilot contexts, the learning-progress dashboard, and the resume prompt may display that derived next lesson. Do not rewrite historical checkpoint state merely to make the stored and derived values identical.
 
 ---
 

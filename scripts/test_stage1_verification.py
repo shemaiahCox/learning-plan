@@ -1,0 +1,356 @@
+#!/usr/bin/env python3
+"""Stage 1 verification: stored versus derived state, resume, and progression."""
+
+from __future__ import annotations
+
+import json
+import unittest
+from pathlib import Path
+
+import curriculum_checkpoint as checkpoint
+import curriculum_hierarchy as hierarchy
+import curriculum_prerequisites as prereq
+import curriculum_retention as cr
+import generate_copilot_context as gcc
+import learning_progress as progress
+import test_checkpoint as checkpoint_fixtures
+import test_copilot_context as fixtures
+
+REPO = Path(__file__).resolve().parent.parent
+
+HISTORICAL_HASHES = {
+    "CURRICULUM_LESSON_STATE.json": "7dc8a2dcdf333fc7f4f43a45f85ed086c64f18da8f40ef0e02ec3c8d26853056",
+    "CURRICULUM_ACTIVITY_HISTORY.json": "4bc30b06c4ae834a9a651f0de23218c4e7ff0228d2b8588a6adfd30d93b3535d",
+    "CURRICULUM_PAUSE_STATE.json": "74fa2e340d574c47ab9dc55595b242ad57d2510b22f0ac48ae82201f136ef3e1",
+    "CURRICULUM_RETENTION.md": "e8302befa5a6f7e1c2d4456ea0099be854800cf63f772712283eb5896419b33c",
+    "CURRICULUM_REVIEW_LOG.md": "21e4aca1bc46228d7699d08617d36c2866f925ce041e8547dcda2fe9efa9e386",
+}
+
+
+def _sha256(path: Path) -> str:
+    import hashlib
+
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+class StoredVersusDerivedStateTests(unittest.TestCase):
+    def test_stored_checkpoint_history_differs_from_derived_next_lesson(self) -> None:
+        stored = json.loads((REPO / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
+        self.assertIsNone(stored["next_lesson_id"])
+        self.assertIsNone(stored["next_lesson_title"])
+        self.assertEqual(stored["next_lesson_status"], "not_determined")
+        self.assertEqual(stored["last_lesson_id"], "1.6.3.6")
+        self.assertEqual(stored["last_lesson_status"], "completed")
+
+        next_id, next_title, next_status = hierarchy.next_lesson_from_hierarchy(
+            "1.6.3", last_lesson_status="completed"
+        )
+        self.assertEqual(next_id, "1.6.3.7")
+        self.assertEqual(next_title, "Class declarations and constructors")
+        self.assertEqual(next_status, "not_started")
+
+        data = progress.build_progress()
+        self.assertEqual(data["next_lesson_id"], "1.6.3.7")
+        self.assertEqual(data["next_lesson_title"], "Class declarations and constructors")
+        self.assertEqual(data["resume_context"]["lesson_status"], "not_started")
+        self.assertIn("1.6.3.7", data["resume_prompt"])
+        self.assertNotIn("1.6.3.6 Class Inheritance Using extends (in progress)", data["resume_prompt"])
+
+        compact = gcc.build_session_context()
+        self.assertIn('"next_lesson_id": null', compact)
+        self.assertIn("| **Next official lesson** | `1.6.3.7` Class declarations and constructors |", compact)
+        readme = (REPO / "README.md").read_text(encoding="utf-8")
+        protocol = (REPO / "CURRICULUM_TUTOR_PROTOCOL.md").read_text(encoding="utf-8")
+        self.assertIn("Stored versus derived next lesson", readme)
+        self.assertIn("derived next official lesson", protocol)
+
+
+class LiveResumeAndHistoryTests(unittest.TestCase):
+    def test_normal_resume_selects_1637_without_restarting_1636(self) -> None:
+        data = progress.build_progress()
+        self.assertEqual(data["current_module_id"], "1.6.3")
+        self.assertFalse(data["leaf_complete"])
+        self.assertEqual(data["last_completed_subtopic_id"], "1.6.3.6")
+        self.assertEqual(data["next_lesson_id"], "1.6.3.7")
+        self.assertEqual(data["status"], "Between subtopics")
+        self.assertEqual(data["pause_status"], "Not paused")
+        self.assertIsNone(data["current_activity_title"])
+        prompt = data["resume_prompt"]
+        self.assertIn("Continue Module 1.6.3: Class declarations and constructors.", prompt)
+        self.assertIn("Last completed numbered lesson: 1.6.3.6 Class Inheritance Using extends.", prompt)
+        self.assertIn("Next official lesson: 1.6.3.7 Class declarations and constructors (not_started).", prompt)
+        self.assertNotIn("1.5.2.1", prompt)
+        for reserved in prereq.RESERVED_HISTORICAL_IDS:
+            self.assertNotIn(f"`{reserved}`", (REPO / "Curriculum-Master-Index.md").read_text(encoding="utf-8"))
+
+    def test_historical_progress_and_activity_evidence_are_unchanged(self) -> None:
+        for name, expected in HISTORICAL_HASHES.items():
+            self.assertEqual(_sha256(REPO / name), expected, name)
+        master = (REPO / "Curriculum-Master-Index.md").read_text(encoding="utf-8")
+        self.assertEqual(len(cr.parse_master_completed()), 10)
+        self.assertIn("[x]    | `1.6.3.6` Class Inheritance Using extends", master)
+        self.assertIn("[ ]    | `1.6.3` Classes", master)
+        for topic_id in ("1.6.3.7", "1.6.3.8", "1.6.3.9", "1.6.3.10", "1.6.3.11"):
+            self.assertIn(f"[ ]    | `{topic_id}`", master)
+        history = json.loads((REPO / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(history["activities"]), 3)
+        retention = (REPO / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8")
+        self.assertNotIn("`1.6.3.7`", retention)
+        self.assertNotIn("`1.6.3`", retention.split("## Tracker", 1)[1].split("## Due for review", 1)[0])
+
+
+class IsolatedProgressionTests(fixtures._PatchedRepoTest):
+    def _write(self, payload: dict) -> Path:
+        path = self.tmp / "checkpoint.json"
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        return path
+
+    def _master(self) -> str:
+        return (self.tmp / "Curriculum-Master-Index.md").read_text(encoding="utf-8")
+
+    def test_simulated_completion_unlocks_1638_and_keeps_parent_incomplete(self) -> None:
+        next_id, next_title, status = hierarchy.next_lesson_from_hierarchy(
+            "1.6.3", last_lesson_status="completed"
+        )
+        self.assertEqual((next_id, next_title, status), ("1.6.3.7", "Class declarations and constructors", "not_started"))
+
+        retention_before = (self.tmp / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8")
+        history_before = (self.tmp / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8")
+        log_before = (self.tmp / "CURRICULUM_REVIEW_LOG.md").read_text(encoding="utf-8")
+
+        payload = checkpoint_fixtures._checkpoint(
+            "COMPLETION",
+            lesson_progress=checkpoint_fixtures._lesson(
+                last_lesson_id="1.6.3.7",
+                last_lesson_title="Class declarations and constructors",
+                last_lesson_status="completed",
+            ),
+        )
+        self.assertEqual(checkpoint.validate_checkpoint(payload), [])
+        self.assertEqual(checkpoint.cmd_checkpoint(self._write(payload)), 0)
+
+        master = self._master()
+        self.assertIn("[x]    | `1.6.3.7` Class declarations and constructors", master)
+        self.assertIn("[ ]    | `1.6.3.8` Instance methods and public fields", master)
+        self.assertIn("[ ]    | `1.6.3` Classes", master)
+        self.assertEqual(prereq.unmet_required("1.6.3.8"), [])
+        next_id, next_title, status = hierarchy.next_lesson_from_hierarchy(
+            "1.6.3", last_lesson_status="completed"
+        )
+        self.assertEqual((next_id, next_title, status), ("1.6.3.8", "Instance methods and public fields", "not_started"))
+        self.assertEqual((self.tmp / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8"), retention_before)
+        self.assertEqual((self.tmp / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8"), history_before)
+        self.assertEqual((self.tmp / "CURRICULUM_REVIEW_LOG.md").read_text(encoding="utf-8"), log_before)
+        self.assertNotIn("1.6.3", cr.parse_master_completed())
+
+        stored = json.loads((self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
+        self.assertEqual(stored["last_lesson_id"], "1.6.3.7")
+        self.assertEqual(stored["next_lesson_id"], "1.6.3.8")
+        compact = gcc.build_session_context()
+        self.assertIn("| [x] | `1.6.3.7` | Class declarations and constructors |", compact)
+        self.assertIn("| **Next official lesson** | `1.6.3.8` Instance methods and public fields |", compact)
+        self.assertIn("Parent leaf status: incomplete.", compact)
+
+        pause_payload = checkpoint_fixtures._checkpoint(
+            "PAUSE",
+            lesson_progress=checkpoint_fixtures._lesson(
+                last_lesson_id="1.6.3.8",
+                last_lesson_title="Instance methods and public fields",
+                last_lesson_status="in_progress",
+            ),
+            pause_context=checkpoint_fixtures._pause(
+                lesson_id="1.6.3.8",
+                lesson_title="Instance methods and public fields",
+                next_teaching_action="Resume the unfinished instance-method exercise.",
+            ),
+        )
+        self.assertEqual(checkpoint.cmd_checkpoint(self._write(pause_payload)), 0)
+        pause = json.loads((self.tmp / "CURRICULUM_PAUSE_STATE.json").read_text(encoding="utf-8"))
+        self.assertTrue(pause["paused"])
+        self.assertEqual(pause["lesson_id"], "1.6.3.8")
+        resumed = gcc.build_session_context()
+        self.assertIn("Paused at `1.6.3.8` Instance methods and public fields", resumed)
+        self.assertIn("Resume the unfinished instance-method exercise.", resumed)
+        live_pause = json.loads((REPO / "CURRICULUM_PAUSE_STATE.json").read_text(encoding="utf-8"))
+        self.assertFalse(live_pause["paused"])
+        self.assertEqual(live_pause["lesson_id"], "1.6.3.6")
+
+    def test_pause_resume_from_current_classes_position(self) -> None:
+        payload = checkpoint_fixtures._checkpoint(
+            "PAUSE",
+            lesson_progress=checkpoint_fixtures._lesson(
+                last_lesson_id="1.6.3.7",
+                last_lesson_title="Class declarations and constructors",
+                last_lesson_status="in_progress",
+            ),
+            pause_context=checkpoint_fixtures._pause(
+                lesson_id="1.6.3.7",
+                lesson_title="Class declarations and constructors",
+                next_teaching_action="Resume the unfinished constructor exercise.",
+            ),
+        )
+        self.assertEqual(checkpoint.cmd_checkpoint(self._write(payload)), 0)
+        compact = gcc.build_session_context()
+        self.assertIn("Paused at `1.6.3.7` Class declarations and constructors", compact)
+        self.assertIn("[ ]    | `1.6.3.7`", self._master())
+        prompt = (self.tmp / "RESUME_PROMPT.md").read_text(encoding="utf-8")
+        self.assertIn("Class declarations and constructors", prompt)
+        self.assertNotIn("1.6.3.8", prompt.split("Exact stopping point:", 1)[0])
+
+    def test_blocked_required_prerequisite_does_not_skip_ahead(self) -> None:
+        master_path = self.tmp / "Curriculum-Master-Index.md"
+        master = master_path.read_text(encoding="utf-8")
+        master_path.write_text(master.replace("| [x]    | `1.6.2`", "| [ ]    | `1.6.2`", 1), encoding="utf-8")
+        lesson_before = (self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8")
+        pause_before = (self.tmp / "CURRICULUM_PAUSE_STATE.json").read_text(encoding="utf-8")
+
+        self.assertEqual(prereq.unmet_required("1.6.3.7"), ["1.6.2"])
+        self.assertEqual(
+            hierarchy.next_lesson_from_hierarchy("1.6.3", last_lesson_status="completed"),
+            (None, None, "not_determined"),
+        )
+        nxt = hierarchy.next_incomplete_subtopic("1.6.3")
+        self.assertIsNotNone(nxt)
+        assert nxt is not None
+        self.assertEqual(nxt["topic_id"], "1.6.3.7")
+        message = hierarchy.blocked_next_lesson_message("1.6.3")
+        self.assertIsNotNone(message)
+        assert message is not None
+        self.assertIn("1.6.3.7", message)
+        self.assertIn("1.6.2", message)
+        self.assertNotIn("1.6.3.8", message)
+
+        data = progress.build_progress()
+        self.assertIsNone(data["next_lesson_id"])
+        self.assertIn("blocked", data["next_official_lesson_display"].lower())
+        self.assertIn("1.6.2", data["next_official_lesson_display"])
+        self.assertEqual((self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"), lesson_before)
+        self.assertEqual((self.tmp / "CURRICULUM_PAUSE_STATE.json").read_text(encoding="utf-8"), pause_before)
+        self.assertIn("[ ]    | `1.6.3.7`", self._master())
+        self.assertIn("[ ]    | `1.6.3.8`", self._master())
+
+    def test_recommended_and_preview_do_not_block_resume(self) -> None:
+        spec = prereq.load_spec()
+        spec["lessons"]["1.6.3.7"]["recommended"] = ["6.2"]
+        spec["lessons"]["1.6.3.7"]["preview"] = ["5.8"]
+        self.assertEqual(prereq.unmet_required("1.6.3.7", spec), [])
+        self.assertTrue(prereq.required_satisfied("1.6.3.7", spec))
+        next_id, _title, status = hierarchy.next_lesson_from_hierarchy(
+            "1.6.3", last_lesson_status="completed"
+        )
+        self.assertEqual(next_id, "1.6.3.7")
+        self.assertEqual(status, "not_started")
+        data = progress.build_progress()
+        self.assertEqual(data["next_lesson_id"], "1.6.3.7")
+
+
+class OptionBCompatibilityTests(unittest.TestCase):
+    def test_existing_checkpoint_types_remain_valid(self) -> None:
+        completion = checkpoint_fixtures._checkpoint("COMPLETION")
+        review = checkpoint_fixtures._checkpoint(
+            "REVIEW",
+            assessments=[
+                {
+                    "topic_id": "1.2",
+                    "reviewed_at": "2026-12-26",
+                    "recall": 2,
+                    "technical_reasoning": 2,
+                    "practical_application": 1,
+                    "source": "copilot",
+                    "notes": "Compatibility check.",
+                }
+            ],
+        )
+        pause = checkpoint_fixtures._checkpoint(
+            "PAUSE",
+            lesson_progress=checkpoint_fixtures._lesson(last_lesson_status="in_progress"),
+            pause_context=checkpoint_fixtures._pause(),
+        )
+        end = checkpoint_fixtures._checkpoint(
+            "END_OF_SESSION",
+            lesson_progress=checkpoint_fixtures._lesson(last_lesson_status="in_progress"),
+            pause_context=checkpoint_fixtures._pause(),
+        )
+        activity = checkpoint_fixtures._checkpoint(
+            "COMPLETION",
+            activity_completion={
+                "activity_title": "Illustrative unnumbered activity",
+                "parent_module_id": "1.6.3",
+                "completion_date": "2026-12-26",
+                "completion_status": "completed",
+                "concepts_covered": ["Illustrative concept demonstrated"],
+                "assessment_evidence": ["Illustrative observed answer."],
+                "recall": 2,
+                "technical_reasoning": 2,
+                "practical_application": 2,
+            },
+        )
+        for payload in (completion, review, pause, end, activity):
+            self.assertEqual(checkpoint.validate_checkpoint(payload), [])
+
+    def test_invalid_reserved_and_reference_ids_are_rejected(self) -> None:
+        invalid = checkpoint_fixtures._checkpoint("COMPLETION")
+        invalid["module_id"] = "1.6.3"
+        self.assertTrue(checkpoint.validate_checkpoint(invalid))
+
+        reserved = checkpoint_fixtures._checkpoint(
+            "COMPLETION",
+            lesson_progress=checkpoint_fixtures._lesson(
+                last_lesson_id="1.6.3.4",
+                last_lesson_title="Reserved historical lesson",
+            ),
+        )
+        reserved_errors = checkpoint.validate_checkpoint(reserved)
+        self.assertTrue(any("1.6.3.4" in err for err in reserved_errors))
+
+        reference = checkpoint_fixtures._checkpoint(
+            "COMPLETION",
+            lesson_progress=checkpoint_fixtures._lesson(
+                module_id="1.5.2",
+                last_lesson_id="1.5.2.1",
+                last_lesson_title="Reference syllabus item",
+            ),
+        )
+        reference_errors = checkpoint.validate_checkpoint(reference)
+        self.assertTrue(any("1.5.2.1" in err for err in reference_errors))
+
+        official = checkpoint_fixtures._checkpoint(
+            "COMPLETION",
+            lesson_progress=checkpoint_fixtures._lesson(
+                last_lesson_id="1.6.3.7",
+                last_lesson_title="Class declarations and constructors",
+            ),
+        )
+        self.assertEqual(checkpoint.validate_checkpoint(official), [])
+
+        scored = checkpoint_fixtures._checkpoint(
+            "REVIEW",
+            assessments=[
+                {
+                    "topic_id": "1.6.3.7",
+                    "reviewed_at": "2026-12-26",
+                    "recall": 2,
+                    "source": "copilot",
+                    "notes": "Subtopics are not retention units.",
+                }
+            ],
+        )
+        self.assertTrue(checkpoint.validate_checkpoint(scored))
+
+        out_of_range = checkpoint_fixtures._checkpoint(
+            "REVIEW",
+            assessments=[
+                {
+                    "topic_id": "1.2",
+                    "reviewed_at": "2026-12-26",
+                    "recall": 3,
+                    "source": "copilot",
+                    "notes": "Scores remain 0-2.",
+                }
+            ],
+        )
+        self.assertTrue(checkpoint.validate_checkpoint(out_of_range))
+
+
+if __name__ == "__main__":
+    unittest.main()

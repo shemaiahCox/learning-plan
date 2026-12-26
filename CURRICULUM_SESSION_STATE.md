@@ -5,7 +5,7 @@
 Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md).
 
 **Retention protocol version:** Option B v2  
-**Generated at:** 2026-12-26 20:43:12 UTC
+**Generated at:** 2026-12-26 21:48:59 UTC
 
 ---
 
@@ -30,7 +30,7 @@ Generated from `CURRICULUM_LESSON_STATE.json`. Lesson position is separate from 
 | **Parent module complete** | no |
 | **Last completed lesson** | `1.6.3.6` Class Inheritance Using extends |
 | **Last lesson status** | completed |
-| **Next lesson** | not determined |
+| **Next lesson** | `1.6.3.7` Class declarations and constructors (not_started) |
 | **Last learning session** | 2026-12-26 |
 
 ---
@@ -46,8 +46,15 @@ Parent leaf status: incomplete.
 | Status | Subtopic | Title |
 | :---: | --- | --- |
 | [x] | `1.6.3.6` | Class Inheritance Using extends |
+| [ ] | `1.6.3.7` | Class declarations and constructors |
+| [ ] | `1.6.3.8` | Instance methods and public fields |
+| [ ] | `1.6.3.9` | Getters, setters, and private fields |
+| [ ] | `1.6.3.10` | Static methods and static properties |
+| [ ] | `1.6.3.11` | Method overriding and super |
 
-All recorded subtopics completed. Parent leaf assessment pending.
+Reserved historical IDs `1.6.3.1`–`1.6.3.5` remain unused. They have no verified titles or completion and are not official rows.
+
+Existing unnumbered activity evidence may support abbreviated teaching and targeted assessment for `1.6.3.7`–`1.6.3.11`. It does not complete those numbered lessons. Official completion requires demonstrated coverage and a valid COMPLETION checkpoint.
 
 ---
 

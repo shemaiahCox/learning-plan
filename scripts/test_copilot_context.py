@@ -124,10 +124,10 @@ class HierarchyAndPositionTests(unittest.TestCase):
         self.assertIsNotNone(latest)
         self.assertIn(f"**Last completed learning activity** | {latest['activity_title']}", text)
         self.assertIn("**Current concept** | Not applicable", text)
-        self.assertIn("**Next official lesson** | Next lesson not selected", text)
+        self.assertIn("**Next official lesson** | `1.6.3.7` Class declarations and constructors", text)
         self.assertIn("**Pause status** | Not paused", text)
         self.assertIn("## Option B v2: Checkpoint JSON Schema and Validation Rules", text)
-        self.assertNotIn("1.6.3.7", text)
+        self.assertIn("`1.6.3.7` Class declarations and constructors", text)
         protocol = (REPO / "CURRICULUM_TUTOR_PROTOCOL.md").read_text(encoding="utf-8")
         self.assertIn("Continue my curriculum", protocol)
         self.assertIn("lesson_progress", protocol)
@@ -549,14 +549,13 @@ class LessonCommandTests(_PatchedRepoTest):
         master = master_path.read_text(encoding="utf-8")
         master = master.replace(
             "| [x]    | `1.6.3.6` Class Inheritance Using extends | Class inheritance uses `extends`.                             | —       |",
-            "| [ ]    | `1.6.3.4` Supplied Lesson Title | — | — |\n"
             "| [x]    | `1.6.3.6` Class Inheritance Using extends | Class inheritance uses `extends`.                             | —       |",
         )
         master_path.write_text(master, encoding="utf-8")
         path = self.tmp / "CURRICULUM_LESSON_STATE.json"
         state = json.loads(path.read_text(encoding="utf-8"))
-        state["last_lesson_id"] = "1.6.3.4"
-        state["last_lesson_title"] = "Supplied Lesson Title"
+        state["last_lesson_id"] = "1.6.3.7"
+        state["last_lesson_title"] = "Class declarations and constructors"
         state["last_lesson_status"] = "in_progress"
         state["next_lesson_id"] = None
         state["next_lesson_title"] = None
@@ -564,18 +563,18 @@ class LessonCommandTests(_PatchedRepoTest):
         path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
         pause_path = self.tmp / "CURRICULUM_PAUSE_STATE.json"
         pause = json.loads(pause_path.read_text(encoding="utf-8"))
-        pause["lesson_id"] = "1.6.3.4"
-        pause["lesson_title"] = "Supplied Lesson Title"
+        pause["lesson_id"] = "1.6.3.7"
+        pause["lesson_title"] = "Class declarations and constructors"
         pause["lesson_status"] = "in_progress"
         pause["last_completed_lesson_id"] = None
         pause["last_completed_lesson_title"] = None
         pause_path.write_text(json.dumps(pause, indent=2) + "\n", encoding="utf-8")
         text = gcc.build_context()
-        self.assertIn("`1.6.3.4` Supplied Lesson Title", text)
+        self.assertIn("`1.6.3.7` Class declarations and constructors", text)
         lesson_section = text.split("## Exact Lesson Continuation State", 1)[1].split(
             "## Official numbered subtopics", 1
         )[0]
-        self.assertIn("`1.6.3.4` Supplied Lesson Title", lesson_section)
+        self.assertIn("`1.6.3.7` Class declarations and constructors", lesson_section)
         self.assertNotIn("1.6.3.6", lesson_section)
         self.assertIn("**Parent module complete** | no", text)
         master = master_path.read_text(encoding="utf-8")
@@ -608,15 +607,15 @@ class LessonCommandTests(_PatchedRepoTest):
         master = master.replace(
             "| [x]    | `1.6.3.6` Class Inheritance Using extends | Class inheritance uses `extends`.                             | —       |",
             "| [x]    | `1.6.3.6` Class Inheritance Using extends | Class inheritance uses `extends`.                             | —       |\n"
-            "| [ ]    | `1.6.3.8` Recorded Next Lesson | — | — |",
+            "",
         )
         master_path.write_text(master, encoding="utf-8")
         payload_path = self.tmp / "lesson-progress.json"
         payload_path.write_text(
             json.dumps(
                 _lesson_payload(
-                    next_lesson_id="1.6.3.8",
-                    next_lesson_title="Recorded Next Lesson",
+                    next_lesson_id="1.6.3.7",
+                    next_lesson_title="Class declarations and constructors",
                     next_lesson_status="not_started",
                 )
             ),
@@ -637,11 +636,11 @@ class LessonCommandTests(_PatchedRepoTest):
         stored = json.loads((self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
         self.assertEqual(stored["current_module_id"], "1.6.3")
         self.assertEqual(stored["current_module_title"], "Classes")
-        self.assertEqual(stored["next_lesson_id"], "1.6.3.8")
-        self.assertEqual(stored["next_lesson_title"], "Recorded Next Lesson")
+        self.assertEqual(stored["next_lesson_id"], "1.6.3.7")
+        self.assertEqual(stored["next_lesson_title"], "Class declarations and constructors")
         self.assertNotIn("1.6.3", cr.parse_master_completed())
         generated = (self.tmp / "COPILOT_LEARNING_CONTEXT.md").read_text(encoding="utf-8")
-        self.assertIn("`1.6.3.8` Recorded Next Lesson (not_started)", generated)
+        self.assertIn("`1.6.3.7` Class declarations and constructors (not_started)", generated)
         self.assertIn("**Parent module complete** | no", generated)
 
 

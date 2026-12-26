@@ -23,6 +23,8 @@ on:
       - "scripts/curriculum_checkpoint.py"
       - "scripts/curriculum_activity.py"
       - "scripts/curriculum_hierarchy.py"
+      - "scripts/curriculum_prerequisites.py"
+      - "scripts/curriculum_prerequisite_spec.json"
       - "requirements-pages.txt"
       - ".github/workflows/pages.yml"
   workflow_dispatch:

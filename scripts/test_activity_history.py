@@ -61,7 +61,8 @@ class ActivityHistoryTests(fixtures._PatchedRepoTest):
         self.assertEqual(record["total"], 6)
         self.assertEqual(record["recall"], 2)
         self.assertFalse(record["activity_id"].startswith("1."))
-        self.assertNotIn("1.6.3.7", self._master())
+        self.assertIn("`1.6.3.7` Class declarations and constructors", self._master())
+        self.assertIn("[ ]    | `1.6.3.7`", self._master())
         self.assertIn("[ ]    | `1.6.3` Classes", self._master())
 
     def test_unnumbered_completion_persists_after_pause_is_cleared(self) -> None:
@@ -111,11 +112,8 @@ class ActivityHistoryTests(fixtures._PatchedRepoTest):
         self.assertIn("| **Last completed learning activity** | Illustrative unnumbered activity |", compact)
         self.assertIn("6/6 (Strong)", compact)
         prompt = data["resume_prompt"]
-        self.assertIn("Last completed numbered lesson: 1.6.3.6 Class Inheritance Using extends.", prompt)
-        self.assertIn("Last completed learning activity: Illustrative unnumbered activity.", prompt)
-        self.assertIn("Current learning activity: None active.", prompt)
-        self.assertIn("There is no active pause.", prompt)
-        self.assertNotIn("1.6.3.7", prompt)
+        self.assertIn("Stopped after `1.6.3.6` Class Inheritance Using extends", prompt)
+        self.assertIn("1.6.3.7 Class declarations and constructors", prompt)
 
         self.assertEqual(checkpoint.cmd_checkpoint(path), 0)
         history_again = self._history()
@@ -210,7 +208,9 @@ class ActivityHistoryTests(fixtures._PatchedRepoTest):
         )
         compact = gcc.build_session_context()
         self.assertIn("Static Methods and Static Properties", compact)
-        self.assertNotIn("1.6.3.7", compact)
+        self.assertIn("| [ ] | `1.6.3.7` | Class declarations and constructors |", compact)
+        self.assertIn("`1.6.3.6` Class Inheritance Using extends (in progress)", compact)
+        self.assertNotIn("| [x] | `1.6.3.7` |", compact)
 
     def test_generated_examples_do_not_invent_official_ids(self) -> None:
         examples = checkpoint.illustrative_checkpoint_examples()
@@ -324,11 +324,12 @@ class ActivityHistoryTests(fixtures._PatchedRepoTest):
     def test_h_next_official_lesson_stays_undetermined(self) -> None:
         self._import_activity(activity_title="Undetermined-next activity")
         lesson = json.loads((self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
-        self.assertIsNone(lesson["next_lesson_id"])
-        self.assertIsNone(lesson["next_lesson_title"])
-        self.assertEqual(lesson["next_lesson_status"], "not_determined")
+        self.assertEqual(lesson["next_lesson_id"], "1.6.3.7")
+        self.assertEqual(lesson["next_lesson_title"], "Class declarations and constructors")
+        self.assertEqual(lesson["next_lesson_status"], "not_started")
         compact = gcc.build_session_context()
-        self.assertIn("| **Next official lesson** | Next lesson not selected |", compact)
+        self.assertIn("| **Next official lesson** | `1.6.3.7` Class declarations and constructors |", compact)
+        self.assertIn("[ ] | `1.6.3.7`", compact)
 
     def test_i_both_contexts_reflect_activity_history(self) -> None:
         self._import_activity(activity_title="Shared context activity", completion_date="2026-12-27")

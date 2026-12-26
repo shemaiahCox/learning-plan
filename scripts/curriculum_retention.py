@@ -147,7 +147,25 @@ def _check_lesson_id(
         ]
     import curriculum_hierarchy as hierarchy
 
-    official = hierarchy.subtopics_for_leaf(module_id) if module_id else []
+    try:
+        import curriculum_prerequisites as prereq
+
+        if lesson_id in prereq.reserved_ids():
+            return [
+                f"{field} `{lesson_id}` is a reserved historical ID and cannot be used."
+            ]
+        if lesson_id in prereq.reference_ids():
+            return [
+                f"{field} `{lesson_id}` is a documentation-only reference-syllabus ID "
+                "and cannot be used as an official lesson."
+            ]
+    except Exception:
+        if lesson_id in {"1.6.3.1", "1.6.3.2", "1.6.3.3", "1.6.3.4", "1.6.3.5"}:
+            return [
+                f"{field} `{lesson_id}` is a reserved historical ID and cannot be used."
+            ]
+
+    official = hierarchy.official_subtopics_for_leaf(module_id) if module_id else []
     if official and lesson_id not in leaves and lesson_id != module_id:
         official_ids = {item["topic_id"] for item in official}
         if lesson_id not in official_ids:
@@ -348,7 +366,19 @@ def format_exact_lesson_section(state: LessonState, parent_complete: bool) -> st
             f"`{state.next_lesson_id}` {state.next_lesson_title} ({state.next_lesson_status})"
         )
     else:
-        next_value = "not determined"
+        import curriculum_hierarchy as hierarchy
+
+        next_id, next_title, next_status = hierarchy.next_lesson_from_hierarchy(
+            state.current_module_id,
+            last_lesson_status=state.last_lesson_status,
+        )
+        blocked = hierarchy.blocked_next_lesson_message(state.current_module_id)
+        if next_id and next_title:
+            next_value = f"`{next_id}` {next_title} ({next_status})"
+        elif blocked:
+            next_value = blocked
+        else:
+            next_value = "not determined"
     parent_value = "yes" if parent_complete else "no"
     return (
         "## Exact Lesson Continuation State\n"

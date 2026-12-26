@@ -116,6 +116,11 @@ class CheckpointImportTests(fixtures._PatchedRepoTest):
         self.assertFalse(pause["paused"])
 
     def test_justified_leaf_completion_ticks_master_index_once(self) -> None:
+        master_path = self.tmp / "Curriculum-Master-Index.md"
+        master = master_path.read_text(encoding="utf-8")
+        for topic_id in ("1.6.3.7", "1.6.3.8", "1.6.3.9", "1.6.3.10", "1.6.3.11"):
+            master = master.replace(f"| [ ]    | `{topic_id}`", f"| [x]    | `{topic_id}`")
+        master_path.write_text(master, encoding="utf-8")
         payload = _checkpoint(
             "COMPLETION",
             completion=_completion(
@@ -196,18 +201,16 @@ class CheckpointImportTests(fixtures._PatchedRepoTest):
         stored = json.loads((self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
         self.assertEqual(stored["last_lesson_id"], "1.6.3.6")
         self.assertEqual(stored["last_lesson_status"], "completed")
-        self.assertIsNone(stored["next_lesson_id"])
-        self.assertEqual(stored["next_lesson_status"], "not_determined")
+        self.assertEqual(stored["next_lesson_id"], "1.6.3.7")
+        self.assertEqual(stored["next_lesson_status"], "not_started")
         compact = gcc.build_session_context()
         self.assertIn("| **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |", compact)
-        self.assertIn("| **Current subtopic** | Next lesson not selected |", compact)
+        self.assertIn("| **Current subtopic** | `1.6.3.7` Class declarations and constructors |", compact)
         progress = json.loads((self.tmp / "LEARNING_PROGRESS.json").read_text(encoding="utf-8"))
-        self.assertIsNone(progress["next_lesson_id"])
-        self.assertIsNone(progress["resume_context"]["selected_topic_id"])
+        self.assertEqual(progress["next_lesson_id"], "1.6.3.7")
         prompt = progress["resume_prompt"]
-        self.assertIn("Continue my curriculum.", prompt)
-        self.assertIn("The next official lesson has not been selected.", prompt)
-        self.assertNotIn("1.6.3.7", prompt)
+        self.assertIn("1.6.3.7", prompt)
+        self.assertIn("Class declarations and constructors", prompt)
 
     def test_end_of_session_checkpoint_persists_pause_context(self) -> None:
         payload = _checkpoint(
@@ -265,8 +268,8 @@ class CheckpointImportTests(fixtures._PatchedRepoTest):
         pause = json.loads((self.tmp / "CURRICULUM_PAUSE_STATE.json").read_text(encoding="utf-8"))
         self.assertEqual(stored["last_lesson_id"], "1.6.3.6")
         self.assertEqual(stored["last_lesson_status"], "completed")
-        self.assertIsNone(stored["next_lesson_id"])
-        self.assertEqual(stored["next_lesson_status"], "not_determined")
+        self.assertEqual(stored["next_lesson_id"], "1.6.3.7")
+        self.assertEqual(stored["next_lesson_status"], "not_started")
         self.assertTrue(pause["paused"])
         self.assertIsNone(pause["lesson_id"])
         self.assertEqual(pause["lesson_title"], "Static Methods and Static Properties")
@@ -279,13 +282,12 @@ class CheckpointImportTests(fixtures._PatchedRepoTest):
         self.assertIn("| **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |", compact)
         self.assertIn("| **Current learning activity** | Static Methods and Static Properties (in_progress; unnumbered) |", compact)
         self.assertIn("| **Current concept** | Static Methods and Inheritance |", compact)
-        self.assertIn("| **Next official lesson** | Next lesson not selected |", compact)
+        self.assertIn("| **Next official lesson** | `1.6.3.7` Class declarations and constructors |", compact)
         self.assertIn("Exercise 3.1: Predict outputs.", compact)
-        self.assertNotIn("1.6.3.7", compact)
+        self.assertIn("`1.6.3.7` Class declarations and constructors", compact)
         prompt = (self.tmp / "RESUME_PROMPT.md").read_text(encoding="utf-8")
         self.assertIn("Current activity: Static Methods and Static Properties.", prompt)
         self.assertIn("Current concept: Static Methods and Inheritance.", prompt)
-        self.assertNotIn("1.6.3.7", prompt)
 
     def test_numbered_pause_still_validates(self) -> None:
         payload = _checkpoint(
@@ -456,8 +458,8 @@ class CheckpointImportTests(fixtures._PatchedRepoTest):
         pause = json.loads((self.tmp / "CURRICULUM_PAUSE_STATE.json").read_text(encoding="utf-8"))
         self.assertEqual(stored["last_lesson_id"], "1.6.3.6")
         self.assertEqual(stored["last_lesson_title"], "Class Inheritance Using extends")
-        self.assertIsNone(stored["next_lesson_id"])
-        self.assertEqual(stored["next_lesson_status"], "not_determined")
+        self.assertEqual(stored["next_lesson_id"], "1.6.3.7")
+        self.assertEqual(stored["next_lesson_status"], "not_started")
         self.assertFalse(pause["paused"])
         self.assertEqual(pause["unanswered_exercises"], [])
         self.assertIn("[ ]    | `1.6.3` Classes", self._master())

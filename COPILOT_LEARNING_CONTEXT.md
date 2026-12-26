@@ -4,8 +4,8 @@
 > This file is the full audit snapshot for Microsoft 365 Copilot. Authoritative sources remain the Master Index, lesson continuation state, retention tracker, and review log.
 > Everyday paste: `COPILOT_SESSION_CONTEXT.md`.
 
-**Generated at:** 2026-12-26 20:43:12 UTC  
-**Source fingerprint:** `0571fd3865df1835f043ca0aff81ea5e61f22da45bed63b6cfca1d4b5cfa6fda`  
+**Generated at:** 2026-12-26 21:48:59 UTC  
+**Source fingerprint:** `5c7e6e7c1fd2404bbd35b3f912155b6991bd68aad46cd9954da21f6924bf0c55`  
 **Retention protocol version:** Option B v2
 
 ### Source files
@@ -116,7 +116,8 @@ Derived from `Curriculum-Master-Index.md`.
 - Last completed module: `1.6.2` Constructors
 - Previous leaf in Master Index order: `1.6.2` Constructors
 - Parent grouping: `1.6` is a grouping ID, not an assessable leaf.
-- The Master Index does not list a separate prerequisite graph; use file order and the last completed module.
+- REQUIRED prerequisites block progression. RECOMMENDED and PREVIEW references do not.
+- A REQUIRED parent-leaf reference means that leaf must be complete. A REQUIRED subtopic reference means only that subtopic must be complete.
 
 ---
 
@@ -130,13 +131,13 @@ Generated from `CURRICULUM_LESSON_STATE.json`. Lesson position is separate from 
 | **Parent module complete** | no |
 | **Last completed lesson** | `1.6.3.6` Class Inheritance Using extends |
 | **Last lesson status** | completed |
-| **Next lesson** | not determined |
+| **Next lesson** | `1.6.3.7` Class declarations and constructors (not_started) |
 | **Last learning session** | 2026-12-26 |
 | **Current learning activity** | None active |
 | **Last completed learning activity** | Getters, Setters and Private Fields |
 | **Last completed activity assessment** | 6/6 (Strong) |
 | **Current concept** | Not applicable |
-| **Next official lesson** | Next lesson not selected |
+| **Next official lesson** | `1.6.3.7` Class declarations and constructors |
 | **Pause status** | Not paused |
 
 ---
@@ -152,8 +153,15 @@ Parent leaf status: incomplete.
 | Status | Subtopic | Title |
 | :---: | --- | --- |
 | [x] | `1.6.3.6` | Class Inheritance Using extends |
+| [ ] | `1.6.3.7` | Class declarations and constructors |
+| [ ] | `1.6.3.8` | Instance methods and public fields |
+| [ ] | `1.6.3.9` | Getters, setters, and private fields |
+| [ ] | `1.6.3.10` | Static methods and static properties |
+| [ ] | `1.6.3.11` | Method overriding and super |
 
-All recorded subtopics completed. Parent leaf assessment pending.
+Reserved historical IDs `1.6.3.1`–`1.6.3.5` remain unused. They have no verified titles or completion and are not official rows.
+
+Existing unnumbered activity evidence may support abbreviated teaching and targeted assessment for `1.6.3.7`–`1.6.3.11`. It does not complete those numbered lessons. Official completion requires demonstrated coverage and a valid COMPLETION checkpoint.
 
 ---
 
@@ -244,6 +252,11 @@ Master Index leaves are the completion and retention units. Official numbered su
 | [x] | `1.6.2` | Constructors | `1.6` | yes | `new` runs a constructor, which sets up the instance and its prototype. |
 | [ ] | `1.6.3` | Classes | `1.6` | yes | — |
 | [x] | `1.6.3.6` | Class Inheritance Using extends | `1.6.3` | no | Class inheritance uses `extends`. |
+| [ ] | `1.6.3.7` | Class declarations and constructors | `1.6.3` | no | — |
+| [ ] | `1.6.3.8` | Instance methods and public fields | `1.6.3` | no | — |
+| [ ] | `1.6.3.9` | Getters, setters, and private fields | `1.6.3` | no | — |
+| [ ] | `1.6.3.10` | Static methods and static properties | `1.6.3` | no | — |
+| [ ] | `1.6.3.11` | Method overriding and super | `1.6.3` | no | — |
 | [ ] | `1.6.4` | Inheritance | `1.6` | yes | — |
 | [ ] | — | Phase complete | `1` | no | All leaf topics above checked. |
 

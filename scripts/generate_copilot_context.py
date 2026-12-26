@@ -60,6 +60,7 @@ def source_files() -> tuple[Path, ...]:
         cr.LESSON_STATE,
         checkpoint.pause_state_path(),
         activity.activity_history_path(),
+        Path(__file__).resolve().parent / "curriculum_prerequisite_spec.json",
     )
 
 
@@ -749,7 +750,10 @@ def _learning_position_section(index: MasterIndex) -> str:
         prereq_lines.append(f"- Phase notes from the Master Index: {phase_notes}")
     else:
         prereq_lines.append(
-            "- The Master Index does not list a separate prerequisite graph; use file order and the last completed module."
+            "- REQUIRED prerequisites block progression. RECOMMENDED and PREVIEW references do not."
+        )
+        prereq_lines.append(
+            "- A REQUIRED parent-leaf reference means that leaf must be complete. A REQUIRED subtopic reference means only that subtopic must be complete."
         )
     completed_count = len(index.completed_leaves)
     progress = index.progress if index.progress is not None else completed_count
@@ -970,6 +974,17 @@ def _current_activity_cell(lesson: cr.LessonState, pause: dict[str, Any]) -> str
     return progress.NONE_ACTIVE
 
 
+def _current_in_progress_cell(
+    lesson: cr.LessonState,
+    pause: dict[str, Any],
+    current_subtopic: str,
+) -> str:
+    _activity_id, _activity_title, activity_status = progress.current_activity(lesson, pause)
+    if activity_status == "in_progress":
+        return current_subtopic
+    return progress.NONE_ACTIVE
+
+
 @dataclass
 class LoadedCurriculum:
     index: MasterIndex
@@ -1002,6 +1017,13 @@ def load_curriculum() -> LoadedCurriculum:
         )
     if "## Tracker" not in retention_text:
         raise ContextGenerationError("CURRICULUM_RETENTION.md is missing the Tracker section.")
+    import curriculum_prerequisites as prereq
+
+    spec_errors = prereq.validate_live(master_text)
+    if spec_errors:
+        raise ContextGenerationError(
+            "Prerequisite specification is invalid: " + "; ".join(spec_errors)
+        )
 
     index = parse_master_index(master_text)
     try:
@@ -1466,7 +1488,7 @@ A total of 0–6 exists only when all three dimensions are scored in the same re
 - A completed subtopic does not complete the parent Master Index leaf.
 - Mark the parent leaf complete only when every recorded official subtopic is complete, overall understanding has been demonstrated, supporting assessment evidence exists, and the completion checkpoint passes validation.
 - Official numbered subtopics belong in `Curriculum-Master-Index.md` beneath their parent leaf. Do not invent missing historical subtopics.
-- After a successful import, the next official lesson is the next incomplete recorded subtopic of the current leaf. If none is recorded, leave `next_lesson_id` null and `next_lesson_status` `not_determined`.
+- After a successful import, the next official lesson is the next incomplete official subtopic of the current leaf whose REQUIRED prerequisites are satisfied. If that lesson is blocked, keep the current position and report the unmet REQUIRED prerequisite. If none is recorded, leave `next_lesson_id` null and `next_lesson_status` `not_determined`.
 - If every recorded subtopic is complete and the parent leaf is still incomplete, report: All recorded subtopics completed. Parent leaf assessment pending. Do not advance to the next parent leaf.
 - If the next subtopic ID or title is not recorded, check verified curriculum records first. Use an existing recorded next lesson if one is present. Otherwise leave the official next lesson ID null. You may propose an appropriate next topic from verified material, or ask Shemaiah. Do not invent an ID or title. Persist the next lesson only after it is verified and selected.
 
@@ -1477,7 +1499,7 @@ A total of 0–6 exists only when all three dimensions are scored in the same re
 - Record `concepts_covered`, `completed_exercises`, `unanswered_exercises`, `misconceptions`, `next_teaching_action`, `last_session_date`, and `assessment_evidence`. Dashboard labels are not JSON field names.
 - If no subtopic has started, preserve the last completed subtopic and leave the next subtopic `not_determined`.
 - An unnumbered activity may set `pause_context.lesson_id` to null and keep the activity title in `pause_context.lesson_title` with `lesson_status` `in_progress`. Do not invent an official ID for that activity.
-- Keep `last_lesson_id` as the last completed official subtopic. Leave `next_lesson_id` null until an official next lesson is verified and selected.
+- Keep `last_lesson_id` as the last completed official subtopic. Use the verified official next lesson from the Master Index when one is recorded and eligible. Leave `next_lesson_id` null only when no official next lesson is determined.
 - Do not mark incomplete topics as completed. An unnumbered activity does not complete the parent Master Index leaf.
 - On resume, continue the unfinished subtopic when `last_lesson_status` is `in_progress`, or the unnumbered activity recorded in pause context, using the recorded concepts, exercises, and next teaching action.
 - When the last subtopic is `completed` and the next subtopic is `not_determined`, state where learning stopped and determine the next action without inventing an ID.
@@ -1560,8 +1582,8 @@ def learning_stop_point(
         leaf_complete=leaf_complete,
         last_lesson_id=lesson.last_lesson_id,
         last_lesson_status=lesson.last_lesson_status,
-        next_lesson_id=lesson.next_lesson_id,
-        next_lesson_status=lesson.next_lesson_status,
+        next_lesson_id=progress.recorded_next_lesson(lesson)[0],
+        next_lesson_status=progress.recorded_next_status(lesson),
     )
     return progress.stop_point(lesson, pause, status, leaf_complete)
 
@@ -1578,10 +1600,12 @@ def next_learning_action(
             f"Continue the unfinished subtopic `{lesson.last_lesson_id}` "
             f"{lesson.last_lesson_title}. Do not invent a later lesson ID."
         )
-    if lesson.next_lesson_id and lesson.next_lesson_title:
+    next_id, next_title = progress.recorded_next_lesson(lesson)
+    next_status = progress.recorded_next_status(lesson)
+    if next_id and next_title:
         return (
-            f"Resume `{lesson.next_lesson_id}` {lesson.next_lesson_title} "
-            f"({lesson.next_lesson_status})."
+            f"Resume `{next_id}` {next_title} "
+            f"({next_status})."
         )
     if not leaf_complete:
         return progress.next_learning_action(lesson, pause or {}, leaf_complete)
@@ -1700,7 +1724,7 @@ Use this when Shemaiah says `Pause` or `Stop`.
 - Include `pause_context` with `concepts_covered`, `unanswered_exercises`, `misconceptions`, `next_teaching_action`, and `assessment_evidence`.
 - If the current activity has no verified official lesson ID, set `pause_context.lesson_id` to null, keep the activity title in `pause_context.lesson_title`, and set `lesson_status` to `in_progress`. Do not invent an ID.
 - For a completed unnumbered activity, emit `COMPLETION` without `pause_context`. Do not invent an official lesson ID.
-- Keep `last_lesson_id` as the last completed official subtopic. Leave `next_lesson_id` null and `next_lesson_status` as `not_determined` until an official next lesson is verified.
+- Keep `last_lesson_id` as the last completed official subtopic. Use the verified official next lesson from the Master Index when one is recorded and eligible.
 - If no subtopic has started, preserve the last completed subtopic and leave the next subtopic `not_determined`.
 - If the next subtopic is unknown, set `next_lesson_id` and `next_lesson_title` to null and `next_lesson_status` to `not_determined`.
 - If no retention question was scored, use `"assessments": []`.
@@ -1806,8 +1830,8 @@ def _render_session_context(data: LoadedCurriculum) -> str:
         leaf_complete=leaf_complete,
         last_lesson_id=lesson.last_lesson_id,
         last_lesson_status=lesson.last_lesson_status,
-        next_lesson_id=lesson.next_lesson_id,
-        next_lesson_status=lesson.next_lesson_status,
+        next_lesson_id=progress.recorded_next_lesson(lesson)[0],
+        next_lesson_status=progress.recorded_next_status(lesson),
     )
     current_subtopic = progress.current_subtopic_display(lesson, status, leaf_complete, pause)
     last_completed_subtopic = progress.last_completed_subtopic_display(lesson, pause)
@@ -1854,7 +1878,7 @@ def _render_session_context(data: LoadedCurriculum) -> str:
         f"| **Leaf completion** | {current_status} |",
         f"| **Parent completion status** | {current_status} |",
         f"| **Current subtopic** | {current_subtopic} |",
-        f"| **Current in-progress subtopic** | {current_subtopic} |",
+        f"| **Current in-progress subtopic** | {_current_in_progress_cell(lesson, pause, current_subtopic)} |",
         f"| **Current learning activity** | {activity_cell} |",
         f"| **Last completed numbered lesson** | {last_completed_subtopic} |",
         f"| **Last completed learning activity** | {last_activity_title} |",
