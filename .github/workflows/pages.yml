@@ -25,6 +25,7 @@ on:
       - "scripts/curriculum_hierarchy.py"
       - "scripts/curriculum_prerequisites.py"
       - "scripts/curriculum_prerequisite_spec.json"
+      - "scripts/test_*.py"
       - "requirements-pages.txt"
       - ".github/workflows/pages.yml"
   workflow_dispatch:

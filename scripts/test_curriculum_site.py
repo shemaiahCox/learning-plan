@@ -248,6 +248,30 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         self.assertTrue((self.tmp / "LEARNING_PROGRESS.json").is_file())
         self.assertFalse((self.tmp / ".env").is_file())
         self.assertFalse((self.tmp / "CURRICULUM_LESSON_STATE.json").is_file())
+        source_context = (REPO / "COPILOT_SESSION_CONTEXT.md").read_text(encoding="utf-8")
+        self.assertEqual(context, source_context)
+        self.assertIn("| **Next official lesson** | `1.6.3.7` Class declarations and constructors |", context)
+        for topic_id, title in (
+            ("1.6.3.6", "Class Inheritance Using extends"),
+            ("1.6.3.7", "Class declarations and constructors"),
+            ("1.6.3.8", "Instance methods and public fields"),
+            ("1.6.3.9", "Getters, setters, and private fields"),
+            ("1.6.3.10", "Static methods and static properties"),
+            ("1.6.3.11", "Method overriding and super"),
+        ):
+            self.assertIn(f"`{topic_id}`", context)
+            self.assertIn(title, context)
+            self.assertIn(topic_id, html)
+        self.assertIn("Parent leaf status: incomplete.", context)
+        official = context.split("## Official numbered subtopics", 1)[1].split("## Retention context", 1)[0]
+        self.assertNotIn("Parent leaf assessment pending", official)
+        self.assertNotIn("Next lesson not selected", html)
+        master = (REPO / "Curriculum-Master-Index.md").read_text(encoding="utf-8")
+        self.assertIn("[ ]    | `1.6.3.7` Class declarations and constructors", master)
+        self.assertIn("[x]    | `1.6.3.6` Class Inheritance Using extends", master)
+        stored = json.loads((REPO / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
+        self.assertIsNone(stored["next_lesson_id"])
+        self.assertIn("1.6.3.7 Class declarations and constructors", published_prompt)
 
     def test_copy_script_prefixes_continue_and_handles_errors(self) -> None:
         script = (REPO / "pages" / "assets" / "copy-context.js").read_text(encoding="utf-8")
@@ -319,6 +343,63 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         self.assertIn("## My Learning Progress", source)
         self.assertNotIn("copy-context-primary", html)
         self.assertNotIn('data-context-url="README.md"', html)
+
+    def test_pages_workflow_builds_from_current_repository_state(self) -> None:
+        workflow = (REPO / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+        self.assertIn("branches: [main]", workflow)
+        self.assertIn("actions/checkout@v4", workflow)
+        self.assertIn("python scripts/generate_copilot_context.py --check", workflow)
+        self.assertIn("python scripts/build_curriculum_site.py --output pages_build", workflow)
+        self.assertIn("python -m unittest discover -s scripts -p \"test_*.py\" -v", workflow)
+        self.assertIn("scripts/test_*.py", workflow)
+        self.assertLess(
+            workflow.index("python scripts/generate_copilot_context.py --check"),
+            workflow.index("python scripts/build_curriculum_site.py --output pages_build"),
+        )
+        self.assertLess(
+            workflow.index("python scripts/build_curriculum_site.py --output pages_build"),
+            workflow.index("python -m unittest discover -s scripts -p \"test_*.py\" -v"),
+        )
+        self.assertIn("path: pages_build", workflow)
+        builder = (REPO / "scripts" / "build_curriculum_site.py").read_text(encoding="utf-8")
+        self.assertIn('SESSION_CONTEXT_MD = "COPILOT_SESSION_CONTEXT.md"', builder)
+        self.assertIn('RESUME_PROMPT_MD = "RESUME_PROMPT.md"', builder)
+        self.assertIn("REPO_ROOT / SESSION_CONTEXT_MD", builder)
+        self.assertIn("REPO_ROOT / RESUME_PROMPT_MD", builder)
+        self.assertIn('source": "Curriculum-Master-Index.md"', builder)
+
+    def test_built_context_matches_master_index_classes_rows(self) -> None:
+        master = (REPO / "Curriculum-Master-Index.md").read_text(encoding="utf-8")
+        context = (self.tmp / "COPILOT_SESSION_CONTEXT.md").read_text(encoding="utf-8")
+        homepage = (self.tmp / "index.html").read_text(encoding="utf-8")
+        official_rows = []
+        for line in master.splitlines():
+            if "`1.6.3." not in line or "|" not in line:
+                continue
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            if len(cells) < 2:
+                continue
+            status, topic = cells[0], cells[1]
+            match = re.fullmatch(r"`(1\.6\.3\.\d+)` (.+)", topic)
+            if not match:
+                continue
+            official_rows.append((status, match.group(1), match.group(2)))
+        self.assertGreaterEqual(len(official_rows), 6)
+        incomplete = [row for row in official_rows if row[0] == "[ ]"]
+        self.assertTrue(incomplete)
+        next_id, next_title = incomplete[0][1], incomplete[0][2]
+        self.assertIn(f"| **Next official lesson** | `{next_id}` {next_title} |", context)
+        self.assertIn("Parent leaf status: incomplete.", context)
+        official = context.split("## Official numbered subtopics", 1)[1].split("## Retention context", 1)[0]
+        self.assertNotIn("Parent leaf assessment pending", official)
+        self.assertNotIn("Next lesson not selected", homepage)
+        for status, topic_id, title in official_rows:
+            self.assertIn(f"`{topic_id}`", context)
+            self.assertIn(title, context)
+            self.assertIn(topic_id, homepage)
+            self.assertIn(title, homepage)
+            marker = "[x]" if status == "[x]" else "[ ]"
+            self.assertIn(f"| {marker} | `{topic_id}` | {title} |", context)
 
     def test_rebuild_removes_stale_pages(self) -> None:
         out = Path(tempfile.mkdtemp())

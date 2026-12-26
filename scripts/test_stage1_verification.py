@@ -18,19 +18,21 @@ import test_copilot_context as fixtures
 
 REPO = Path(__file__).resolve().parent.parent
 
+# Git stores these files with LF. Windows checkouts may expand them to CRLF.
+# Hash the canonical LF bytes so the same historical content matches on CI and locally.
 HISTORICAL_HASHES = {
-    "CURRICULUM_LESSON_STATE.json": "7dc8a2dcdf333fc7f4f43a45f85ed086c64f18da8f40ef0e02ec3c8d26853056",
-    "CURRICULUM_ACTIVITY_HISTORY.json": "4bc30b06c4ae834a9a651f0de23218c4e7ff0228d2b8588a6adfd30d93b3535d",
-    "CURRICULUM_PAUSE_STATE.json": "74fa2e340d574c47ab9dc55595b242ad57d2510b22f0ac48ae82201f136ef3e1",
-    "CURRICULUM_RETENTION.md": "e8302befa5a6f7e1c2d4456ea0099be854800cf63f772712283eb5896419b33c",
-    "CURRICULUM_REVIEW_LOG.md": "21e4aca1bc46228d7699d08617d36c2866f925ce041e8547dcda2fe9efa9e386",
+    "CURRICULUM_LESSON_STATE.json": "a753f7f7d3a4909695871ab5c9fef8997c83cc7c4802bdd6581be3210e32cb34",
+    "CURRICULUM_ACTIVITY_HISTORY.json": "17dd030bcc1f1a14960f3966119dc382efaa5d463e8d773f2384409b85feefbf",
+    "CURRICULUM_PAUSE_STATE.json": "1de8d3640ccff1ee19462992852ff58923c6709c14208b6d10fd4fadce3da216",
+    "CURRICULUM_RETENTION.md": "8d318d14587ed3115b33d446bac86bc3fae6590e5c93b14c51b0e4430c554c6d",
+    "CURRICULUM_REVIEW_LOG.md": "bb7ddb142a1c86ed26184cf6ea98848900c640d247f12752572c7a5c85df0b79",
 }
 
 
 def _sha256(path: Path) -> str:
     import hashlib
 
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 class StoredVersusDerivedStateTests(unittest.TestCase):
@@ -59,6 +61,11 @@ class StoredVersusDerivedStateTests(unittest.TestCase):
         compact = gcc.build_session_context()
         self.assertIn('"next_lesson_id": null', compact)
         self.assertIn("| **Next official lesson** | `1.6.3.7` Class declarations and constructors |", compact)
+        official = compact.split("## Official numbered subtopics", 1)[1].split("## Retention context", 1)[0]
+        self.assertIn("Parent leaf status: incomplete.", official)
+        self.assertNotIn("Parent leaf assessment pending", official)
+        for topic_id in ("1.6.3.6", "1.6.3.7", "1.6.3.8", "1.6.3.9", "1.6.3.10", "1.6.3.11"):
+            self.assertIn(f"`{topic_id}`", official)
         readme = (REPO / "README.md").read_text(encoding="utf-8")
         protocol = (REPO / "CURRICULUM_TUTOR_PROTOCOL.md").read_text(encoding="utf-8")
         self.assertIn("Stored versus derived next lesson", readme)
