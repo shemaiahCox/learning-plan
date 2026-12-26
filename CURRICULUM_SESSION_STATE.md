@@ -5,7 +5,7 @@
 Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md).
 
 **Retention protocol version:** Option B v2  
-**Generated at:** 2026-12-26 09:49:14 UTC
+**Generated at:** 2026-12-26 19:52:28 UTC
 
 ---
 
@@ -78,13 +78,14 @@ Generated from `CURRICULUM_ACTIVITY_HISTORY.json`. Completed unnumbered activiti
 
 | Field | Value |
 | --- | --- |
-| **Last completed learning activity** | JavaScript Classes Practical Challenge |
+| **Last completed learning activity** | Getters, Setters and Private Fields |
 | **Last completed activity date** | 2026-12-26 |
 | **Last completed activity assessment** | 6/6 (Strong) |
-| **Concepts recently demonstrated** | Class declarations; Constructors and instance properties; Class inheritance using extends; Parent constructor invocation using super; Method overriding; Calling inherited methods using super; Static class properties; Prototype lookup and property shadowing |
+| **Concepts recently demonstrated** | Getter syntax and property-style access; Setter syntax and validation; Private class fields using #; Backing properties and direct property access; Avoiding recursive setter invocation |
 
 ### Recently completed learning activities
 
+- Getters, Setters and Private Fields — `1.6.3` Classes — 2026-12-26 — 6/6 (Strong)
 - JavaScript Classes Practical Challenge — `1.6.3` Classes — 2026-12-26 — 6/6 (Strong)
 - Static Methods and Static Properties — `1.6.3` Classes — 2026-12-23 — 6/6 (Strong)
 

@@ -59,6 +59,34 @@
       "outstanding_exercises": [],
       "misconceptions": [],
       "total": 6
+    },
+    {
+      "activity_id": "act-1-6-3-getters-setters-and-private-fields",
+      "parent_module_id": "1.6.3",
+      "parent_module_title": "Classes",
+      "activity_title": "Getters, Setters and Private Fields",
+      "completion_date": "2026-12-26",
+      "completion_status": "completed",
+      "concepts_covered": [
+        "Getter syntax and property-style access",
+        "Setter syntax and validation",
+        "Private class fields using #",
+        "Backing properties and direct property access",
+        "Avoiding recursive setter invocation"
+      ],
+      "assessment_evidence": [
+        "Correctly identified getter and setter invocation syntax.",
+        "Explained that assigning to a property inside its own setter causes recursion.",
+        "Correctly explained why underscore-prefixed properties remain publicly accessible.",
+        "Independently implemented a BankAccount class with a private field, getter, setter, and non-negative validation.",
+        "Correctly explained that private fields prevent direct external modification."
+      ],
+      "recall": 2,
+      "technical_reasoning": 2,
+      "practical_application": 2,
+      "outstanding_exercises": [],
+      "misconceptions": [],
+      "total": 6
     }
   ]
 }

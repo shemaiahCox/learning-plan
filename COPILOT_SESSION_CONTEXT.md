@@ -3,8 +3,8 @@
 > **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.
 > Preferred paste for a new Microsoft 365 Copilot conversation. The full audit snapshot remains `COPILOT_LEARNING_CONTEXT.md`.
 
-**Generated at:** 2026-12-26 09:49:14 UTC  
-**Source fingerprint:** `d064111e84a0e145a8eff2effcb45e5bc2172979134a53a4981c13a970f2c0f4`  
+**Generated at:** 2026-12-26 19:52:28 UTC  
+**Source fingerprint:** `ea733e12d5ebe261d1ab045cce73048048122b10186a8e643b3243b109be8269`  
 **Retention protocol version:** Option B v2
 
 ---
@@ -134,9 +134,9 @@ Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, `CURR
 | **Current subtopic** | Next lesson not selected |
 | **Current learning activity** | None active |
 | **Last completed numbered lesson** | `1.6.3.6` Class Inheritance Using extends |
-| **Last completed learning activity** | JavaScript Classes Practical Challenge |
+| **Last completed learning activity** | Getters, Setters and Private Fields |
 | **Last completed activity assessment** | 6/6 (Strong) |
-| **Concepts recently demonstrated** | Class declarations; Constructors and instance properties; Class inheritance using extends; Parent constructor invocation using super; Method overriding; Calling inherited methods using super; Static class properties; Prototype lookup and property shadowing |
+| **Concepts recently demonstrated** | Getter syntax and property-style access; Setter syntax and validation; Private class fields using #; Backing properties and direct property access; Avoiding recursive setter invocation |
 | **Current concept** | Not applicable |
 | **Next official lesson** | Next lesson not selected |
 | **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
@@ -228,13 +228,14 @@ Generated from `CURRICULUM_ACTIVITY_HISTORY.json`. Completed unnumbered activiti
 
 | Field | Value |
 | --- | --- |
-| **Last completed learning activity** | JavaScript Classes Practical Challenge |
+| **Last completed learning activity** | Getters, Setters and Private Fields |
 | **Last completed activity date** | 2026-12-26 |
 | **Last completed activity assessment** | 6/6 (Strong) |
-| **Concepts recently demonstrated** | Class declarations; Constructors and instance properties; Class inheritance using extends; Parent constructor invocation using super; Method overriding; Calling inherited methods using super; Static class properties; Prototype lookup and property shadowing |
+| **Concepts recently demonstrated** | Getter syntax and property-style access; Setter syntax and validation; Private class fields using #; Backing properties and direct property access; Avoiding recursive setter invocation |
 
 ### Recently completed learning activities
 
+- Getters, Setters and Private Fields — `1.6.3` Classes — 2026-12-26 — 6/6 (Strong)
 - JavaScript Classes Practical Challenge — `1.6.3` Classes — 2026-12-26 — 6/6 (Strong)
 - Static Methods and Static Properties — `1.6.3` Classes — 2026-12-23 — 6/6 (Strong)
 

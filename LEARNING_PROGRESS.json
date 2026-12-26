@@ -7,11 +7,39 @@
   "current_activity_title": null,
   "current_activity_display": "None active",
   "current_activity_status": "completed",
-  "last_completed_activity_title": "JavaScript Classes Practical Challenge",
+  "last_completed_activity_title": "Getters, Setters and Private Fields",
   "last_completed_activity_date": "2026-12-26",
   "last_completed_activity_assessment": "6/6 (Strong)",
   "last_completed_numbered_lesson_display": "`1.6.3.6` Class Inheritance Using extends",
   "recent_completed_activities": [
+    {
+      "activity_id": "act-1-6-3-getters-setters-and-private-fields",
+      "parent_module_id": "1.6.3",
+      "parent_module_title": "Classes",
+      "activity_title": "Getters, Setters and Private Fields",
+      "completion_date": "2026-12-26",
+      "completion_status": "completed",
+      "concepts_covered": [
+        "Getter syntax and property-style access",
+        "Setter syntax and validation",
+        "Private class fields using #",
+        "Backing properties and direct property access",
+        "Avoiding recursive setter invocation"
+      ],
+      "assessment_evidence": [
+        "Correctly identified getter and setter invocation syntax.",
+        "Explained that assigning to a property inside its own setter causes recursion.",
+        "Correctly explained why underscore-prefixed properties remain publicly accessible.",
+        "Independently implemented a BankAccount class with a private field, getter, setter, and non-negative validation.",
+        "Correctly explained that private fields prevent direct external modification."
+      ],
+      "recall": 2,
+      "technical_reasoning": 2,
+      "practical_application": 2,
+      "outstanding_exercises": [],
+      "misconceptions": [],
+      "total": 6
+    },
     {
       "activity_id": "act-1-6-3-javascript-classes-practical-challenge",
       "parent_module_id": "1.6.3",
@@ -116,9 +144,9 @@
     "leaf_complete": false,
     "last_completed_lesson_id": "1.6.3.6",
     "last_completed_lesson_title": "Class Inheritance Using extends",
-    "last_completed_activity_title": "JavaScript Classes Practical Challenge",
+    "last_completed_activity_title": "Getters, Setters and Private Fields",
     "last_completed_activity_date": "2026-12-26",
     "last_completed_activity_assessment": "6/6 (Strong)"
   },
-  "resume_prompt": "Continue my curriculum.\nResume from my saved learning position.\nCurrent module: 1.6.3 Classes.\nCurrent learning activity: None active.\nLast completed numbered lesson: 1.6.3.6 Class Inheritance Using extends.\nLast completed learning activity: JavaScript Classes Practical Challenge.\nThe previous activity is complete.\nThere is no active pause.\nThe next official lesson has not been selected.\nDo not invent a lesson ID or title.\nLesson status: completed.\nExact stopping point: Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-26. Next subtopic: Next lesson not selected.\nFollow Option B v2, including spaced repetition and automatic consolidated JSON checkpoints.\nUse this prompt only in an existing Copilot conversation that already has the latest learning context.\n"
+  "resume_prompt": "Continue my curriculum.\nResume from my saved learning position.\nCurrent module: 1.6.3 Classes.\nCurrent learning activity: None active.\nLast completed numbered lesson: 1.6.3.6 Class Inheritance Using extends.\nLast completed learning activity: Getters, Setters and Private Fields.\nThe previous activity is complete.\nThere is no active pause.\nThe next official lesson has not been selected.\nDo not invent a lesson ID or title.\nLesson status: completed.\nExact stopping point: Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-26. Next subtopic: Next lesson not selected.\nFollow Option B v2, including spaced repetition and automatic consolidated JSON checkpoints.\nUse this prompt only in an existing Copilot conversation that already has the latest learning context.\n"
 }
