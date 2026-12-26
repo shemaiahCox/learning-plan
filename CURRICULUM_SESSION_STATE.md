@@ -5,7 +5,7 @@
 Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md).
 
 **Retention protocol version:** Option B v2  
-**Generated at:** 2026-12-23 15:31:34 UTC
+**Generated at:** 2026-12-26 09:08:48 UTC
 
 ---
 
@@ -31,7 +31,7 @@ Generated from `CURRICULUM_LESSON_STATE.json`. Lesson position is separate from 
 | **Last completed lesson** | `1.6.3.6` Class Inheritance Using extends |
 | **Last lesson status** | completed |
 | **Next lesson** | not determined |
-| **Last learning session** | 2026-12-23 |
+| **Last learning session** | 2026-12-26 |
 
 ---
 
@@ -98,7 +98,7 @@ Generated from `CURRICULUM_ACTIVITY_HISTORY.json`. Completed unnumbered activiti
 | Overdue for revision | 0 |
 | Requiring reinforcement | 0 |
 | Not yet assessed | 0 |
-| **Last assessment date** | 2026-12-23 |
+| **Last assessment date** | 2026-12-26 |
 
 ---
 

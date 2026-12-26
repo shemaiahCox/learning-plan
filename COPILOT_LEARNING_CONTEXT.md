@@ -4,8 +4,8 @@
 > This file is the full audit snapshot for Microsoft 365 Copilot. Authoritative sources remain the Master Index, lesson continuation state, retention tracker, and review log.
 > Everyday paste: `COPILOT_SESSION_CONTEXT.md`.
 
-**Generated at:** 2026-12-23 15:31:34 UTC  
-**Source fingerprint:** `1fb4f0d6efc916978a8fa599d80ed393dfbc632da4a59272603e0ad3aef6f24b`  
+**Generated at:** 2026-12-26 09:08:48 UTC  
+**Source fingerprint:** `fa99a5c222538b6952de24d9960d730e95c152051e04e038c1b84aa1fd80eb3e`  
 **Retention protocol version:** Option B v2
 
 ### Source files
@@ -131,7 +131,7 @@ Generated from `CURRICULUM_LESSON_STATE.json`. Lesson position is separate from 
 | **Last completed lesson** | `1.6.3.6` Class Inheritance Using extends |
 | **Last lesson status** | completed |
 | **Next lesson** | not determined |
-| **Last learning session** | 2026-12-23 |
+| **Last learning session** | 2026-12-26 |
 | **Current learning activity** | None active |
 | **Last completed learning activity** | Static Methods and Static Properties |
 | **Last completed activity assessment** | 6/6 (Strong) |
@@ -394,7 +394,7 @@ Understand how data is collected, structured, validated, analysed, interpreted, 
 
 Scores and dates below come from `CURRICULUM_RETENTION.md` and `CURRICULUM_REVIEW_LOG.md`. Missing values stay `—`. Nothing here is invented.
 
-**As of session-state date:** 2026-12-23
+**As of session-state date:** 2026-12-26
 
 ### Completed leaf topics eligible for assessment
 
@@ -416,11 +416,11 @@ Only these IDs may appear in the primary retention `assessments` array:
 | Topic ID | Topic | Mastery | Last review | Next review | Consecutive strong | Recall | Technical reasoning | Practical application | Total |
 | :--- | --- | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | `1.1` | Execution Contexts | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 2 | 6 |
-| `1.2` | Scope & Lexical Scope | strong | 2026-12-23 | 2026-12-30 | 1 | 2 | 2 | 1 | 5 |
+| `1.2` | Scope & Lexical Scope | strong | 2026-12-26 | 2027-01-09 | 2 | 2 | 2 | 2 | 6 |
 | `1.3` | Closures | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 2 | 6 |
-| `1.4` | Objects & References | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 2 | 6 |
+| `1.4` | Objects & References | strong | 2026-12-26 | 2027-01-09 | 2 | 2 | 2 | 1 | 5 |
 | `1.5.1` | Call Stack | strong | 2026-12-23 | 2026-12-30 | 1 | 2 | 2 | 1 | 5 |
-| `1.5.2` | Event Loop | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 1 | 5 |
+| `1.5.2` | Event Loop | strong | 2026-12-26 | 2027-01-09 | 2 | 2 | 2 | 2 | 6 |
 | `1.5.3` | Microtasks vs Macrotasks | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 1 | 5 |
 | `1.5.4` | `this` Keyword | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 1 | 5 |
 | `1.6.1` | Prototype Chain | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 2 | 6 |
@@ -441,15 +441,15 @@ _None._
 ### Upcoming review dates
 
 - `1.3` Closures — 2026-12-28 (`strong`)
-- `1.4` Objects & References — 2026-12-28 (`strong`)
-- `1.5.2` Event Loop — 2026-12-28 (`strong`)
 - `1.5.3` Microtasks vs Macrotasks — 2026-12-28 (`strong`)
 - `1.1` Execution Contexts — 2026-12-29 (`strong`)
 - `1.5.4` `this` Keyword — 2026-12-29 (`strong`)
 - `1.6.1` Prototype Chain — 2026-12-29 (`strong`)
-- `1.2` Scope & Lexical Scope — 2026-12-30 (`strong`)
 - `1.5.1` Call Stack — 2026-12-30 (`strong`)
 - `1.6.2` Constructors — 2026-12-30 (`strong`)
+- `1.2` Scope & Lexical Scope — 2027-01-09 (`strong`)
+- `1.4` Objects & References — 2027-01-09 (`strong`)
+- `1.5.2` Event Loop — 2027-01-09 (`strong`)
 
 ### Not yet assessed
 
@@ -457,9 +457,6 @@ _None._
 
 ### Recent assessment history
 
-- 2026-12-21 — `1.4` Objects & References — recall=2, technical_reasoning=2, practical_application=2, total=6, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-28, source=copilot, notes=Correctly predicted object reference equality and mutation behaviour, explaining shared references and distinct object identities.
-- 2026-12-21 — `1.5.2` Event Loop — recall=2, technical_reasoning=2, practical_application=1, total=5, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-28, source=copilot, notes=Initially confused timer callbacks with microtasks. After correction, accurately predicted execution order and explained microtask processing before subsequent tasks.
-- 2026-12-21 — `1.5.3` Microtasks vs Macrotasks — recall=2, technical_reasoning=2, practical_application=1, total=5, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-28, source=copilot, notes=Correctly distinguished Promise microtasks from timer tasks after reinforcement. Explained that newly queued microtasks are drained before the next task.
 - 2026-12-22 — `1.1` Execution Contexts — recall=2, technical_reasoning=2, practical_application=2, total=6, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-29, source=copilot, notes=Correctly calculated execution output, identified execution contexts and explained lexical scope resolution.
 - 2026-12-22 — `1.5.4` `this` Keyword — recall=2, technical_reasoning=2, practical_application=1, total=5, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-29, source=copilot, notes=Initially uncertain about standalone function invocation and Function.call. After reinforcement, correctly explained explicit this binding and function arguments. Minor calculation error in application.
 - 2026-12-22 — `1.6.1` Prototype Chain — recall=2, technical_reasoning=2, practical_application=2, total=6, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-29, source=copilot, notes=Correctly distinguished constructor.prototype from instance internal prototype, identified shared inherited methods and explained prototype-based property lookup.
@@ -467,6 +464,9 @@ _None._
 - 2026-12-23 — `1.5.1` Call Stack — recall=1, technical_reasoning=2, practical_application=1, total=4, classification=developing, incomplete=False, consecutive_strong_after=0, next_review=2026-12-26, source=copilot, notes=Initially confused nested function execution order. After reinforcement, correctly explained LIFO and return-to-caller behaviour. Minor output error remained and the currently executing function was omitted from the call stack.
 - 2026-12-23 — `1.6.2` Constructors — recall=2, technical_reasoning=2, practical_application=2, total=6, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-30, source=copilot, notes=Correctly predicted constructor outputs, identified own versus inherited properties, explained prototype linkage and shared methods, and demonstrated property shadowing through instance-level method replacement.
 - 2026-12-23 — `1.5.1` Call Stack — recall=2, technical_reasoning=2, practical_application=1, total=5, classification=strong, incomplete=False, consecutive_strong_after=1, next_review=2026-12-30, source=copilot, notes=Correctly predicted A, C, B, D and explained that outer resumes after inner returns. Identified all active execution contexts but reversed outer and inner in bottom-to-top stack order.
+- 2026-12-26 — `1.5.2` Event Loop — recall=2, technical_reasoning=2, practical_application=2, total=6, classification=strong, incomplete=False, consecutive_strong_after=2, next_review=2027-01-09, source=copilot, notes=Correctly predicted A, F, B, D, C, E. Understood that C is queued after D, with minor imprecision about the first Promise callback pausing.
+- 2026-12-26 — `1.2` Scope & Lexical Scope — recall=2, technical_reasoning=2, practical_application=2, total=6, classification=strong, incomplete=False, consecutive_strong_after=2, next_review=2027-01-09, source=copilot, notes=Correctly predicted 20 and explained that lexical scope is determined by function definition rather than invocation.
+- 2026-12-26 — `1.4` Objects & References — recall=2, technical_reasoning=2, practical_application=1, total=5, classification=strong, incomplete=False, consecutive_strong_after=2, next_review=2027-01-09, source=copilot, notes=Correctly explained shared object references and distinct object identities. Incorrectly predicted the original name and skills after mutations through a shared reference.
 
 ### Not eligible for retention assess yet
 
@@ -784,7 +784,7 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   "assessments": [
     {
       "topic_id": "1.1",
-      "reviewed_at": "2026-12-23",
+      "reviewed_at": "2026-12-26",
       "recall": 2,
       "technical_reasoning": 1,
       "practical_application": 2,
@@ -800,7 +800,7 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
     "next_lesson_id": null,
     "next_lesson_title": null,
     "next_lesson_status": "not_determined",
-    "last_session_date": "2026-12-23"
+    "last_session_date": "2026-12-26"
   }
 }
 ```
@@ -825,12 +825,12 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
     "next_lesson_id": null,
     "next_lesson_title": null,
     "next_lesson_status": "not_determined",
-    "last_session_date": "2026-12-23"
+    "last_session_date": "2026-12-26"
   },
   "activity_completion": {
     "activity_title": "Illustrative unnumbered activity",
     "parent_module_id": "1.6.3",
-    "completion_date": "2026-12-23",
+    "completion_date": "2026-12-26",
     "completion_status": "completed",
     "concepts_covered": [
       "Illustrative concept demonstrated"
@@ -867,7 +867,7 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
     "next_lesson_id": null,
     "next_lesson_title": null,
     "next_lesson_status": "not_determined",
-    "last_session_date": "2026-12-23"
+    "last_session_date": "2026-12-26"
   },
   "pause_context": {
     "module_id": "1.6.3",
@@ -890,7 +890,7 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
     "assessment_evidence": [
       "Illustrative observed answer"
     ],
-    "last_session_date": "2026-12-23"
+    "last_session_date": "2026-12-26"
   }
 }
 ```
@@ -915,7 +915,7 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
     "next_lesson_id": null,
     "next_lesson_title": null,
     "next_lesson_status": "not_determined",
-    "last_session_date": "2026-12-23"
+    "last_session_date": "2026-12-26"
   },
   "pause_context": {
     "module_id": "1.6.3",
@@ -938,7 +938,7 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
     "assessment_evidence": [
       "Illustrative observed answer"
     ],
-    "last_session_date": "2026-12-23"
+    "last_session_date": "2026-12-26"
   }
 }
 ```
@@ -963,7 +963,7 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
     "next_lesson_id": null,
     "next_lesson_title": null,
     "next_lesson_status": "not_determined",
-    "last_session_date": "2026-12-23"
+    "last_session_date": "2026-12-26"
   },
   "pause_context": {
     "module_id": "1.6.3",
@@ -986,7 +986,7 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
     "assessment_evidence": [
       "Illustrative observed answer"
     ],
-    "last_session_date": "2026-12-23"
+    "last_session_date": "2026-12-26"
   }
 }
 ```

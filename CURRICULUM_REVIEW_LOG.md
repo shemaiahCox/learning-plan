@@ -206,3 +206,57 @@ Log format: one `## {reviewed_at} — \`{topic_id}\` {topic name}` section per r
 
 ---
 
+## 2026-12-26 — `1.5.2` Event Loop
+
+
+| Field | Value |
+| --- | --- |
+| recall | 2 |
+| technical_reasoning | 2 |
+| practical_application | 2 |
+| total | 6 |
+| classification | strong |
+| incomplete | False |
+| consecutive_strong_after | 2 |
+| next_review | 2027-01-09 |
+| source | copilot |
+| notes | Correctly predicted A, F, B, D, C, E. Understood that C is queued after D, with minor imprecision about the first Promise callback pausing. |
+
+---
+
+## 2026-12-26 — `1.2` Scope & Lexical Scope
+
+
+| Field | Value |
+| --- | --- |
+| recall | 2 |
+| technical_reasoning | 2 |
+| practical_application | 2 |
+| total | 6 |
+| classification | strong |
+| incomplete | False |
+| consecutive_strong_after | 2 |
+| next_review | 2027-01-09 |
+| source | copilot |
+| notes | Correctly predicted 20 and explained that lexical scope is determined by function definition rather than invocation. |
+
+---
+
+## 2026-12-26 — `1.4` Objects & References
+
+
+| Field | Value |
+| --- | --- |
+| recall | 2 |
+| technical_reasoning | 2 |
+| practical_application | 1 |
+| total | 5 |
+| classification | strong |
+| incomplete | False |
+| consecutive_strong_after | 2 |
+| next_review | 2027-01-09 |
+| source | copilot |
+| notes | Correctly explained shared object references and distinct object identities. Incorrectly predicted the original name and skills after mutations through a shared reference. |
+
+---
+

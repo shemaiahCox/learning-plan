@@ -52,7 +52,7 @@
   "last_completed_leaf_title": "Constructors",
   "leaf_complete": false,
   "status": "Between subtopics",
-  "stop_point": "Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-23. Next subtopic: Next lesson not selected.",
+  "stop_point": "Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-26. Next subtopic: Next lesson not selected.",
   "last_pause_date": null,
   "last_pause_date_display": "Not paused",
   "concepts_covered": [],
@@ -76,7 +76,7 @@
     "current_concept": "Not applicable",
     "lesson_status": "completed",
     "learning_status": "Between subtopics",
-    "stop_point": "Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-23. Next subtopic: Next lesson not selected.",
+    "stop_point": "Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-26. Next subtopic: Next lesson not selected.",
     "paused": false,
     "next_teaching_action": null,
     "next_lesson_id": null,
@@ -89,5 +89,5 @@
     "last_completed_activity_date": "2026-12-23",
     "last_completed_activity_assessment": "6/6 (Strong)"
   },
-  "resume_prompt": "Continue my curriculum.\nResume from my saved learning position.\nCurrent module: 1.6.3 Classes.\nCurrent learning activity: None active.\nLast completed numbered lesson: 1.6.3.6 Class Inheritance Using extends.\nLast completed learning activity: Static Methods and Static Properties.\nThe previous activity is complete.\nThere is no active pause.\nThe next official lesson has not been selected.\nDo not invent a lesson ID or title.\nLesson status: completed.\nExact stopping point: Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-23. Next subtopic: Next lesson not selected.\nFollow Option B v2, including spaced repetition and automatic consolidated JSON checkpoints.\nUse this prompt only in an existing Copilot conversation that already has the latest learning context.\n"
+  "resume_prompt": "Continue my curriculum.\nResume from my saved learning position.\nCurrent module: 1.6.3 Classes.\nCurrent learning activity: None active.\nLast completed numbered lesson: 1.6.3.6 Class Inheritance Using extends.\nLast completed learning activity: Static Methods and Static Properties.\nThe previous activity is complete.\nThere is no active pause.\nThe next official lesson has not been selected.\nDo not invent a lesson ID or title.\nLesson status: completed.\nExact stopping point: Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-26. Next subtopic: Next lesson not selected.\nFollow Option B v2, including spaced repetition and automatic consolidated JSON checkpoints.\nUse this prompt only in an existing Copilot conversation that already has the latest learning context.\n"
 }
