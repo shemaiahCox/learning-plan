@@ -21,13 +21,14 @@ This summary is generated from the Master Index, lesson state, pause state, and 
 | **Pause status** | Not paused |
 | **Last completed Master Index leaf** | `1.6.2` Constructors |
 | **Parent leaf** | Not complete |
+| **Official subtopics** | `1.6.3.6` Class Inheritance Using extends (complete) |
 | **Current learning status** | Between subtopics |
 | **Exact stopping point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-26. Next subtopic: Next lesson not selected. |
 | **Last pause date** | Not paused |
 | **Concepts already covered** | No detailed lesson notes recorded |
 | **Outstanding exercises** | None recorded |
 | **Misconceptions requiring reinforcement** | None recorded |
-| **Next learning action** | Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
+| **Next learning action** | All recorded subtopics completed. Parent leaf assessment pending. Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
 | **Last recorded session date** | 2026-12-26 |
 
 ## Recently completed learning activities
@@ -97,7 +98,7 @@ The learning platform supports interactive software-engineering study with Micro
 
 | Piece | Role |
 | --- | --- |
-| Curriculum | Hierarchical topics in [Curriculum-Master-Index.md](Curriculum-Master-Index.md). A **leaf** such as `1.6.3` is the completion unit. A **sublesson** such as `1.6.3.6` is lesson continuation only. |
+| Curriculum | Hierarchical topics in [Curriculum-Master-Index.md](Curriculum-Master-Index.md). A **leaf** such as `1.6.3` is the completion and retention unit. An official **subtopic** such as `1.6.3.6` sits beneath that leaf and completes independently. |
 | Career roadmap | [AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md). Portfolio phases, builds, and evidence. It does not store curriculum ticks. |
 | Retention | Option B v2 spaced repetition in [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md) and [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md). |
 | Copilot tutoring | Everyday paste: [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md). Full audit snapshot: [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md). |
@@ -105,6 +106,27 @@ The learning platform supports interactive software-engineering study with Micro
 | GitHub Pages | Read-only HTML for learning progress, Copilot commands, the session context, this Learning Guide, the Master Index, retention tracker, and career roadmap. |
 
 GitHub is the source of truth. Generated Copilot files and Pages HTML are snapshots. Pushing to `main` can publish Pages; it does not apply lesson checkpoints by itself.
+
+### Hierarchical curriculum
+
+`Curriculum-Master-Index.md` is the authoritative curriculum hierarchy.
+
+1. **Parent leaves versus official subtopics.** A leaf such as `1.6.3` Classes is the completion and retention unit. An official numbered subtopic such as `1.6.3.6` Class Inheritance Using extends sits beneath that leaf.
+2. **Independent subtopic completion.** Each official subtopic has its own Master Index tick. Completing a subtopic does not tick the parent leaf.
+3. **Parent-leaf completion.** A parent leaf may be marked complete only when every recorded official subtopic is complete, overall understanding has been demonstrated, supporting assessment evidence exists, and the completion checkpoint passes validation.
+4. **Retention eligibility.** The primary tracker assesses completed Master Index leaves only. Nested subtopics are not added to the assessments array.
+5. **Automatic next-lesson identification.** After a successful import, the next official lesson is the next incomplete recorded subtopic of the current leaf. If none is recorded, `next_lesson_id` stays null and `next_lesson_status` stays `not_determined`.
+6. **Unnumbered activity history.** Completed unnumbered activities stay in `CURRICULUM_ACTIVITY_HISTORY.json`. They are not converted into official numbered subtopics.
+7. **Recent activity visibility.** Generated Copilot session context lists the three most recently completed unnumbered activities from activity history, newest first.
+8. **Automatic context regeneration.** Checkpoint import, `sync`, `assess`, `lesson`, and `session` regenerate session state, both Copilot contexts, the dashboard, and the resume prompt.
+9. **Pause and resume.** Pause records unfinished numbered or unnumbered work. Resume restores that exact stop point. Pause does not complete a subtopic or a parent leaf.
+10. **Option B v2 compatibility.** Existing `COMPLETION`, `REVIEW`, `PAUSE`, and `END_OF_SESSION` checkpoints remain valid. No new external checkpoint fields were added.
+11. **GitHub Pages.** The public dashboard shows the parent leaf, official subtopics, current position, next official lesson, and recent activities.
+12. **Adding future official subtopics.** Add a verified hierarchical ID and title as a Master Index row beneath the parent leaf. Do not invent missing historical IDs.
+13. **Unknown next lesson.** Leave the official next lesson null. Copilot may propose a topic from verified material, but must not invent an ID or title.
+14. **Generated Markdown.** Do not edit `COPILOT_SESSION_CONTEXT.md`, `COPILOT_LEARNING_CONTEXT.md`, `CURRICULUM_SESSION_STATE.md`, `LEARNING_PROGRESS.json`, or the README progress block by hand. Regenerate them from the authoritative records.
+
+Historical records for `1.6.3` currently verify `1.6.3.6` Class Inheritance Using extends. Titles and completion evidence for `1.6.3.1` through `1.6.3.5` are not present in the repository, so those IDs were not added.
 
 ---
 
@@ -190,7 +212,7 @@ Next learning session
 | Git commit / push | Manual | Only when the learner asks |
 | GitHub Pages | Automatic after a matching push to `main` | Workflow rebuilds and deploys the public site |
 
-A completed sublesson never completes the parent Master Index leaf.
+A completed sublesson never completes the parent Master Index leaf. Parent completion requires every recorded official subtopic to be complete, demonstrated understanding, supporting assessment evidence, and a valid completion checkpoint.
 
 ---
 
@@ -319,7 +341,7 @@ A **numbered lesson** has a hierarchical ID such as `1.6.3.6`. An **unnumbered l
 
 The curriculum keeps three records separate:
 
-1. **Official curriculum progress** lives in the Master Index and `CURRICULUM_LESSON_STATE.json`. It tracks numbered lessons such as `1.6.3.6` and leaf completion ticks.
+1. **Official curriculum progress** lives in the Master Index and `CURRICULUM_LESSON_STATE.json`. It tracks leaf completion ticks and official numbered subtopics such as `1.6.3.6`.
 2. **Learning activity progress** lives in `CURRICULUM_ACTIVITY_HISTORY.json`. It tracks completed unnumbered activities such as Getters, Setters and Private Fields.
 3. **Knowledge retention** lives in `CURRICULUM_RETENTION.md` and `CURRICULUM_REVIEW_LOG.md`. It tracks assessment scores, weak areas, and spaced-repetition history for completed Master Index leaves.
 
@@ -704,7 +726,7 @@ These tests do not deploy Pages and do not talk to Microsoft Copilot.
 
 ## 11. Maintenance
 
-**Add curriculum topics** in `Curriculum-Master-Index.md` using the existing hierarchical IDs. Do not add sublesson IDs as Master Index rows. After a new leaf is completed, run `sync`.
+**Add curriculum topics** in `Curriculum-Master-Index.md` using the existing hierarchical IDs. Add an official numbered subtopic only with a verified ID and title, as a row beneath its parent leaf. Do not invent missing historical subtopics. After a new leaf is completed, run `sync`. Subtopic ticks do not enter the retention tracker.
 
 **Preserve numbering.** Keep `Phase.Module.Submodule` IDs stable. Do not renumber completed topics.
 

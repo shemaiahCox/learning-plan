@@ -1,0 +1,323 @@
+#!/usr/bin/env python3
+"""Official Master Index hierarchy: leaves, numbered subtopics, and next lesson.
+
+Curriculum-Master-Index.md is the authoritative curriculum definition.
+Master Index leaves remain the completion and retention units.
+Official numbered subtopics sit beneath those leaves and complete independently.
+Unnumbered activities stay in CURRICULUM_ACTIVITY_HISTORY.json.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+TOPIC_ROW_RE = re.compile(
+    r"^\|\s*\[(?P<mark>[ xX])\]\s*\|\s*`(?P<topic_id>[^`]+)`\s+(?P<name>[^|]+)\|"
+)
+TOPIC_ID_RE = re.compile(r"^\d+(?:\.\d+)*$")
+PARENT_PENDING_MESSAGE = (
+    "All recorded subtopics completed. Parent leaf assessment pending."
+)
+
+
+@dataclass(frozen=True)
+class MasterRow:
+    topic_id: str
+    name: str
+    completed: bool
+    summary: str
+    line: str
+    is_phase_complete: bool = False
+
+    @property
+    def parent_id(self) -> str | None:
+        parts = self.topic_id.split(".")
+        if len(parts) < 2:
+            return None
+        return ".".join(parts[:-1])
+
+
+def master_path() -> Path:
+    import curriculum_retention as cr
+
+    return cr.MASTER
+
+
+def read_master_text(text: str | None = None) -> str:
+    if text is not None:
+        return text
+    return master_path().read_text(encoding="utf-8")
+
+
+def parse_master_rows(text: str | None = None) -> list[MasterRow]:
+    raw = read_master_text(text)
+    rows: list[MasterRow] = []
+    for line in raw.splitlines():
+        match = TOPIC_ROW_RE.match(line)
+        if not match:
+            continue
+        topic_id = match.group("topic_id").strip()
+        name = match.group("name").strip()
+        if not TOPIC_ID_RE.match(topic_id) or not name:
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        summary = cells[2] if len(cells) > 2 else "—"
+        rows.append(
+            MasterRow(
+                topic_id=topic_id,
+                name=name,
+                completed=match.group("mark").lower() == "x",
+                summary=summary or "—",
+                line=line,
+                is_phase_complete=name.lower() == "phase complete",
+            )
+        )
+    return rows
+
+
+def topic_rows(text: str | None = None) -> list[MasterRow]:
+    return [row for row in parse_master_rows(text) if not row.is_phase_complete]
+
+
+def topic_ids(text: str | None = None) -> set[str]:
+    return {row.topic_id for row in topic_rows(text)}
+
+
+def is_subtopic_id(topic_id: str, catalog_ids: set[str] | None = None) -> bool:
+    ids = topic_ids() if catalog_ids is None else catalog_ids
+    parts = topic_id.split(".")
+    if len(parts) < 2:
+        return False
+    parent = ".".join(parts[:-1])
+    return parent in ids
+
+
+def parse_master_leaves(text: str | None = None) -> dict[str, str]:
+    """Return Master Index leaves. Nested official subtopics are excluded."""
+    ids = topic_ids(text)
+    leaves: dict[str, str] = {}
+    for row in topic_rows(text):
+        if is_subtopic_id(row.topic_id, ids):
+            continue
+        leaves[row.topic_id] = row.name
+    return leaves
+
+
+def parse_master_completed_leaves(text: str | None = None) -> dict[str, str]:
+    ids = topic_ids(text)
+    completed: dict[str, str] = {}
+    for row in topic_rows(text):
+        if is_subtopic_id(row.topic_id, ids):
+            continue
+        if row.completed:
+            completed[row.topic_id] = row.name
+    return completed
+
+
+def parse_master_subtopics(text: str | None = None) -> dict[str, dict[str, Any]]:
+    ids = topic_ids(text)
+    subtopics: dict[str, dict[str, Any]] = {}
+    order = 0
+    for row in topic_rows(text):
+        if not is_subtopic_id(row.topic_id, ids):
+            continue
+        order += 1
+        parent_id = row.parent_id or ""
+        subtopics[row.topic_id] = {
+            "topic_id": row.topic_id,
+            "title": row.name,
+            "parent_id": parent_id,
+            "order": order,
+            "completed": row.completed,
+            "summary": row.summary,
+        }
+    return subtopics
+
+
+def subtopics_for_leaf(leaf_id: str, text: str | None = None) -> list[dict[str, Any]]:
+    items = [
+        item
+        for item in parse_master_subtopics(text).values()
+        if item["parent_id"] == leaf_id
+    ]
+    items.sort(key=lambda item: [int(part) for part in str(item["topic_id"]).split(".")])
+    return items
+
+
+def official_titles(text: str | None = None) -> dict[str, str]:
+    titles = parse_master_leaves(text)
+    for topic_id, item in parse_master_subtopics(text).items():
+        titles[topic_id] = str(item["title"])
+    return titles
+
+
+def next_incomplete_subtopic(
+    leaf_id: str,
+    text: str | None = None,
+) -> dict[str, Any] | None:
+    for item in subtopics_for_leaf(leaf_id, text):
+        if not item["completed"]:
+            return item
+    return None
+
+
+def all_recorded_subtopics_complete(leaf_id: str, text: str | None = None) -> bool:
+    items = subtopics_for_leaf(leaf_id, text)
+    return bool(items) and all(item["completed"] for item in items)
+
+
+def parent_completion_errors(
+    leaf_id: str,
+    *,
+    evidence: Any = None,
+    text: str | None = None,
+) -> list[str]:
+    """Return why a parent leaf cannot be marked complete. Empty means allowed."""
+    errors: list[str] = []
+    items = subtopics_for_leaf(leaf_id, text)
+    incomplete = [item for item in items if not item["completed"]]
+    if incomplete:
+        missing = ", ".join(f"`{item['topic_id']}`" for item in incomplete)
+        errors.append(
+            f"Cannot mark `{leaf_id}` complete until every required official subtopic "
+            f"is complete. Incomplete: {missing}."
+        )
+    if items and (not isinstance(evidence, str) or not evidence.strip()):
+        errors.append(
+            f"Cannot mark `{leaf_id}` complete without supporting assessment evidence."
+        )
+    return errors
+
+
+def next_lesson_from_hierarchy(
+    module_id: str,
+    *,
+    last_lesson_status: str | None = None,
+    text: str | None = None,
+) -> tuple[str | None, str | None, str]:
+    """Return verified next official subtopic, or null/not_determined."""
+    if last_lesson_status == "in_progress":
+        return None, None, "not_determined"
+    nxt = next_incomplete_subtopic(module_id, text)
+    if nxt is None:
+        return None, None, "not_determined"
+    return str(nxt["topic_id"]), str(nxt["title"]), "not_started"
+
+
+def refresh_lesson_record(
+    record: dict[str, Any],
+    text: str | None = None,
+) -> dict[str, Any]:
+    """Fill next lesson from official Master Index subtopics when verified."""
+    updated = dict(record)
+    module_id = str(updated.get("current_module_id") or "")
+    if updated.get("last_lesson_status") == "in_progress":
+        return updated
+    next_id, next_title, next_status = next_lesson_from_hierarchy(
+        module_id,
+        last_lesson_status=str(updated.get("last_lesson_status") or ""),
+        text=text,
+    )
+    updated["next_lesson_id"] = next_id
+    updated["next_lesson_title"] = next_title
+    updated["next_lesson_status"] = next_status
+    return updated
+
+
+def parent_pending_message(leaf_id: str, text: str | None = None) -> str | None:
+    leaves = parse_master_leaves(text)
+    completed_leaves = parse_master_completed_leaves(text)
+    if leaf_id not in leaves or leaf_id in completed_leaves:
+        return None
+    if all_recorded_subtopics_complete(leaf_id, text):
+        return PARENT_PENDING_MESSAGE
+    return None
+
+
+def format_subtopic_section(leaf_id: str | None = None, text: str | None = None) -> str:
+    leaves = parse_master_leaves(text)
+    target = leaf_id
+    lines = [
+        "## Official numbered subtopics",
+        "",
+        "Generated from `Curriculum-Master-Index.md`. Subtopics complete independently. "
+        "A completed subtopic does not complete the parent leaf. Unnumbered activities "
+        "are listed separately and are not official subtopics.",
+        "",
+    ]
+    leaf_ids = [target] if target else list(leaves)
+    rendered = False
+    for current_id in leaf_ids:
+        if current_id not in leaves:
+            continue
+        items = subtopics_for_leaf(current_id, text)
+        if not items:
+            continue
+        rendered = True
+        parent_status = (
+            "complete" if current_id in parse_master_completed_leaves(text) else "incomplete"
+        )
+        lines.append(f"### `{current_id}` {leaves[current_id]}")
+        lines.append("")
+        lines.append(f"Parent leaf status: {parent_status}.")
+        lines.append("")
+        lines.append("| Status | Subtopic | Title |")
+        lines.append("| :---: | --- | --- |")
+        for item in items:
+            mark = "[x]" if item["completed"] else "[ ]"
+            lines.append(f"| {mark} | `{item['topic_id']}` | {item['title']} |")
+        pending = parent_pending_message(current_id, text)
+        if pending:
+            lines.append("")
+            lines.append(pending)
+        lines.append("")
+    if not rendered:
+        lines.append("_No official numbered subtopics are recorded for this leaf._")
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def apply_subtopic_completion(topic_id: str, summary: str | None = None) -> list[str]:
+    """Tick one official subtopic row. Does not complete the parent leaf."""
+    import curriculum_checkpoint as checkpoint
+
+    text = master_path().read_text(encoding="utf-8")
+    subtopics = parse_master_subtopics(text)
+    if topic_id not in subtopics:
+        raise RuntimeError(f"`{topic_id}` is not an official Master Index subtopic.")
+    notes: list[str] = []
+    new_lines: list[str] = []
+    changed = False
+    for line in text.splitlines():
+        match = checkpoint.LEAF_ROW_RE.match(line)
+        if match and match.group(4).strip() == topic_id:
+            already = match.group(2).lower() == "x"
+            current_summary = match.group(7).strip()
+            new_summary = (summary or current_summary or "—").strip() or "—"
+            if already and current_summary not in {"", "—"}:
+                new_lines.append(line)
+                notes.append(
+                    f"`{topic_id}` was already complete; Master Index subtopic row left unchanged."
+                )
+                continue
+            rebuilt = (
+                f"{match.group(1)}[x]{match.group(3)}{match.group(5)}"
+                f"{match.group(6)}{new_summary}{match.group(8)}"
+            )
+            new_lines.append(rebuilt)
+            changed = True
+            notes.append(
+                f"Marked official subtopic `{topic_id}` complete. Parent leaf left unchanged."
+            )
+            continue
+        new_lines.append(line)
+    if not changed and not subtopics[topic_id]["completed"]:
+        raise RuntimeError(f"Could not update Master Index subtopic row for `{topic_id}`.")
+    updated = "\n".join(new_lines)
+    if text.endswith("\n"):
+        updated += "\n"
+    master_path().write_text(updated, encoding="utf-8")
+    return notes

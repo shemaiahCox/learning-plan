@@ -76,10 +76,12 @@ class MasterTopic:
     phase_id: str
     phase_title: str
     is_phase_complete: bool = False
+    is_subtopic: bool = False
+    parent_id: str | None = None
 
     @property
     def is_leaf(self) -> bool:
-        return bool(self.topic_id) and not self.is_phase_complete
+        return bool(self.topic_id) and not self.is_phase_complete and not self.is_subtopic
 
 
 @dataclass
@@ -214,6 +216,14 @@ def parse_master_index(text: str | None = None) -> MasterIndex:
                 phase_title=current_phase_title,
             )
         )
+
+    catalog_ids = {topic.topic_id for topic in index.topics if topic.topic_id}
+    for topic in index.topics:
+        if not topic.topic_id:
+            continue
+        parent = parent_grouping_id(topic.topic_id)
+        topic.parent_id = parent
+        topic.is_subtopic = parent in catalog_ids
 
     if current_phase_id:
         index.phases.append(
@@ -771,7 +781,7 @@ def _hierarchy_section(index: MasterIndex) -> str:
         "## Section 3: Curriculum Master Index",
         "",
         "Complete hierarchy copied from `Curriculum-Master-Index.md`. Numbering and completion status are unchanged.",
-        "Only rows with a topic ID are leaves. `Phase complete` is not a leaf. Grouping IDs such as `1.5` or `1.6` are not table rows and are not assessable.",
+        "Master Index leaves are the completion and retention units. Official numbered subtopics sit beneath a leaf and are not leaves. `Phase complete` is not a leaf. Grouping IDs such as `1.5` or `1.6` are not table rows and are not assessable.",
         "",
         f"**Progress:** {index.progress if index.progress is not None else len(index.completed_leaves)} topics completed",
         "",
@@ -798,12 +808,13 @@ def _hierarchy_section(index: MasterIndex) -> str:
                     f"| {mark} | — | Phase complete | `{phase_id}` | no | {topic.summary} |"
                 )
                 continue
-            parent = parent_grouping_id(topic.topic_id or "")
+            parent = topic.parent_id or parent_grouping_id(topic.topic_id or "")
             if parent != last_parent and parent != phase_id:
                 last_parent = parent
             parent_cell = f"`{parent}`"
+            leaf_cell = "no" if topic.is_subtopic else "yes"
             lines.append(
-                f"| {mark} | `{topic.topic_id}` | {topic.name} | {parent_cell} | yes | {topic.summary} |"
+                f"| {mark} | `{topic.topic_id}` | {topic.name} | {parent_cell} | {leaf_cell} | {topic.summary} |"
             )
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
@@ -1152,6 +1163,12 @@ def _render_full_context(data: LoadedCurriculum) -> str:
             "",
             "---",
             "",
+            __import__("curriculum_hierarchy").format_subtopic_section(
+                data.lesson.current_module_id
+            ).rstrip(),
+            "",
+            "---",
+            "",
             checkpoint.format_pause_section(data.pause).rstrip(),
             "",
             "---",
@@ -1447,8 +1464,10 @@ A total of 0–6 exists only when all three dimensions are scored in the same re
 
 - Mark a subtopic complete only when Shemaiah has demonstrated understanding of that subtopic.
 - A completed subtopic does not complete the parent Master Index leaf.
-- Mark the parent leaf complete only when the whole leaf has been demonstrated, not because one subtopic was completed.
-- Do not add a Master Index row for a subtopic.
+- Mark the parent leaf complete only when every recorded official subtopic is complete, overall understanding has been demonstrated, supporting assessment evidence exists, and the completion checkpoint passes validation.
+- Official numbered subtopics belong in `Curriculum-Master-Index.md` beneath their parent leaf. Do not invent missing historical subtopics.
+- After a successful import, the next official lesson is the next incomplete recorded subtopic of the current leaf. If none is recorded, leave `next_lesson_id` null and `next_lesson_status` `not_determined`.
+- If every recorded subtopic is complete and the parent leaf is still incomplete, report: All recorded subtopics completed. Parent leaf assessment pending. Do not advance to the next parent leaf.
 - If the next subtopic ID or title is not recorded, check verified curriculum records first. Use an existing recorded next lesson if one is present. Otherwise leave the official next lesson ID null. You may propose an appropriate next topic from verified material, or ask Shemaiah. Do not invent an ID or title. Persist the next lesson only after it is verified and selected.
 
 ### Pause and resume
@@ -1833,7 +1852,9 @@ def _render_session_context(data: LoadedCurriculum) -> str:
         f"| **Current module** | `{lesson.current_module_id}` {lesson.current_module_title} |",
         f"| **Current Master Index leaf** | `{current_id or '—'}` {current_title} |",
         f"| **Leaf completion** | {current_status} |",
+        f"| **Parent completion status** | {current_status} |",
         f"| **Current subtopic** | {current_subtopic} |",
+        f"| **Current in-progress subtopic** | {current_subtopic} |",
         f"| **Current learning activity** | {activity_cell} |",
         f"| **Last completed numbered lesson** | {last_completed_subtopic} |",
         f"| **Last completed learning activity** | {last_activity_title} |",
@@ -1881,6 +1902,10 @@ def _render_session_context(data: LoadedCurriculum) -> str:
         "---",
         "",
         activity.format_activity_section(data.activity_history, compact=True).rstrip(),
+        "",
+        "---",
+        "",
+        __import__("curriculum_hierarchy").format_subtopic_section(lesson.current_module_id).rstrip(),
         "",
         "---",
         "",

@@ -121,11 +121,22 @@
   "outstanding_exercises_display": "None recorded",
   "misconceptions": [],
   "misconceptions_display": "None recorded",
-  "next_learning_action": "Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title.",
+  "next_learning_action": "All recorded subtopics completed. Parent leaf assessment pending. Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title.",
   "next_lesson_id": null,
   "next_lesson_title": null,
   "last_session_date": "2026-12-26",
   "completed_leaf_count": 10,
+  "official_subtopics": [
+    {
+      "topic_id": "1.6.3.6",
+      "title": "Class Inheritance Using extends",
+      "parent_id": "1.6.3",
+      "order": 1,
+      "completed": true,
+      "summary": "Class inheritance uses `extends`."
+    }
+  ],
+  "parent_pending_message": "All recorded subtopics completed. Parent leaf assessment pending.",
   "resume_context": {
     "current_module_id": "1.6.3",
     "current_module_title": "Classes",

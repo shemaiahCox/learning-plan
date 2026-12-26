@@ -4,8 +4,8 @@
 > This file is the full audit snapshot for Microsoft 365 Copilot. Authoritative sources remain the Master Index, lesson continuation state, retention tracker, and review log.
 > Everyday paste: `COPILOT_SESSION_CONTEXT.md`.
 
-**Generated at:** 2026-12-26 20:05:44 UTC  
-**Source fingerprint:** `42df77e742bcf69e3e31e56a44e7f329af7380fca54131add9203172d29b499a`  
+**Generated at:** 2026-12-26 20:43:12 UTC  
+**Source fingerprint:** `0571fd3865df1835f043ca0aff81ea5e61f22da45bed63b6cfca1d4b5cfa6fda`  
 **Retention protocol version:** Option B v2
 
 ### Source files
@@ -141,6 +141,22 @@ Generated from `CURRICULUM_LESSON_STATE.json`. Lesson position is separate from 
 
 ---
 
+## Official numbered subtopics
+
+Generated from `Curriculum-Master-Index.md`. Subtopics complete independently. A completed subtopic does not complete the parent leaf. Unnumbered activities are listed separately and are not official subtopics.
+
+### `1.6.3` Classes
+
+Parent leaf status: incomplete.
+
+| Status | Subtopic | Title |
+| :---: | --- | --- |
+| [x] | `1.6.3.6` | Class Inheritance Using extends |
+
+All recorded subtopics completed. Parent leaf assessment pending.
+
+---
+
 ## Pause and resume context
 
 Generated from `CURRICULUM_PAUSE_STATE.json`. This is the authoritative pause record. Copilot output is not stored until Cursor imports a checkpoint.
@@ -206,7 +222,7 @@ Generated from `CURRICULUM_ACTIVITY_HISTORY.json`. Completed unnumbered activiti
 ## Section 3: Curriculum Master Index
 
 Complete hierarchy copied from `Curriculum-Master-Index.md`. Numbering and completion status are unchanged.
-Only rows with a topic ID are leaves. `Phase complete` is not a leaf. Grouping IDs such as `1.5` or `1.6` are not table rows and are not assessable.
+Master Index leaves are the completion and retention units. Official numbered subtopics sit beneath a leaf and are not leaves. `Phase complete` is not a leaf. Grouping IDs such as `1.5` or `1.6` are not table rows and are not assessable.
 
 **Progress:** 10 topics completed
 
@@ -227,6 +243,7 @@ Only rows with a topic ID are leaves. `Phase complete` is not a leaf. Grouping I
 | [x] | `1.6.1` | Prototype Chain | `1.6` | yes | Property lookup walks the prototype chain. |
 | [x] | `1.6.2` | Constructors | `1.6` | yes | `new` runs a constructor, which sets up the instance and its prototype. |
 | [ ] | `1.6.3` | Classes | `1.6` | yes | — |
+| [x] | `1.6.3.6` | Class Inheritance Using extends | `1.6.3` | no | Class inheritance uses `extends`. |
 | [ ] | `1.6.4` | Inheritance | `1.6` | yes | — |
 | [ ] | — | Phase complete | `1` | no | All leaf topics above checked. |
 

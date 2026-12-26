@@ -70,25 +70,19 @@ def parse_master_learning_position() -> dict[str, str]:
 
 
 def parse_master_completed() -> dict[str, str]:
-    text = MASTER.read_text(encoding="utf-8")
-    topics: dict[str, str] = {}
-    for tid, name in ROW_RE.findall(text):
-        if name.strip().lower() == "phase complete":
-            continue
-        topics[tid.strip()] = name.strip()
-    return topics
+    import curriculum_hierarchy as hierarchy
+
+    return hierarchy.parse_master_completed_leaves(MASTER.read_text(encoding="utf-8"))
 
 
 def parse_master_leaves() -> dict[str, str]:
-    """Return every Master Index leaf id and title, completed or not."""
-    text = MASTER.read_text(encoding="utf-8")
-    topics: dict[str, str] = {}
-    for tid, name in ALL_LEAF_RE.findall(text):
-        cleaned = name.strip()
-        if cleaned.lower() == "phase complete":
-            continue
-        topics[tid.strip()] = cleaned
-    return topics
+    """Return every Master Index leaf id and title, completed or not.
+
+    Official numbered subtopics nested beneath a leaf are excluded.
+    """
+    import curriculum_hierarchy as hierarchy
+
+    return hierarchy.parse_master_leaves(MASTER.read_text(encoding="utf-8"))
 
 
 class LessonStateError(RuntimeError):
@@ -151,6 +145,16 @@ def _check_lesson_id(
             f"{field} `{lesson_id}` is neither under module `{module_id}` "
             "nor a Master Index leaf. Supply only a real curriculum ID."
         ]
+    import curriculum_hierarchy as hierarchy
+
+    official = hierarchy.subtopics_for_leaf(module_id) if module_id else []
+    if official and lesson_id not in leaves and lesson_id != module_id:
+        official_ids = {item["topic_id"] for item in official}
+        if lesson_id not in official_ids:
+            return [
+                f"{field} `{lesson_id}` is not an official numbered subtopic of "
+                f"`{module_id}`. Do not invent lesson IDs."
+            ]
     return []
 
 
@@ -169,6 +173,14 @@ def _check_lesson_title(
         return [
             f"{field} for Master Index leaf `{lesson_id}` must be `{leaves[lesson_id]}`."
         ]
+    import curriculum_hierarchy as hierarchy
+
+    official = hierarchy.official_titles()
+    if isinstance(lesson_id, str) and lesson_id in official and lesson_id not in leaves:
+        if cleaned != official[lesson_id]:
+            return [
+                f"{field} for official subtopic `{lesson_id}` must be `{official[lesson_id]}`."
+            ]
     return []
 
 
@@ -383,7 +395,9 @@ def cmd_lesson(path: Path | None, check_only: bool = False) -> int:
         return 0
     progress, _ = _progress_object(payload)
     assert progress is not None
-    record = lesson_record_from_progress(progress, leaves)
+    import curriculum_hierarchy as hierarchy
+
+    record = hierarchy.refresh_lesson_record(lesson_record_from_progress(progress, leaves))
     LESSON_STATE.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     write_session_state()
     print(
@@ -597,6 +611,7 @@ def build_session_state_markdown(generated_at: datetime) -> str:
     ).rstrip()
     pause_md = _pause_section_markdown()
     activity_md = _activity_section_markdown()
+    subtopic_md = _subtopic_section_markdown(lesson.current_module_id)
 
     return f"""# Curriculum session state
 
@@ -621,6 +636,10 @@ Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRIC
 ---
 
 {lesson_md}
+
+---
+
+{subtopic_md}
 
 ---
 
@@ -699,6 +718,12 @@ def _pause_section_markdown() -> str:
     except checkpoint.PauseStateError as exc:
         raise LessonStateError(str(exc)) from exc
     return checkpoint.format_pause_section(state).rstrip()
+
+
+def _subtopic_section_markdown(leaf_id: str) -> str:
+    import curriculum_hierarchy as hierarchy
+
+    return hierarchy.format_subtopic_section(leaf_id).rstrip()
 
 
 def _activity_section_markdown() -> str:

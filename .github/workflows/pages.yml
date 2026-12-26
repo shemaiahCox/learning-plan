@@ -22,6 +22,7 @@ on:
       - "scripts/curriculum_retention.py"
       - "scripts/curriculum_checkpoint.py"
       - "scripts/curriculum_activity.py"
+      - "scripts/curriculum_hierarchy.py"
       - "requirements-pages.txt"
       - ".github/workflows/pages.yml"
   workflow_dispatch:

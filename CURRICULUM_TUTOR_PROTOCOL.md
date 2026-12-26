@@ -100,7 +100,7 @@ When Shemaiah pastes the compact session context and says **Continue** or **Cont
 1. Identify the current Master Index leaf.
 2. Read the exact lesson continuation state.
 3. Resume from the recorded next lesson if `next_lesson_id` and `next_lesson_title` are known. If the pause record shows an unfinished numbered subtopic, continue that subtopic from the recorded concepts, exercises, and next teaching action. If `pause_context.lesson_id` is null and `lesson_title` is present, resume that unnumbered activity. Do not treat the unnumbered title as a completed official subtopic.
-4. If the next lesson is unknown (`next_lesson_status` is `not_determined`), check verified curriculum records first. Use an existing recorded next lesson if one is present. Otherwise leave the official next lesson ID null. Copilot may propose an appropriate next topic from verified material, or ask Shemaiah. Do not invent a hierarchical lesson ID or title. Persist the next lesson only after it is verified and selected. If no subtopic has started, preserve the last completed subtopic and leave the next subtopic unselected.
+4. If the next lesson is unknown (`next_lesson_status` is `not_determined`), check verified Master Index subtopics first. Use the next incomplete official subtopic of the current leaf when one is recorded. If every recorded subtopic is complete and the parent leaf is still incomplete, report that parent leaf assessment is pending and do not advance to the next leaf. Otherwise leave the official next lesson ID null. Copilot may propose an appropriate next topic from verified material, or ask Shemaiah. Do not invent a hierarchical lesson ID or title. Persist the next lesson only after it is verified and selected. If no subtopic has started, preserve the last completed subtopic and leave the next subtopic unselected.
 5. Provide a brief, skippable refresher.
 6. Ask 2–3 historical review questions from completed topics.
 7. Teach interactively.
@@ -111,7 +111,7 @@ Treat the pasted compact context as the primary session context. Do not require 
 
 `Continue Module [ID]` still starts that Master Index leaf. When the ID is the module in the lesson continuation state, resume at the recorded next lesson.
 
-Completing a sublesson never marks the parent Master Index leaf complete. Do not add a Master Index row for a sublesson such as `1.6.3.6`.
+Completing a sublesson never marks the parent Master Index leaf complete. Official numbered subtopics are recorded as Master Index rows beneath their parent leaf. Completing a subtopic ticks only that subtopic row. Do not invent missing historical subtopic IDs or titles.
 
 ## Checkpoint generation rules
 

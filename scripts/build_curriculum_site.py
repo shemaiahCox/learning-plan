@@ -284,6 +284,22 @@ def _progress_list(items: object) -> str:
     return html.escape("; ".join(str(item) for item in items))
 
 
+def _official_subtopics_html(records: object) -> str:
+    if not isinstance(records, list) or not records:
+        return "None recorded"
+    items = []
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        topic_id = html.escape(str(record.get("topic_id") or ""))
+        title = html.escape(str(record.get("title") or ""))
+        status = "complete" if record.get("completed") else "incomplete"
+        items.append(f"<li><code>{topic_id}</code> {title} — {status}</li>")
+    if not items:
+        return "None recorded"
+    return "<ul class=\"subtopic-list\">" + "".join(items) + "</ul>"
+
+
 def _recent_activities_html(records: object) -> str:
     if not isinstance(records, list) or not records:
         return "<p>None recorded.</p>"
@@ -315,6 +331,25 @@ def load_dashboard_progress() -> dict:
     if path.is_file():
         return json.loads(path.read_text(encoding="utf-8"))
     return progress.build_progress()
+
+
+def _homepage_subtopics_html(data: dict) -> str:
+    parent_id = html.escape(str(data.get("current_module_id") or ""))
+    parent_title = html.escape(str(data.get("current_module_title") or ""))
+    parent_status = "complete" if data.get("leaf_complete") else "incomplete"
+    pending = data.get("parent_pending_message")
+    pending_html = (
+        f"<p>{html.escape(str(pending))}</p>" if pending else ""
+    )
+    next_lesson = html.escape(
+        str(data.get("next_official_lesson_display") or progress.NEXT_LESSON_NOT_SELECTED)
+    )
+    return (
+        f"<p>Parent module <code>{parent_id}</code> {parent_title} is {parent_status}. "
+        f"Next official lesson: {next_lesson}.</p>"
+        f"{_official_subtopics_html(data.get('official_subtopics'))}"
+        f"{pending_html}"
+    )
 
 
 def homepage_progress_section(data: dict) -> str:
@@ -394,6 +429,10 @@ def homepage_progress_section(data: dict) -> str:
             ),
         ),
         ("Parent leaf", html.escape(parent)),
+        (
+            "Official subtopics",
+            _official_subtopics_html(data.get("official_subtopics")),
+        ),
         ("Current learning status", html.escape(_progress_value(data.get("status")))),
         (
             "Pause status",
@@ -459,6 +498,8 @@ def homepage_progress_section(data: dict) -> str:
 {body_rows}
         </tbody>
       </table>
+      <h3>Official numbered subtopics</h3>
+      {_homepage_subtopics_html(data)}
       <h3>Recently completed learning activities</h3>
       {_recent_activities_html(data.get("recent_completed_activities"))}
       {resume_toolbar(0)}

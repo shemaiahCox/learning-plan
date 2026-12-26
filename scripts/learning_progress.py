@@ -300,12 +300,18 @@ def next_learning_action(lesson: cr.LessonState, pause: dict[str, Any], leaf_com
     if next_id and next_title:
         return f"Resume `{next_id}` {next_title}."
     if not leaf_complete:
-        return (
+        import curriculum_hierarchy as hierarchy
+
+        pending = hierarchy.parent_pending_message(lesson.current_module_id)
+        base = (
             f"Stay inside `{lesson.current_module_id}` {lesson.current_module_title}. "
             "Next lesson not selected. Copilot may propose an appropriate next topic "
             "from verified curriculum material. Leave the official next lesson ID null "
             "until that topic is verified and selected. Do not invent a lesson ID or title."
         )
+        if pending:
+            return f"{pending} {base}"
+        return base
     return "The current leaf is complete. Use the next Master Index leaf. Do not invent a subtopic ID."
 
 
@@ -612,9 +618,25 @@ def build_progress() -> dict[str, Any]:
         "next_lesson_title": lesson.next_lesson_title,
         "last_session_date": last_session,
         "completed_leaf_count": len(completed),
+        "official_subtopics": hierarchy_subtopics(current_id),
+        "parent_pending_message": parent_pending_display(current_id, leaf_complete),
         "resume_context": resume,
         "resume_prompt": build_resume_prompt(resume),
     }
+
+
+def hierarchy_subtopics(leaf_id: str) -> list[dict[str, Any]]:
+    import curriculum_hierarchy as hierarchy
+
+    return hierarchy.subtopics_for_leaf(leaf_id)
+
+
+def parent_pending_display(leaf_id: str, leaf_complete: bool) -> str | None:
+    if leaf_complete:
+        return None
+    import curriculum_hierarchy as hierarchy
+
+    return hierarchy.parent_pending_message(leaf_id)
 
 
 def recent_activities_markdown(records: list[dict[str, Any]] | None) -> str:
@@ -648,6 +670,18 @@ def command_table_markdown() -> str:
     for command, behaviour in COPILOT_COMMANDS:
         lines.append(f"| {command} | {behaviour} |")
     return "\n".join(lines)
+
+
+def _official_subtopics_display(items: Any) -> str:
+    if not isinstance(items, list) or not items:
+        return "None recorded"
+    parts = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        mark = "complete" if item.get("completed") else "incomplete"
+        parts.append(f"`{item.get('topic_id')}` {item.get('title')} ({mark})")
+    return "; ".join(parts) if parts else "None recorded"
 
 
 def current_subtopic_fallback(data: dict[str, Any]) -> str:
@@ -689,6 +723,7 @@ def render_readme_dashboard(progress: dict[str, Any] | None = None) -> str:
             f"| **Pause status** | {data.get('pause_status') or NOT_PAUSED} |",
             f"| **Last completed Master Index leaf** | {_id_title(data['last_completed_leaf_id'], data['last_completed_leaf_title'])} |",
             f"| **Parent leaf** | {parent} |",
+            f"| **Official subtopics** | {_official_subtopics_display(data.get('official_subtopics'))} |",
             f"| **Current learning status** | {_display(data['status'])} |",
             f"| **Exact stopping point** | {_display(data['stop_point'])} |",
             f"| **Last pause date** | {data.get('last_pause_date_display') or _display(data['last_pause_date'])} |",

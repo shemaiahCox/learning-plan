@@ -3,8 +3,8 @@
 > **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.
 > Preferred paste for a new Microsoft 365 Copilot conversation. The full audit snapshot remains `COPILOT_LEARNING_CONTEXT.md`.
 
-**Generated at:** 2026-12-26 20:05:44 UTC  
-**Source fingerprint:** `42df77e742bcf69e3e31e56a44e7f329af7380fca54131add9203172d29b499a`  
+**Generated at:** 2026-12-26 20:43:12 UTC  
+**Source fingerprint:** `0571fd3865df1835f043ca0aff81ea5e61f22da45bed63b6cfca1d4b5cfa6fda`  
 **Retention protocol version:** Option B v2
 
 ---
@@ -58,8 +58,10 @@ A total of 0–6 exists only when all three dimensions are scored in the same re
 
 - Mark a subtopic complete only when Shemaiah has demonstrated understanding of that subtopic.
 - A completed subtopic does not complete the parent Master Index leaf.
-- Mark the parent leaf complete only when the whole leaf has been demonstrated, not because one subtopic was completed.
-- Do not add a Master Index row for a subtopic.
+- Mark the parent leaf complete only when every recorded official subtopic is complete, overall understanding has been demonstrated, supporting assessment evidence exists, and the completion checkpoint passes validation.
+- Official numbered subtopics belong in `Curriculum-Master-Index.md` beneath their parent leaf. Do not invent missing historical subtopics.
+- After a successful import, the next official lesson is the next incomplete recorded subtopic of the current leaf. If none is recorded, leave `next_lesson_id` null and `next_lesson_status` `not_determined`.
+- If every recorded subtopic is complete and the parent leaf is still incomplete, report: All recorded subtopics completed. Parent leaf assessment pending. Do not advance to the next parent leaf.
 - If the next subtopic ID or title is not recorded, check verified curriculum records first. Use an existing recorded next lesson if one is present. Otherwise leave the official next lesson ID null. You may propose an appropriate next topic from verified material, or ask Shemaiah. Do not invent an ID or title. Persist the next lesson only after it is verified and selected.
 
 ### Pause and resume
@@ -132,7 +134,9 @@ Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, `CURR
 | **Current module** | `1.6.3` Classes |
 | **Current Master Index leaf** | `1.6.3` Classes |
 | **Leaf completion** | not complete |
+| **Parent completion status** | not complete |
 | **Current subtopic** | Next lesson not selected |
+| **Current in-progress subtopic** | Next lesson not selected |
 | **Current learning activity** | None active |
 | **Last completed numbered lesson** | `1.6.3.6` Class Inheritance Using extends |
 | **Last completed learning activity** | Getters, Setters and Private Fields |
@@ -152,8 +156,8 @@ Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, `CURR
 | **Exercises already completed** | None recorded |
 | **Misconceptions requiring reinforcement** | None recorded |
 | **Exact pause/resume position** | No active pause. Last recorded lesson `1.6.3.6` Class Inheritance Using extends (completed). |
-| **Next teaching action** | Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
-| **Next learning action** | Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
+| **Next teaching action** | All recorded subtopics completed. Parent leaf assessment pending. Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
+| **Next learning action** | All recorded subtopics completed. Parent leaf assessment pending. Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
 
 ### Relevant prerequisites
 
@@ -242,6 +246,22 @@ Generated from `CURRICULUM_ACTIVITY_HISTORY.json`. Completed unnumbered activiti
   - Concepts: Class declarations; Constructors and instance properties; Class inheritance using extends; Parent constructor invocation using super; Method overriding; Calling inherited methods using super; Static class properties; Prototype lookup and property shadowing
 - Static Methods and Static Properties — `1.6.3` Classes — 2026-12-23 — completed — 6/6 (Strong)
   - Concepts: Static properties; Static methods; Calling static methods from instance methods; Static method inheritance; Static method overriding; Using super inside static methods; this binding in inherited static methods; Constructor versus instance prototype inheritance
+
+---
+
+## Official numbered subtopics
+
+Generated from `Curriculum-Master-Index.md`. Subtopics complete independently. A completed subtopic does not complete the parent leaf. Unnumbered activities are listed separately and are not official subtopics.
+
+### `1.6.3` Classes
+
+Parent leaf status: incomplete.
+
+| Status | Subtopic | Title |
+| :---: | --- | --- |
+| [x] | `1.6.3.6` | Class Inheritance Using extends |
+
+All recorded subtopics completed. Parent leaf assessment pending.
 
 ---
 

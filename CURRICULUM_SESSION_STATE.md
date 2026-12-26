@@ -5,7 +5,7 @@
 Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md).
 
 **Retention protocol version:** Option B v2  
-**Generated at:** 2026-12-26 20:05:44 UTC
+**Generated at:** 2026-12-26 20:43:12 UTC
 
 ---
 
@@ -32,6 +32,22 @@ Generated from `CURRICULUM_LESSON_STATE.json`. Lesson position is separate from 
 | **Last lesson status** | completed |
 | **Next lesson** | not determined |
 | **Last learning session** | 2026-12-26 |
+
+---
+
+## Official numbered subtopics
+
+Generated from `Curriculum-Master-Index.md`. Subtopics complete independently. A completed subtopic does not complete the parent leaf. Unnumbered activities are listed separately and are not official subtopics.
+
+### `1.6.3` Classes
+
+Parent leaf status: incomplete.
+
+| Status | Subtopic | Title |
+| :---: | --- | --- |
+| [x] | `1.6.3.6` | Class Inheritance Using extends |
+
+All recorded subtopics completed. Parent leaf assessment pending.
 
 ---
 

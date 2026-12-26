@@ -545,6 +545,14 @@ class LessonProgressValidationTests(unittest.TestCase):
 
 class LessonCommandTests(_PatchedRepoTest):
     def test_context_follows_lesson_state_file(self) -> None:
+        master_path = self.tmp / "Curriculum-Master-Index.md"
+        master = master_path.read_text(encoding="utf-8")
+        master = master.replace(
+            "| [x]    | `1.6.3.6` Class Inheritance Using extends | Class inheritance uses `extends`.                             | —       |",
+            "| [ ]    | `1.6.3.4` Supplied Lesson Title | — | — |\n"
+            "| [x]    | `1.6.3.6` Class Inheritance Using extends | Class inheritance uses `extends`.                             | —       |",
+        )
+        master_path.write_text(master, encoding="utf-8")
         path = self.tmp / "CURRICULUM_LESSON_STATE.json"
         state = json.loads(path.read_text(encoding="utf-8"))
         state["last_lesson_id"] = "1.6.3.4"
@@ -564,9 +572,13 @@ class LessonCommandTests(_PatchedRepoTest):
         pause_path.write_text(json.dumps(pause, indent=2) + "\n", encoding="utf-8")
         text = gcc.build_context()
         self.assertIn("`1.6.3.4` Supplied Lesson Title", text)
-        self.assertNotIn("1.6.3.6", text)
+        lesson_section = text.split("## Exact Lesson Continuation State", 1)[1].split(
+            "## Official numbered subtopics", 1
+        )[0]
+        self.assertIn("`1.6.3.4` Supplied Lesson Title", lesson_section)
+        self.assertNotIn("1.6.3.6", lesson_section)
         self.assertIn("**Parent module complete** | no", text)
-        master = (self.tmp / "Curriculum-Master-Index.md").read_text(encoding="utf-8")
+        master = master_path.read_text(encoding="utf-8")
         self.assertIn("`1.6.3` Classes", master)
         self.assertIn("[ ]", master)
 
@@ -591,23 +603,31 @@ class LessonCommandTests(_PatchedRepoTest):
             self.assertEqual((self.tmp / name).read_text(encoding="utf-8"), text)
 
     def test_lesson_command_does_not_complete_parent_leaf(self) -> None:
+        master_path = self.tmp / "Curriculum-Master-Index.md"
+        master = master_path.read_text(encoding="utf-8")
+        master = master.replace(
+            "| [x]    | `1.6.3.6` Class Inheritance Using extends | Class inheritance uses `extends`.                             | —       |",
+            "| [x]    | `1.6.3.6` Class Inheritance Using extends | Class inheritance uses `extends`.                             | —       |\n"
+            "| [ ]    | `1.6.3.8` Recorded Next Lesson | — | — |",
+        )
+        master_path.write_text(master, encoding="utf-8")
         payload_path = self.tmp / "lesson-progress.json"
         payload_path.write_text(
             json.dumps(
                 _lesson_payload(
-                    next_lesson_id="1.6.3.7",
-                    next_lesson_title="Supplied Next Lesson",
+                    next_lesson_id="1.6.3.8",
+                    next_lesson_title="Recorded Next Lesson",
                     next_lesson_status="not_started",
                 )
             ),
             encoding="utf-8",
         )
-        master_before = (self.tmp / "Curriculum-Master-Index.md").read_text(encoding="utf-8")
+        master_before = master_path.read_text(encoding="utf-8")
         log_before = (self.tmp / "CURRICULUM_REVIEW_LOG.md").read_text(encoding="utf-8")
         retention_before = (self.tmp / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8")
         self.assertEqual(cr.cmd_lesson(payload_path, check_only=True), 0)
         self.assertEqual(cr.cmd_lesson(payload_path), 0)
-        master_after = (self.tmp / "Curriculum-Master-Index.md").read_text(encoding="utf-8")
+        master_after = master_path.read_text(encoding="utf-8")
         self.assertEqual(master_before, master_after)
         self.assertEqual(log_before, (self.tmp / "CURRICULUM_REVIEW_LOG.md").read_text(encoding="utf-8"))
         self.assertEqual(
@@ -617,11 +637,11 @@ class LessonCommandTests(_PatchedRepoTest):
         stored = json.loads((self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
         self.assertEqual(stored["current_module_id"], "1.6.3")
         self.assertEqual(stored["current_module_title"], "Classes")
-        self.assertEqual(stored["next_lesson_id"], "1.6.3.7")
-        self.assertEqual(stored["next_lesson_title"], "Supplied Next Lesson")
+        self.assertEqual(stored["next_lesson_id"], "1.6.3.8")
+        self.assertEqual(stored["next_lesson_title"], "Recorded Next Lesson")
         self.assertNotIn("1.6.3", cr.parse_master_completed())
         generated = (self.tmp / "COPILOT_LEARNING_CONTEXT.md").read_text(encoding="utf-8")
-        self.assertIn("`1.6.3.7` Supplied Next Lesson (not_started)", generated)
+        self.assertIn("`1.6.3.8` Recorded Next Lesson (not_started)", generated)
         self.assertIn("**Parent module complete** | no", generated)
 
 

@@ -2,9 +2,9 @@
 
 Knowledge companion to the [AI Software Systems Engineer Roadmap](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md). Study happens elsewhere; this file records **what you learned**, **what’s next**, and short **reminders**. It does **not** block roadmap checkboxes.
 
-**Topic IDs:** `Phase.Module.Submodule` in the Topic column (e.g. `1.6.2` Constructors). **Roadmap** = optional [career roadmap](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md) build phase link; `—` = none.
+**Topic IDs:** `Phase.Module.Submodule` in the Topic column (e.g. `1.6.2` Constructors). Official numbered subtopics use one extra segment beneath a leaf (e.g. `1.6.3.6` Class Inheritance Using extends). **Roadmap** = optional [career roadmap](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md) build phase link; `—` = none.
 
-**Progress:** 10 topics completed (count `x` in **Status**, excluding phase-complete rows).
+**Progress:** 10 topics completed (count `x` in **Status** for Master Index leaves only, excluding official subtopics and phase-complete rows).
 
 ---
 
@@ -41,9 +41,10 @@ Update whenever you tick a topic (so you or an AI can resume exactly here).
 ## How to update
 
 1. Study the topic elsewhere (same chat as your lesson helps the agent write the summary).
-2. Tick **Status** for that row (`[ ]` → `[x]`). On **GitHub.com**, commit to save clicks; local previews may not be interactive.
+2. Tick **Status** for that row (`[ ]` → `[x]`). Official numbered subtopics have their own rows and ticks. Completing a subtopic does not tick the parent leaf. On **GitHub.com**, commit to save clicks; local previews may not be interactive.
 3. Say **commit and push** (or **commit**): the project agent rule writes **Summary** (from this chat when it has a specific point, otherwise a short reminder of the topic), plus [Learning position](#learning-position) and **Progress**, before the git commit.
 4. Or edit **Summary** yourself (**Roadmap** is pre-filled where useful).
+5. Add a future official subtopic only with a verified hierarchical ID and title. Do not invent missing historical subtopics.
 
 ---
 
@@ -62,6 +63,7 @@ Update whenever you tick a topic (so you or an AI can resume exactly here).
 | [x]    | `1.6.1` Prototype Chain          | Property lookup walks the prototype chain.                           | —       |
 | [x]    | `1.6.2` Constructors             | `new` runs a constructor, which sets up the instance and its prototype. | —       |
 | [ ]    | `1.6.3` Classes                  | —                                                                    | —       |
+| [x]    | `1.6.3.6` Class Inheritance Using extends | Class inheritance uses `extends`.                             | —       |
 | [ ]    | `1.6.4` Inheritance              | —                                                                    | —       |
 | [ ]    | Phase complete                   | All leaf topics above checked.                                       | —       |
 

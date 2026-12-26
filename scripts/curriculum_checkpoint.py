@@ -669,6 +669,15 @@ def validate_checkpoint(payload: Any) -> list[str]:
         )
     if mark_complete and isinstance(topic_id, str) and isinstance(module_id, str) and topic_id != module_id:
         errors.append("completion.topic_id must match lesson_progress.module_id.")
+    if mark_complete and isinstance(topic_id, str):
+        import curriculum_hierarchy as hierarchy
+
+        errors.extend(
+            hierarchy.parent_completion_errors(
+                topic_id,
+                evidence=completion.get("evidence"),
+            )
+        )
     if (
         isinstance(topic_id, str)
         and topic_id in leaf_ids
@@ -798,7 +807,10 @@ def filter_new_assessments(items: list[dict[str, Any]]) -> tuple[list[dict[str, 
 
 
 def _leaf_rows(text: str) -> list[tuple[str, str, bool]]:
+    import curriculum_hierarchy as hierarchy
+
     rows: list[tuple[str, str, bool]] = []
+    leaf_ids = set(hierarchy.parse_master_leaves(text))
     for line in text.splitlines():
         match = LEAF_ROW_RE.match(line)
         if not match:
@@ -806,6 +818,8 @@ def _leaf_rows(text: str) -> list[tuple[str, str, bool]]:
         topic_id = match.group(4).strip()
         name = match.group(5).strip()
         if name.lower() == "phase complete":
+            continue
+        if topic_id not in leaf_ids:
             continue
         rows.append((topic_id, name, match.group(2).lower() == "x"))
     return rows
@@ -856,7 +870,7 @@ def reconcile_master_position(text: str) -> str:
     completed = [row for row in leaves if row[2]]
     progress = len(completed)
     text = PROGRESS_RE.sub(
-        f"**Progress:** {progress} topics completed (count `x` in **Status**, excluding phase-complete rows).",
+        f"**Progress:** {progress} topics completed (count `x` in **Status** for Master Index leaves only, excluding official subtopics and phase-complete rows).",
         text,
         count=1,
     )
@@ -999,10 +1013,22 @@ def apply_checkpoint(payload: dict[str, Any], check_only: bool = False) -> tuple
     if completion.get("mark_complete") is True:
         notes.extend(apply_leaf_completion(completion["topic_id"], completion["summary"]))
     else:
-        notes.append("Master Index completion left unchanged.")
+        notes.append("Master Index leaf completion left unchanged.")
+
+    import curriculum_hierarchy as hierarchy
+
+    last_lesson_id = progress.get("last_lesson_id")
+    if (
+        checkpoint_type == "COMPLETION"
+        and activity_record is None
+        and progress.get("last_lesson_status") == "completed"
+        and isinstance(last_lesson_id, str)
+        and last_lesson_id in hierarchy.parse_master_subtopics()
+    ):
+        notes.extend(hierarchy.apply_subtopic_completion(last_lesson_id))
 
     leaves = cr.parse_master_leaves()
-    record = cr.lesson_record_from_progress(progress, leaves)
+    record = hierarchy.refresh_lesson_record(cr.lesson_record_from_progress(progress, leaves))
     cr.LESSON_STATE.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     notes.append(
         f"Updated {cr.LESSON_STATE.name} for module {record['current_module_id']} "
