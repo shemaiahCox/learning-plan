@@ -3,8 +3,8 @@
 > **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.
 > Preferred paste for a new Microsoft 365 Copilot conversation. The full audit snapshot remains `COPILOT_LEARNING_CONTEXT.md`.
 
-**Generated at:** 2026-12-26 09:08:48 UTC  
-**Source fingerprint:** `fa99a5c222538b6952de24d9960d730e95c152051e04e038c1b84aa1fd80eb3e`  
+**Generated at:** 2026-12-26 09:49:14 UTC  
+**Source fingerprint:** `d064111e84a0e145a8eff2effcb45e5bc2172979134a53a4981c13a970f2c0f4`  
 **Retention protocol version:** Option B v2
 
 ---
@@ -134,9 +134,9 @@ Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, `CURR
 | **Current subtopic** | Next lesson not selected |
 | **Current learning activity** | None active |
 | **Last completed numbered lesson** | `1.6.3.6` Class Inheritance Using extends |
-| **Last completed learning activity** | Static Methods and Static Properties |
+| **Last completed learning activity** | JavaScript Classes Practical Challenge |
 | **Last completed activity assessment** | 6/6 (Strong) |
-| **Concepts recently demonstrated** | Static properties; Static methods; Calling static methods from instance methods; Static method inheritance; Static method overriding; Using super inside static methods; this binding in inherited static methods; Constructor versus instance prototype inheritance |
+| **Concepts recently demonstrated** | Class declarations; Constructors and instance properties; Class inheritance using extends; Parent constructor invocation using super; Method overriding; Calling inherited methods using super; Static class properties; Prototype lookup and property shadowing |
 | **Current concept** | Not applicable |
 | **Next official lesson** | Next lesson not selected |
 | **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
@@ -145,7 +145,7 @@ Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, `CURR
 | **Completed leaves** | 10 |
 | **Exact stop point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-26. Next subtopic: Next lesson not selected. |
 | **Last pause date** | Not paused |
-| **Last recorded session date** | 2026-12-23 |
+| **Last recorded session date** | 2026-12-26 |
 | **Outstanding exercises** | None recorded |
 | **Concepts already covered** | No detailed lesson notes recorded |
 | **Exercises already completed** | None recorded |
@@ -197,7 +197,7 @@ Generated from `CURRICULUM_PAUSE_STATE.json`. This is the authoritative pause re
 | **Module** | `1.6.3` |
 | **Lesson** | `1.6.3.6` Class Inheritance Using extends (completed) |
 | **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
-| **Last session date** | 2026-12-23 |
+| **Last session date** | 2026-12-26 |
 | **Next teaching action** | none recorded |
 
 ### Concepts already covered
@@ -228,13 +228,14 @@ Generated from `CURRICULUM_ACTIVITY_HISTORY.json`. Completed unnumbered activiti
 
 | Field | Value |
 | --- | --- |
-| **Last completed learning activity** | Static Methods and Static Properties |
-| **Last completed activity date** | 2026-12-23 |
+| **Last completed learning activity** | JavaScript Classes Practical Challenge |
+| **Last completed activity date** | 2026-12-26 |
 | **Last completed activity assessment** | 6/6 (Strong) |
-| **Concepts recently demonstrated** | Static properties; Static methods; Calling static methods from instance methods; Static method inheritance; Static method overriding; Using super inside static methods; this binding in inherited static methods; Constructor versus instance prototype inheritance |
+| **Concepts recently demonstrated** | Class declarations; Constructors and instance properties; Class inheritance using extends; Parent constructor invocation using super; Method overriding; Calling inherited methods using super; Static class properties; Prototype lookup and property shadowing |
 
 ### Recently completed learning activities
 
+- JavaScript Classes Practical Challenge — `1.6.3` Classes — 2026-12-26 — 6/6 (Strong)
 - Static Methods and Static Properties — `1.6.3` Classes — 2026-12-23 — 6/6 (Strong)
 
 ---

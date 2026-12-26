@@ -7,11 +7,42 @@
   "current_activity_title": null,
   "current_activity_display": "None active",
   "current_activity_status": "completed",
-  "last_completed_activity_title": "Static Methods and Static Properties",
-  "last_completed_activity_date": "2026-12-23",
+  "last_completed_activity_title": "JavaScript Classes Practical Challenge",
+  "last_completed_activity_date": "2026-12-26",
   "last_completed_activity_assessment": "6/6 (Strong)",
   "last_completed_numbered_lesson_display": "`1.6.3.6` Class Inheritance Using extends",
   "recent_completed_activities": [
+    {
+      "activity_id": "act-1-6-3-javascript-classes-practical-challenge",
+      "parent_module_id": "1.6.3",
+      "parent_module_title": "Classes",
+      "activity_title": "JavaScript Classes Practical Challenge",
+      "completion_date": "2026-12-26",
+      "completion_status": "completed",
+      "concepts_covered": [
+        "Class declarations",
+        "Constructors and instance properties",
+        "Class inheritance using extends",
+        "Parent constructor invocation using super",
+        "Method overriding",
+        "Calling inherited methods using super",
+        "Static class properties",
+        "Prototype lookup and property shadowing"
+      ],
+      "assessment_evidence": [
+        "Correctly identified instance property ownership and inherited prototype methods.",
+        "Correctly predicted property shadowing and prototype lookup behaviour.",
+        "Independently implemented Employee and Developer classes satisfying all ten requirements.",
+        "Correctly used super(name, salary) and super.getDetails() to reuse parent functionality.",
+        "Correctly defined and accessed static company properties on both constructors."
+      ],
+      "recall": 2,
+      "technical_reasoning": 2,
+      "practical_application": 2,
+      "outstanding_exercises": [],
+      "misconceptions": [],
+      "total": 6
+    },
     {
       "activity_id": "act-1-6-3-static-methods-and-static-properties",
       "parent_module_id": "1.6.3",
@@ -65,7 +96,7 @@
   "next_learning_action": "Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title.",
   "next_lesson_id": null,
   "next_lesson_title": null,
-  "last_session_date": "2026-12-23",
+  "last_session_date": "2026-12-26",
   "completed_leaf_count": 10,
   "resume_context": {
     "current_module_id": "1.6.3",
@@ -85,9 +116,9 @@
     "leaf_complete": false,
     "last_completed_lesson_id": "1.6.3.6",
     "last_completed_lesson_title": "Class Inheritance Using extends",
-    "last_completed_activity_title": "Static Methods and Static Properties",
-    "last_completed_activity_date": "2026-12-23",
+    "last_completed_activity_title": "JavaScript Classes Practical Challenge",
+    "last_completed_activity_date": "2026-12-26",
     "last_completed_activity_assessment": "6/6 (Strong)"
   },
-  "resume_prompt": "Continue my curriculum.\nResume from my saved learning position.\nCurrent module: 1.6.3 Classes.\nCurrent learning activity: None active.\nLast completed numbered lesson: 1.6.3.6 Class Inheritance Using extends.\nLast completed learning activity: Static Methods and Static Properties.\nThe previous activity is complete.\nThere is no active pause.\nThe next official lesson has not been selected.\nDo not invent a lesson ID or title.\nLesson status: completed.\nExact stopping point: Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-26. Next subtopic: Next lesson not selected.\nFollow Option B v2, including spaced repetition and automatic consolidated JSON checkpoints.\nUse this prompt only in an existing Copilot conversation that already has the latest learning context.\n"
+  "resume_prompt": "Continue my curriculum.\nResume from my saved learning position.\nCurrent module: 1.6.3 Classes.\nCurrent learning activity: None active.\nLast completed numbered lesson: 1.6.3.6 Class Inheritance Using extends.\nLast completed learning activity: JavaScript Classes Practical Challenge.\nThe previous activity is complete.\nThere is no active pause.\nThe next official lesson has not been selected.\nDo not invent a lesson ID or title.\nLesson status: completed.\nExact stopping point: Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-26. Next subtopic: Next lesson not selected.\nFollow Option B v2, including spaced repetition and automatic consolidated JSON checkpoints.\nUse this prompt only in an existing Copilot conversation that already has the latest learning context.\n"
 }

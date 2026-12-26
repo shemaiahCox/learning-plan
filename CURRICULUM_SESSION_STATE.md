@@ -5,7 +5,7 @@
 Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md).
 
 **Retention protocol version:** Option B v2  
-**Generated at:** 2026-12-26 09:08:48 UTC
+**Generated at:** 2026-12-26 09:49:14 UTC
 
 ---
 
@@ -47,7 +47,7 @@ Generated from `CURRICULUM_PAUSE_STATE.json`. This is the authoritative pause re
 | **Module** | `1.6.3` |
 | **Lesson** | `1.6.3.6` Class Inheritance Using extends (completed) |
 | **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
-| **Last session date** | 2026-12-23 |
+| **Last session date** | 2026-12-26 |
 | **Next teaching action** | none recorded |
 
 ### Concepts already covered
@@ -78,13 +78,14 @@ Generated from `CURRICULUM_ACTIVITY_HISTORY.json`. Completed unnumbered activiti
 
 | Field | Value |
 | --- | --- |
-| **Last completed learning activity** | Static Methods and Static Properties |
-| **Last completed activity date** | 2026-12-23 |
+| **Last completed learning activity** | JavaScript Classes Practical Challenge |
+| **Last completed activity date** | 2026-12-26 |
 | **Last completed activity assessment** | 6/6 (Strong) |
-| **Concepts recently demonstrated** | Static properties; Static methods; Calling static methods from instance methods; Static method inheritance; Static method overriding; Using super inside static methods; this binding in inherited static methods; Constructor versus instance prototype inheritance |
+| **Concepts recently demonstrated** | Class declarations; Constructors and instance properties; Class inheritance using extends; Parent constructor invocation using super; Method overriding; Calling inherited methods using super; Static class properties; Prototype lookup and property shadowing |
 
 ### Recently completed learning activities
 
+- JavaScript Classes Practical Challenge — `1.6.3` Classes — 2026-12-26 — 6/6 (Strong)
 - Static Methods and Static Properties — `1.6.3` Classes — 2026-12-23 — 6/6 (Strong)
 
 ---

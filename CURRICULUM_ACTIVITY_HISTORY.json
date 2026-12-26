@@ -28,6 +28,37 @@
       "total": 6,
       "outstanding_exercises": [],
       "misconceptions": []
+    },
+    {
+      "activity_id": "act-1-6-3-javascript-classes-practical-challenge",
+      "parent_module_id": "1.6.3",
+      "parent_module_title": "Classes",
+      "activity_title": "JavaScript Classes Practical Challenge",
+      "completion_date": "2026-12-26",
+      "completion_status": "completed",
+      "concepts_covered": [
+        "Class declarations",
+        "Constructors and instance properties",
+        "Class inheritance using extends",
+        "Parent constructor invocation using super",
+        "Method overriding",
+        "Calling inherited methods using super",
+        "Static class properties",
+        "Prototype lookup and property shadowing"
+      ],
+      "assessment_evidence": [
+        "Correctly identified instance property ownership and inherited prototype methods.",
+        "Correctly predicted property shadowing and prototype lookup behaviour.",
+        "Independently implemented Employee and Developer classes satisfying all ten requirements.",
+        "Correctly used super(name, salary) and super.getDetails() to reuse parent functionality.",
+        "Correctly defined and accessed static company properties on both constructors."
+      ],
+      "recall": 2,
+      "technical_reasoning": 2,
+      "practical_application": 2,
+      "outstanding_exercises": [],
+      "misconceptions": [],
+      "total": 6
     }
   ]
 }

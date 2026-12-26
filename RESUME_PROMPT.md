@@ -3,7 +3,7 @@ Resume from my saved learning position.
 Current module: 1.6.3 Classes.
 Current learning activity: None active.
 Last completed numbered lesson: 1.6.3.6 Class Inheritance Using extends.
-Last completed learning activity: Static Methods and Static Properties.
+Last completed learning activity: JavaScript Classes Practical Challenge.
 The previous activity is complete.
 There is no active pause.
 The next official lesson has not been selected.

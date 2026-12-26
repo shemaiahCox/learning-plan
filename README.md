@@ -11,8 +11,8 @@ This summary is generated from the Master Index, lesson state, pause state, and 
 | **Current module** | `1.6.3` Classes |
 | **Current subtopic** | Next lesson not selected |
 | **Current learning activity** | None active |
-| **Last completed learning activity** | Static Methods and Static Properties |
-| **Last completed activity date** | 2026-12-23 |
+| **Last completed learning activity** | JavaScript Classes Practical Challenge |
+| **Last completed activity date** | 2026-12-26 |
 | **Last completed activity assessment** | 6/6 (Strong) |
 | **Current concept** | Not applicable |
 | **Next official lesson** | Next lesson not selected |
@@ -28,10 +28,11 @@ This summary is generated from the Master Index, lesson state, pause state, and 
 | **Outstanding exercises** | None recorded |
 | **Misconceptions requiring reinforcement** | None recorded |
 | **Next learning action** | Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
-| **Last recorded session date** | 2026-12-23 |
+| **Last recorded session date** | 2026-12-26 |
 
 ## Recently completed learning activities
 
+- **JavaScript Classes Practical Challenge** — `1.6.3` Classes — 2026-12-26 — 6/6 (Strong). Concepts: Class declarations; Constructors and instance properties; Class inheritance using extends; Parent constructor invocation using super; Method overriding; Calling inherited methods using super; Static class properties; Prototype lookup and property shadowing
 - **Static Methods and Static Properties** — `1.6.3` Classes — 2026-12-23 — 6/6 (Strong). Concepts: Static properties; Static methods; Calling static methods from instance methods; Static method inheritance; Static method overriding; Using super inside static methods; this binding in inherited static methods; Constructor versus instance prototype inheritance
 
 ## Copilot Commands
