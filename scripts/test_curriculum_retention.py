@@ -97,7 +97,11 @@ class SessionGenerationTests(unittest.TestCase):
     def test_last_assessment_date_comes_from_tracker(self) -> None:
         states = cr.parse_tracker()
         expected = cr.last_assessment_date(states)
-        self.assertEqual(expected, "2026-12-23")
+        latest_review = max(
+            (state.last_review for state in states.values() if state.last_review),
+            default=None,
+        )
+        self.assertEqual(expected, latest_review)
         body = cr.build_session_state_markdown(
             datetime(2026, 1, 1, tzinfo=timezone.utc)
         )

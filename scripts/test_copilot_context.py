@@ -118,7 +118,11 @@ class HierarchyAndPositionTests(unittest.TestCase):
         self.assertIn(f"`{lesson['last_lesson_id']}` {lesson['last_lesson_title']}", text)
         self.assertIn("**Parent module complete** | no", text)
         self.assertIn("**Current learning activity** | None active", text)
-        self.assertIn("**Last completed learning activity** | Static Methods and Static Properties", text)
+        last_activity = json.loads((REPO / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8"))
+        import curriculum_activity as activity
+        latest = activity.last_completed(last_activity)
+        self.assertIsNotNone(latest)
+        self.assertIn(f"**Last completed learning activity** | {latest['activity_title']}", text)
         self.assertIn("**Current concept** | Not applicable", text)
         self.assertIn("**Next official lesson** | Next lesson not selected", text)
         self.assertIn("**Pause status** | Not paused", text)
@@ -165,9 +169,10 @@ class RetentionContextTests(unittest.TestCase):
 
     def test_does_not_invent_scores_or_history(self) -> None:
         text = gcc.build_context()
-        self.assertIn("| `1.3` | Closures | strong | 2026-12-21 | 2026-12-28 | 1 | 2 | 2 | 2 | 6 |", text)
-        self.assertIn("| `1.1` | Execution Contexts | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 2 | 6 |", text)
-        self.assertIn("| `1.2` | Scope & Lexical Scope | strong | 2026-12-23 | 2026-12-30 | 1 | 2 | 2 | 1 | 5 |", text)
+        tracker = (REPO / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8")
+        for topic_id in ("1.1", "1.2", "1.3"):
+            row = next(line for line in tracker.splitlines() if line.startswith(f"| `{topic_id}` |"))
+            self.assertIn(row, text)
         self.assertNotIn("`9.9.9`", text)
 
 

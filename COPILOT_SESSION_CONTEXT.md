@@ -3,8 +3,8 @@
 > **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.
 > Preferred paste for a new Microsoft 365 Copilot conversation. The full audit snapshot remains `COPILOT_LEARNING_CONTEXT.md`.
 
-**Generated at:** 2026-12-26 19:52:28 UTC  
-**Source fingerprint:** `ea733e12d5ebe261d1ab045cce73048048122b10186a8e643b3243b109be8269`  
+**Generated at:** 2026-12-26 20:05:44 UTC  
+**Source fingerprint:** `42df77e742bcf69e3e31e56a44e7f329af7380fca54131add9203172d29b499a`  
 **Retention protocol version:** Option B v2
 
 ---
@@ -36,6 +36,7 @@ Option B v2. These rules are included here so a new conversation can teach witho
 - Wait for Shemaiah's answer before progressing or revealing the solution.
 - Correct misconceptions before continuing.
 - Do not repeat a completed subtopic unless Shemaiah asks or retention is weak.
+- Consult the recently completed unnumbered activities below before teaching a new activity, so finished work is not repeated.
 - Begin with a brief, skippable refresher tied to the current module or the last completed subtopic.
 - Before new material, ask 2–3 spaced-repetition questions from completed leaves in the retention priority order below.
 - Include an unrelated historical topic when the priority list allows.
@@ -235,9 +236,12 @@ Generated from `CURRICULUM_ACTIVITY_HISTORY.json`. Completed unnumbered activiti
 
 ### Recently completed learning activities
 
-- Getters, Setters and Private Fields — `1.6.3` Classes — 2026-12-26 — 6/6 (Strong)
-- JavaScript Classes Practical Challenge — `1.6.3` Classes — 2026-12-26 — 6/6 (Strong)
-- Static Methods and Static Properties — `1.6.3` Classes — 2026-12-23 — 6/6 (Strong)
+- Getters, Setters and Private Fields — `1.6.3` Classes — 2026-12-26 — completed — 6/6 (Strong)
+  - Concepts: Getter syntax and property-style access; Setter syntax and validation; Private class fields using #; Backing properties and direct property access; Avoiding recursive setter invocation
+- JavaScript Classes Practical Challenge — `1.6.3` Classes — 2026-12-26 — completed — 6/6 (Strong)
+  - Concepts: Class declarations; Constructors and instance properties; Class inheritance using extends; Parent constructor invocation using super; Method overriding; Calling inherited methods using super; Static class properties; Prototype lookup and property shadowing
+- Static Methods and Static Properties — `1.6.3` Classes — 2026-12-23 — completed — 6/6 (Strong)
+  - Concepts: Static properties; Static methods; Calling static methods from instance methods; Static method inheritance; Static method overriding; Using super inside static methods; this binding in inherited static methods; Constructor versus instance prototype inheritance
 
 ---
 

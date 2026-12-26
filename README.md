@@ -320,8 +320,10 @@ A **numbered lesson** has a hierarchical ID such as `1.6.3.6`. An **unnumbered l
 The curriculum keeps three records separate:
 
 1. **Official curriculum progress** lives in the Master Index and `CURRICULUM_LESSON_STATE.json`. It tracks numbered lessons such as `1.6.3.6` and leaf completion ticks.
-2. **Learning activity progress** lives in `CURRICULUM_ACTIVITY_HISTORY.json`. It tracks completed unnumbered activities such as Static Methods and Static Properties.
+2. **Learning activity progress** lives in `CURRICULUM_ACTIVITY_HISTORY.json`. It tracks completed unnumbered activities such as Getters, Setters and Private Fields.
 3. **Knowledge retention** lives in `CURRICULUM_RETENTION.md` and `CURRICULUM_REVIEW_LOG.md`. It tracks assessment scores, weak areas, and spaced-repetition history for completed Master Index leaves.
+
+Official numbered lessons and unnumbered activities are tracked separately. Completing an unnumbered activity does not create a numbered lesson and does not complete its parent Master Index leaf. The Master Index remains authoritative for official leaf completion.
 
 An unnumbered activity is recorded when a `COMPLETION` checkpoint includes `activity_completion`, or when Cursor can recover the activity title from an active unnumbered pause. Cursor writes that history record before it clears the pause. If history persistence fails, the pause stays in place so the learning evidence is not lost.
 
@@ -329,7 +331,7 @@ Completed activities remain visible after the pause is cleared. Activity history
 
 Re-importing the same activity completion does not create a duplicate record. Cursor uses a stable internal `act-` identifier derived from the parent module and activity title. That identifier is never presented as an official lesson ID, and it is never added to the Master Index.
 
-After a successful import, Cursor regenerates `CURRICULUM_SESSION_STATE.md`, both Copilot context files, `LEARNING_PROGRESS.json`, `RESUME_PROMPT.md`, and the README dashboard. GitHub Pages rebuilds from those published files and shows the current activity, the last completed activity, and the latest five completed activities.
+After a successful import, Cursor regenerates `CURRICULUM_SESSION_STATE.md`, both Copilot context files, `LEARNING_PROGRESS.json`, `RESUME_PROMPT.md`, and the README dashboard. Activity summaries in those files are generated automatically from `CURRICULUM_ACTIVITY_HISTORY.json`. `COPILOT_SESSION_CONTEXT.md` shows the three most recently completed unnumbered activities, including title, parent leaf, date, status, recorded scores, classification, and concepts. Copilot should consult that recent-activity list before teaching a new activity, so finished work is not repeated. GitHub Pages rebuilds from the published files after the Pages workflow succeeds and shows the current activity, the last completed activity, and the latest five completed activities. The workflow does not require manual edits to generated Markdown files.
 
 `PAUSE` preserves unfinished work with importer field names: `unanswered_exercises`, `misconceptions`, `assessment_evidence`, and `next_teaching_action`. Dashboard labels such as Outstanding exercises are display text only.
 
@@ -368,8 +370,8 @@ Example: the recorded lesson is `1.6.3.6` Class Inheritance Using extends, compl
 
 Option B v2 is the retention protocol. Copilot scores only completed Master Index leaves, using recall, technical reasoning, and practical application from 0 to 2. A total exists only when all three dimensions are scored. Completing a sublesson does not complete the parent leaf. Full teaching rules live in [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md) and are also embedded in the compact session context.
 
-1. **Start a new conversation.** Open [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md), or use **Copy Copilot Context** on [GitHub Pages](https://shemaiahcox.github.io/learning-plan/). The Pages button prefixes the clipboard with `Continue`. A new conversation needs this full context.
-2. **Copy** the complete generated session context. Do not paste a hand-edited copy.
+1. **Start a new conversation.** Open the latest [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) from `main`, or use **Copy Copilot Context** on [GitHub Pages](https://shemaiahcox.github.io/learning-plan/) only after that workflow has published the same generated file. The Pages button prefixes the clipboard with `Continue`. A new conversation needs this full context.
+2. **Copy** the complete generated session context. Do not paste a hand-edited copy or an outdated saved snapshot. Check **Generated at** if the pasted activity list looks stale.
 3. **Paste** it into a new Microsoft 365 Copilot conversation.
 4. **Say** `Continue` or `Continue my curriculum`. To continue an existing conversation that already has the latest context, use **Copy Resume Prompt** instead of pasting the full context again.
 5. **Resume** the recorded subtopic from `CURRICULUM_LESSON_STATE.json`. If the next subtopic is unknown, Copilot must leave it `not_determined` and must not invent an ID.
@@ -576,7 +578,7 @@ The homepage uses this order:
 6. Curriculum Retention Tracker
 7. AI Software Systems Engineer Roadmap (`AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md`)
 
-**Copy Copilot Context** is the action for a new conversation. It fetches the published `COPILOT_SESSION_CONTEXT.md`, prefixes the clipboard with `Continue`, and keeps the Markdown. That paste includes the saved learning position, retention priorities, pause context, and next teaching action.
+**Copy Copilot Context** is the action for a new conversation. It fetches the published `COPILOT_SESSION_CONTEXT.md`, prefixes the clipboard with `Continue`, and keeps the Markdown. That paste includes the saved learning position, retention priorities, pause context, recent completed activities, and next teaching action. If Pages still shows an older **Generated at** timestamp, copy `COPILOT_SESSION_CONTEXT.md` from `main` instead.
 
 **Copy Resume Prompt** sits in My Learning Progress. It fetches the published [RESUME_PROMPT.md](RESUME_PROMPT.md) generated from the saved resume context. Use it only in an existing Copilot conversation that already has the latest learning context. The resume prompt alone cannot restore the complete learning history in a new conversation.
 
@@ -663,6 +665,7 @@ Linux/macOS: use `python3` instead of `py`.
 | `test_copilot_context.py` | Full context generation, assessment schema, lesson validation |
 | `test_session_context.py` | Compact session context |
 | `test_checkpoint.py` | Consolidated REVIEW, COMPLETION, PAUSE, and END_OF_SESSION imports |
+| `test_activity_history.py` | Persistent unnumbered activity history, recent-three session context, and COMPLETION import regeneration |
 | `test_checkpoint_schema.py` | Generated checkpoint schema docs, examples, and importer consistency |
 | `test_learning_progress.py` | Dashboard data, README progress generation, and status labels |
 | `test_curriculum_site.py` | Pages build, homepage section order, Learning Guide, copy buttons, roadmap page |

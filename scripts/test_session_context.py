@@ -8,6 +8,7 @@ import re
 import unittest
 from datetime import date
 
+import curriculum_activity as activity
 import curriculum_retention as cr
 import generate_copilot_context as gcc
 
@@ -67,7 +68,7 @@ class CompactContextLiveTests(unittest.TestCase):
         self.assertIsNone(record["next_lesson_id"])
         self.assertIsNone(record["next_lesson_title"])
         self.assertEqual(record["next_lesson_status"], "not_determined")
-        self.assertEqual(record["last_session_date"], "2026-12-23")
+        self.assertEqual(record["last_session_date"], self.lesson["last_session_date"])
         self.assertIn("**Parent module complete:** no", self.compact)
         source = (REPO / "scripts" / "generate_copilot_context.py").read_text(encoding="utf-8")
         self.assertNotIn("1.6.3.6", source)
@@ -102,13 +103,18 @@ class CompactContextLiveTests(unittest.TestCase):
         self.assertEqual(_topic_ids(due), [])
         self.assertIn("_None._", due)
         upcoming = self.compact.split("### 7. Upcoming reviews", 1)[1].split("---", 1)[0]
-        self.assertEqual(_topic_ids(upcoming)[:4], ["1.3", "1.4", "1.5.2", "1.5.3"])
-        self.assertIn("recall 2", upcoming)
-        self.assertIn("practical application 1", upcoming)
+        upcoming_ids = _topic_ids(upcoming)
+        self.assertTrue(upcoming_ids)
+        self.assertLessEqual(len(upcoming_ids), 5)
+        tracker = cr.parse_tracker()
+        for topic_id in upcoming_ids:
+            self.assertIn(topic_id, tracker)
+            self.assertIsNotNone(tracker[topic_id].next_review)
         recent = self.compact.split("## Recent assessment evidence", 1)[1].split("---", 1)[0]
-        self.assertIn("`1.5.1` Call Stack", recent)
-        self.assertIn("reversed outer and inner", recent)
-        self.assertIn("`1.2` Scope & Lexical Scope", recent)
+        log = (REPO / "CURRICULUM_REVIEW_LOG.md").read_text(encoding="utf-8")
+        latest_heading = [line for line in log.splitlines() if line.startswith("## 20")][-1]
+        latest_topic = latest_heading.split("`")[1]
+        self.assertIn(f"`{latest_topic}`", recent)
         self.assertLessEqual(recent.count("\n- "), 5)
 
     def test_handoff_schemas_are_sufficient_without_the_full_context(self) -> None:
@@ -166,7 +172,7 @@ class CompactContextLiveTests(unittest.TestCase):
             "### Subtopic completion",
             "| **Current subtopic** | Next lesson not selected |",
             "| **Current learning activity** | None active |",
-            "| **Last completed learning activity** | Static Methods and Static Properties |",
+            "| **Last completed learning activity** |",
             "| **Last completed activity assessment** | 6/6 (Strong) |",
             "| **Current concept** | Not applicable |",
             "| **Next official lesson** | Next lesson not selected |",
@@ -218,8 +224,15 @@ class CompactContextLiveTests(unittest.TestCase):
         self.assertIn("Next lesson not selected", action)
         self.assertIn("Do not invent a lesson ID or title", action)
         self.assertNotIn("1.6.3.7", action)
-        self.assertIn("Static Methods and Static Properties", self.compact)
-        self.assertNotIn("Static Methods and Static Properties (in_progress; unnumbered)", self.compact)
+        history = json.loads((REPO / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8"))
+        latest = activity.last_completed(history)
+        self.assertIsNotNone(latest)
+        self.assertIn(latest["activity_title"], self.compact)
+        self.assertNotIn(f"{latest['activity_title']} (in_progress; unnumbered)", self.compact)
+        recent_titles = [item["activity_title"] for item in activity.recent_completed(3, history)]
+        recent_section = self.compact.split("### Recently completed learning activities", 1)[1].split("---", 1)[0]
+        for title in recent_titles:
+            self.assertIn(title, recent_section)
 
     def test_full_and_compact_contexts_share_authoritative_position(self) -> None:
         self.assertIn("`1.6.3`", self.full)

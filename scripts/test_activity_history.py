@@ -83,7 +83,7 @@ class ActivityHistoryTests(fixtures._PatchedRepoTest):
         lesson_before = json.loads((self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
         payload = checkpoint_fixtures._checkpoint(
             "COMPLETION",
-            activity_completion=_activity_completion(),
+            activity_completion=_activity_completion(completion_date="2026-12-27"),
         )
         path = self._write(payload)
         self.assertEqual(checkpoint.cmd_checkpoint(path, check_only=True), 0)
@@ -222,6 +222,229 @@ class ActivityHistoryTests(fixtures._PatchedRepoTest):
         history = activity.record_from_completion(completion["activity_completion"])
         self.assertTrue(history["activity_id"].startswith("act-"))
         self.assertFalse(activity.looks_like_official_lesson_id(history["activity_id"]))
+
+    def _import_activity(self, **overrides: object) -> None:
+        payload = checkpoint_fixtures._checkpoint(
+            "COMPLETION",
+            activity_completion=_activity_completion(**overrides),
+        )
+        path = self._write(payload)
+        self.assertEqual(checkpoint.cmd_checkpoint(path, check_only=True), 0)
+        self.assertEqual(checkpoint.cmd_checkpoint(path), 0)
+
+    def test_a_new_activity_becomes_latest_completed(self) -> None:
+        self._import_activity(
+            activity_title="Latest recorded activity",
+            completion_date="2026-12-27",
+        )
+        latest = activity.last_completed(self._history())
+        self.assertIsNotNone(latest)
+        self.assertEqual(latest["activity_title"], "Latest recorded activity")
+        compact = gcc.build_session_context()
+        self.assertIn("| **Last completed learning activity** | Latest recorded activity |", compact)
+
+    def test_b_session_context_lists_three_most_recent_activities(self) -> None:
+        history = {
+            "activities": [
+                activity.record_from_completion(
+                    _activity_completion(activity_title="Older activity", completion_date="2026-12-20")
+                ),
+                activity.record_from_completion(
+                    _activity_completion(activity_title="Middle activity", completion_date="2026-12-21")
+                ),
+                activity.record_from_completion(
+                    _activity_completion(activity_title="Newer activity", completion_date="2026-12-22")
+                ),
+                activity.record_from_completion(
+                    _activity_completion(activity_title="Newest activity", completion_date="2026-12-23")
+                ),
+            ]
+        }
+        (self.tmp / "CURRICULUM_ACTIVITY_HISTORY.json").write_text(
+            json.dumps(history, indent=2) + "\n", encoding="utf-8"
+        )
+        compact = gcc.build_session_context()
+        recent = compact.split("### Recently completed learning activities", 1)[1].split("---", 1)[0]
+        self.assertIn("Newest activity", recent)
+        self.assertIn("Newer activity", recent)
+        self.assertIn("Middle activity", recent)
+        self.assertNotIn("Older activity", recent)
+        self.assertIn("completed", recent)
+        self.assertIn("6/6 (Strong)", recent)
+        self.assertIn("Concepts:", recent)
+
+    def test_c_same_date_activities_use_stable_history_order(self) -> None:
+        first = activity.record_from_completion(
+            _activity_completion(activity_title="Same day first", completion_date="2026-12-26")
+        )
+        second = activity.record_from_completion(
+            _activity_completion(activity_title="Same day second", completion_date="2026-12-26")
+        )
+        history = {"activities": [first, second]}
+        ordered = activity.recent_completed(3, history)
+        self.assertEqual(
+            [item["activity_title"] for item in ordered],
+            ["Same day second", "Same day first"],
+        )
+        self.assertEqual(
+            [item["activity_title"] for item in activity.recent_completed(3, history)],
+            [item["activity_title"] for item in ordered],
+        )
+
+    def test_d_later_completion_preserves_historical_activities(self) -> None:
+        before = [item["activity_title"] for item in self._history()["activities"]]
+        self._import_activity(activity_title="Follow-on activity", completion_date="2026-12-27")
+        after = [item["activity_title"] for item in self._history()["activities"]]
+        for title in before:
+            self.assertIn(title, after)
+        self.assertIn("Follow-on activity", after)
+
+    def test_e_reimport_does_not_duplicate_activity_history(self) -> None:
+        self._import_activity(activity_title="Repeatable activity")
+        first = self._history()
+        self._import_activity(activity_title="Repeatable activity")
+        second = self._history()
+        titles = [item["activity_title"] for item in second["activities"]]
+        self.assertEqual(titles.count("Repeatable activity"), 1)
+        self.assertEqual(len(second["activities"]), len(first["activities"]))
+
+    def test_f_unnumbered_activity_does_not_change_numbered_lesson(self) -> None:
+        before = json.loads((self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
+        self._import_activity(activity_title="Lesson-preserving activity")
+        after = json.loads((self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
+        self.assertEqual(after["last_lesson_id"], before["last_lesson_id"])
+        self.assertEqual(after["last_lesson_id"], "1.6.3.6")
+        self.assertEqual(after["last_lesson_title"], "Class Inheritance Using extends")
+
+    def test_g_unnumbered_activity_does_not_complete_parent_leaf(self) -> None:
+        self._import_activity(activity_title="Leaf-preserving activity")
+        self.assertIn("[ ]    | `1.6.3` Classes", self._master())
+        self.assertNotIn("[x]    | `1.6.3` Classes", self._master())
+
+    def test_h_next_official_lesson_stays_undetermined(self) -> None:
+        self._import_activity(activity_title="Undetermined-next activity")
+        lesson = json.loads((self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
+        self.assertIsNone(lesson["next_lesson_id"])
+        self.assertIsNone(lesson["next_lesson_title"])
+        self.assertEqual(lesson["next_lesson_status"], "not_determined")
+        compact = gcc.build_session_context()
+        self.assertIn("| **Next official lesson** | Next lesson not selected |", compact)
+
+    def test_i_both_contexts_reflect_activity_history(self) -> None:
+        self._import_activity(activity_title="Shared context activity", completion_date="2026-12-27")
+        compact = gcc.build_session_context()
+        full = gcc.build_context()
+        latest = activity.last_completed(self._history())
+        self.assertIsNotNone(latest)
+        for text in (compact, full):
+            self.assertIn(latest["activity_title"], text)
+            self.assertIn(latest["completion_date"], text)
+            self.assertIn("Shared context activity", text)
+
+    def test_j_missing_optional_scores_are_not_invented(self) -> None:
+        payload = _activity_completion(activity_title="Unscored activity")
+        del payload["recall"]
+        del payload["technical_reasoning"]
+        del payload["practical_application"]
+        checkpoint_payload = checkpoint_fixtures._checkpoint(
+            "COMPLETION",
+            activity_completion=payload,
+        )
+        path = self._write(checkpoint_payload)
+        self.assertEqual(checkpoint.cmd_checkpoint(path), 0)
+        record = next(
+            item
+            for item in self._history()["activities"]
+            if item["activity_title"] == "Unscored activity"
+        )
+        self.assertIsNone(record["recall"])
+        self.assertIsNone(record["technical_reasoning"])
+        self.assertIsNone(record["practical_application"])
+        self.assertIsNone(record["total"])
+        self.assertEqual(activity.assessment_display(record), "Not fully scored")
+        compact = gcc.build_session_context()
+        self.assertIn("Unscored activity", compact)
+        self.assertIn("Not fully scored", compact)
+        self.assertNotIn("Unscored activity — `1.6.3` Classes — 2026-12-23 — completed — 6/6 (Strong)", compact)
+
+    def test_k_successful_import_regenerates_both_contexts(self) -> None:
+        self._import_activity(activity_title="Regenerated context activity", completion_date="2026-12-27")
+        compact = (self.tmp / "COPILOT_SESSION_CONTEXT.md").read_text(encoding="utf-8")
+        full = (self.tmp / "COPILOT_LEARNING_CONTEXT.md").read_text(encoding="utf-8")
+        self.assertIn("Regenerated context activity", compact)
+        self.assertIn("Regenerated context activity", full)
+        self.assertIn("| **Last completed learning activity** | Regenerated context activity |", compact)
+
+    def test_l_invalid_checkpoint_does_not_partially_modify_state(self) -> None:
+        history_before = (self.tmp / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8")
+        lesson_before = (self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8")
+        pause_before = (self.tmp / "CURRICULUM_PAUSE_STATE.json").read_text(encoding="utf-8")
+        master_before = self._master()
+        log_before = (self.tmp / "CURRICULUM_REVIEW_LOG.md").read_text(encoding="utf-8")
+        payload = checkpoint_fixtures._checkpoint(
+            "COMPLETION",
+            activity_completion=_activity_completion(activity_title="1.6.3.7"),
+        )
+        path = self._write(payload)
+        self.assertEqual(checkpoint.cmd_checkpoint(path, check_only=True), 1)
+        self.assertEqual(checkpoint.cmd_checkpoint(path), 1)
+        self.assertEqual(
+            (self.tmp / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8"),
+            history_before,
+        )
+        self.assertEqual(
+            (self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"),
+            lesson_before,
+        )
+        self.assertEqual(
+            (self.tmp / "CURRICULUM_PAUSE_STATE.json").read_text(encoding="utf-8"),
+            pause_before,
+        )
+        self.assertEqual(self._master(), master_before)
+        self.assertEqual((self.tmp / "CURRICULUM_REVIEW_LOG.md").read_text(encoding="utf-8"), log_before)
+
+    def test_m_pause_resume_behaviour_is_unchanged(self) -> None:
+        payload = checkpoint_fixtures._checkpoint(
+            "PAUSE",
+            lesson_progress=checkpoint_fixtures._lesson(last_lesson_status="in_progress"),
+            pause_context=checkpoint_fixtures._pause(),
+        )
+        path = self._write(payload)
+        self.assertEqual(checkpoint.cmd_checkpoint(path), 0)
+        pause = json.loads((self.tmp / "CURRICULUM_PAUSE_STATE.json").read_text(encoding="utf-8"))
+        lesson = json.loads((self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
+        self.assertTrue(pause["paused"])
+        self.assertEqual(pause["lesson_id"], "1.6.3.6")
+        self.assertEqual(pause["unanswered_exercises"], ["Predict the output of a subclass constructor"])
+        self.assertEqual(lesson["last_lesson_id"], "1.6.3.6")
+        self.assertIn("[ ]    | `1.6.3` Classes", self._master())
+        compact = gcc.build_session_context()
+        self.assertIn("| **Paused** | yes |", compact)
+
+
+class LiveActivityHistoryTests(unittest.TestCase):
+    def test_live_recent_three_match_authoritative_history(self) -> None:
+        history = activity.load_history()
+        recent = activity.recent_completed(3, history)
+        compact = gcc.build_session_context()
+        full = gcc.build_context()
+        latest = activity.last_completed(history)
+        self.assertIsNotNone(latest)
+        self.assertEqual(recent[0]["activity_title"], latest["activity_title"])
+        for text in (compact, full):
+            self.assertIn(f"| **Last completed learning activity** | {latest['activity_title']} |", text)
+            section = text.split("### Recently completed learning activities", 1)[1].split("---", 1)[0]
+            for record in recent:
+                self.assertIn(record["activity_title"], section)
+                self.assertIn(record["completion_date"], section)
+        getters = [
+            item
+            for item in history["activities"]
+            if item["activity_title"] == "Getters, Setters and Private Fields"
+        ]
+        self.assertEqual(len(getters), 1)
+        self.assertEqual(getters[0]["completion_date"], "2026-12-26")
+        self.assertEqual(getters[0]["total"], 6)
 
 
 if __name__ == "__main__":

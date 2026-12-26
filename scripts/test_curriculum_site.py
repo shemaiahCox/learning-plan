@@ -3,11 +3,14 @@
 
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import tempfile
 import unittest
 from pathlib import Path
+
+import curriculum_activity as activity
 
 REPO = Path(__file__).resolve().parent.parent
 PUBLIC_SLUGS = ("session-context", "learning-guide", "curriculum", "retention", "roadmap")
@@ -65,7 +68,11 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         self.assertIn("Between subtopics", html)
         self.assertIn("Next lesson not selected", html)
         self.assertIn("None active", html)
-        self.assertIn("Static Methods and Static Properties", html)
+        latest = activity.last_completed(
+            json.loads((REPO / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8"))
+        )
+        self.assertIsNotNone(latest)
+        self.assertIn(latest["activity_title"], html)
         self.assertIn("Recently completed learning activities", html)
         self.assertIn("6/6 (Strong)", html)
         self.assertIn("None recorded", html)
@@ -221,7 +228,11 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         self.assertEqual(published_prompt, source_prompt)
         self.assertIn("The next official lesson has not been selected.", published_prompt)
         self.assertIn("Last completed numbered lesson: 1.6.3.6 Class Inheritance Using extends.", published_prompt)
-        self.assertIn("Last completed learning activity: Static Methods and Static Properties.", published_prompt)
+        latest = activity.last_completed(
+            json.loads((REPO / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8"))
+        )
+        self.assertIsNotNone(latest)
+        self.assertIn(f"Last completed learning activity: {latest['activity_title']}.", published_prompt)
         self.assertIn("There is no active pause.", published_prompt)
         self.assertNotIn("1.6.3.7", published_prompt)
         context = (self.tmp / "COPILOT_SESSION_CONTEXT.md").read_text(encoding="utf-8")

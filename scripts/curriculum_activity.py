@@ -60,6 +60,8 @@ STORED_ACTIVITY_KEYS = (
 SCORE_FIELDS = ("recall", "technical_reasoning", "practical_application")
 NONE_ACTIVE = "None active"
 NO_COMPLETED_ACTIVITY = "None recorded"
+SESSION_RECENT_LIMIT = 3
+FULL_RECENT_LIMIT = 20
 
 
 class ActivityHistoryError(RuntimeError):
@@ -341,23 +343,40 @@ def upsert_activity(history: dict[str, Any], record: dict[str, Any]) -> tuple[di
     return {"activities": activities}, True
 
 
-def last_completed(history: dict[str, Any] | None = None) -> dict[str, Any] | None:
+def completed_activities(history: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """Return completed activities newest first.
+
+    Sort by completion_date descending. Activities that share a date keep a
+    stable tie-breaker: the later record in CURRICULUM_ACTIVITY_HISTORY.json
+    comes first. No timestamps are invented.
+    """
     data = history if history is not None else load_history()
-    activities = [item for item in data.get("activities") or [] if isinstance(item, dict)]
+    indexed = [
+        (index, item)
+        for index, item in enumerate(data.get("activities") or [])
+        if isinstance(item, dict) and item.get("completion_status") == "completed"
+    ]
+    indexed.sort(
+        key=lambda pair: (str(pair[1].get("completion_date") or ""), pair[0]),
+        reverse=True,
+    )
+    return [item for _, item in indexed]
+
+
+def last_completed(history: dict[str, Any] | None = None) -> dict[str, Any] | None:
+    activities = completed_activities(history)
     if not activities:
         return None
-    return activities[-1]
+    return activities[0]
 
 
 def recent_completed(limit: int = 5, history: dict[str, Any] | None = None) -> list[dict[str, Any]]:
-    data = history if history is not None else load_history()
-    activities = [item for item in data.get("activities") or [] if isinstance(item, dict)]
-    return list(reversed(activities[-limit:]))
+    return completed_activities(history)[:limit]
 
 
 def format_activity_section(history: dict[str, Any], *, compact: bool = True) -> str:
     last = last_completed(history)
-    recent = recent_completed(5 if compact else 20, history)
+    recent = recent_completed(SESSION_RECENT_LIMIT if compact else FULL_RECENT_LIMIT, history)
     lines = [
         "## Learning activity history",
         "",
@@ -380,15 +399,16 @@ def format_activity_section(history: dict[str, Any], *, compact: bool = True) ->
         lines.append("")
         return "\n".join(lines)
     for record in recent:
+        status = record.get("completion_status") or "completed"
         lines.append(
             f"- {record['activity_title']} — `{record['parent_module_id']}` "
             f"{record['parent_module_title']} — {record['completion_date']} — "
-            f"{assessment_display(record)}"
+            f"{status} — {assessment_display(record)}"
         )
+        concepts = "; ".join(record.get("concepts_covered") or []) or "None recorded"
+        lines.append(f"  - Concepts: {concepts}")
         if not compact:
-            concepts = "; ".join(record.get("concepts_covered") or []) or "None recorded"
             evidence = "; ".join(record.get("assessment_evidence") or []) or "None recorded"
-            lines.append(f"  - Concepts: {concepts}")
             lines.append(f"  - Evidence: {evidence}")
     lines.append("")
     return "\n".join(lines)

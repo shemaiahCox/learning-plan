@@ -1425,6 +1425,7 @@ Option B v2. These rules are included here so a new conversation can teach witho
 - Wait for Shemaiah's answer before progressing or revealing the solution.
 - Correct misconceptions before continuing.
 - Do not repeat a completed subtopic unless Shemaiah asks or retention is weak.
+- Consult the recently completed unnumbered activities below before teaching a new activity, so finished work is not repeated.
 - Begin with a brief, skippable refresher tied to the current module or the last completed subtopic.
 - Before new material, ask 2–3 spaced-repetition questions from completed leaves in the retention priority order below.
 - Include an unrelated historical topic when the priority list allows.

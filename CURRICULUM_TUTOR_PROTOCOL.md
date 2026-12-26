@@ -8,7 +8,7 @@ Permanent teaching workflow for **Microsoft 365 Copilot** and other tutors worki
 
 Preferred workflow: one paste into Copilot, one handoff back into Cursor.
 
-1. Open [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) for an everyday lesson. Use [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md) when you need the whole curriculum and history. The [GitHub Pages site](https://shemaiahcox.github.io/learning-plan/) publishes the Master Index, retention tracker, and compact session context.
+1. Open [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) for an everyday lesson. Use [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md) when you need the whole curriculum and history. Copy the latest generated file from `main`, not an older saved snapshot. The [GitHub Pages site](https://shemaiahcox.github.io/learning-plan/) publishes the same compact session context only after the Pages workflow succeeds.
 2. Paste the document into Microsoft 365 Copilot. The compact paste is enough when it includes the learning position, lesson continuation, completed leaves, retention priorities, and handoff schemas.
 3. Say `Continue my curriculum` to resume the exact recorded lesson. Say `Continue Module [ID]` (for example `Continue Module 1.6.3`) when you want a named Master Index leaf. The pasted context already tells Copilot to use that document and follow the Option B protocol.
 4. Complete the lesson, review, pause, or stop. Microsoft 365 Copilot emits **one consolidated JSON checkpoint**. Cursor applies that checkpoint to the repository.
@@ -138,15 +138,16 @@ Permanent activity-history rules:
 2. Assess understanding before completing an activity.
 3. Record completed unnumbered activities separately.
 4. Preserve concepts demonstrated and assessment evidence.
-5. Never invent official lesson IDs.
-6. Never change Master Index completion ticks without verified completion evidence.
-7. Generate one consolidated JSON checkpoint.
-8. Use the exact importer schema.
-9. Preserve historical learning activity records.
-10. Do not repeat completed activities unnecessarily.
-11. Continue spaced repetition using the existing retention protocol.
-12. Preserve exact pause and resume positions.
-13. Never fabricate historical assessments.
+5. Consult recently completed unnumbered activities before teaching a new activity.
+6. Never invent official lesson IDs.
+7. Never change Master Index completion ticks without verified completion evidence.
+8. Generate one consolidated JSON checkpoint.
+9. Use the exact importer schema.
+10. Preserve historical learning activity records.
+11. Do not repeat completed activities unnecessarily.
+12. Continue spaced repetition using the existing retention protocol.
+13. Preserve exact pause and resume positions.
+14. Never fabricate historical assessments.
 
 ## Automatic checkpoint triggers
 

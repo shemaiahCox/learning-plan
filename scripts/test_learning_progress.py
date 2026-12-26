@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import unittest
 
+import curriculum_activity as activity
 import generate_copilot_context as gcc
 import learning_progress as progress
 import test_copilot_context as fixtures
@@ -25,15 +26,18 @@ class LearningProgressTests(fixtures._PatchedRepoTest):
         self.assertEqual(data["current_subtopic_display"], "Next lesson not selected")
         self.assertIsNone(data["current_activity_title"])
         self.assertEqual(data["current_activity_display"], "None active")
-        self.assertEqual(data["last_completed_activity_title"], "Static Methods and Static Properties")
-        self.assertEqual(data["last_completed_activity_date"], "2026-12-23")
-        self.assertEqual(data["last_completed_activity_assessment"], "6/6 (Strong)")
+        latest = activity.last_completed()
+        lesson = json.loads((gcc.REPO_ROOT / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
+        self.assertIsNotNone(latest)
+        self.assertEqual(data["last_completed_activity_title"], latest["activity_title"])
+        self.assertEqual(data["last_completed_activity_date"], latest["completion_date"])
+        self.assertEqual(data["last_completed_activity_assessment"], activity.assessment_display(latest))
         self.assertEqual(data["current_concept"], "Not applicable")
         self.assertEqual(data["next_official_lesson_display"], "Next lesson not selected")
         self.assertEqual(data["pause_status"], "Not paused")
         self.assertEqual(data["last_pause_date_display"], "Not paused")
         self.assertEqual(data["outstanding_exercises_display"], "None recorded")
-        self.assertEqual(data["last_session_date"], "2026-12-23")
+        self.assertEqual(data["last_session_date"], lesson["last_session_date"])
         self.assertNotIn("1.6.3.7", data["next_learning_action"])
         self.assertIn("Do not invent a lesson ID or title", data["next_learning_action"])
         resume = data["resume_context"]
@@ -46,7 +50,7 @@ class LearningProgressTests(fixtures._PatchedRepoTest):
         self.assertIn("Continue my curriculum.", prompt)
         self.assertIn("Current learning activity: None active.", prompt)
         self.assertIn("Last completed numbered lesson: 1.6.3.6 Class Inheritance Using extends.", prompt)
-        self.assertIn("Last completed learning activity: Static Methods and Static Properties.", prompt)
+        self.assertIn(f"Last completed learning activity: {latest['activity_title']}.", prompt)
         self.assertIn("The previous activity is complete.", prompt)
         self.assertIn("There is no active pause.", prompt)
         self.assertIn("The next official lesson has not been selected.", prompt)
@@ -195,7 +199,11 @@ class LearningProgressTests(fixtures._PatchedRepoTest):
         self.assertEqual(prompt, payload["resume_prompt"])
         self.assertIn("The next official lesson has not been selected.", prompt)
         self.assertIn("Last completed numbered lesson: 1.6.3.6 Class Inheritance Using extends.", prompt)
-        self.assertIn("Last completed learning activity: Static Methods and Static Properties.", prompt)
+        latest = activity.last_completed(
+            json.loads((self.tmp / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8"))
+        )
+        self.assertIsNotNone(latest)
+        self.assertIn(f"Last completed learning activity: {latest['activity_title']}.", prompt)
         self.assertEqual(progress.check_generated_progress(), [])
 
     def test_resume_prompt_uses_selected_or_paused_topic_without_inventing_ids(self) -> None:
