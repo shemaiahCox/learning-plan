@@ -36,29 +36,29 @@ def _sha256(path: Path) -> str:
 class StoredVersusDerivedStateTests(unittest.TestCase):
     def test_stored_checkpoint_history_differs_from_derived_next_lesson(self) -> None:
         stored = json.loads((REPO / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
-        self.assertEqual(stored["next_lesson_id"], "1.6.3.8")
-        self.assertEqual(stored["next_lesson_title"], "Instance methods and public fields")
+        self.assertEqual(stored["next_lesson_id"], "1.6.3.9")
+        self.assertEqual(stored["next_lesson_title"], "Getters, setters, and private fields")
         self.assertEqual(stored["next_lesson_status"], "not_started")
-        self.assertEqual(stored["last_lesson_id"], "1.6.3.7")
+        self.assertEqual(stored["last_lesson_id"], "1.6.3.8")
         self.assertEqual(stored["last_lesson_status"], "completed")
 
         next_id, next_title, next_status = hierarchy.next_lesson_from_hierarchy(
             "1.6.3", last_lesson_status="completed"
         )
-        self.assertEqual(next_id, "1.6.3.8")
-        self.assertEqual(next_title, "Instance methods and public fields")
+        self.assertEqual(next_id, "1.6.3.9")
+        self.assertEqual(next_title, "Getters, setters, and private fields")
         self.assertEqual(next_status, "not_started")
 
         data = progress.build_progress()
-        self.assertEqual(data["next_lesson_id"], "1.6.3.8")
-        self.assertEqual(data["next_lesson_title"], "Instance methods and public fields")
+        self.assertEqual(data["next_lesson_id"], "1.6.3.9")
+        self.assertEqual(data["next_lesson_title"], "Getters, setters, and private fields")
         self.assertEqual(data["resume_context"]["lesson_status"], "not_started")
-        self.assertIn("1.6.3.8", data["resume_prompt"])
-        self.assertNotIn("1.6.3.7 Class declarations and constructors (in progress)", data["resume_prompt"])
+        self.assertIn("1.6.3.9", data["resume_prompt"])
+        self.assertNotIn("1.6.3.8 Instance methods and public fields (in progress)", data["resume_prompt"])
 
         compact = gcc.build_session_context()
-        self.assertIn('"next_lesson_id": "1.6.3.8"', compact)
-        self.assertIn("| **Next official lesson** | `1.6.3.8` Instance methods and public fields |", compact)
+        self.assertIn('"next_lesson_id": "1.6.3.9"', compact)
+        self.assertIn("| **Next official lesson** | `1.6.3.9` Getters, setters, and private fields |", compact)
         official = compact.split("## Official numbered subtopics", 1)[1].split("## Retention context", 1)[0]
         self.assertIn("Parent leaf status: incomplete.", official)
         self.assertNotIn("Parent leaf assessment pending", official)
@@ -71,19 +71,19 @@ class StoredVersusDerivedStateTests(unittest.TestCase):
 
 
 class LiveResumeAndHistoryTests(unittest.TestCase):
-    def test_normal_resume_selects_1638_without_restarting_1637(self) -> None:
+    def test_normal_resume_selects_1639_without_restarting_1638(self) -> None:
         data = progress.build_progress()
         self.assertEqual(data["current_module_id"], "1.6.3")
         self.assertFalse(data["leaf_complete"])
-        self.assertEqual(data["last_completed_subtopic_id"], "1.6.3.7")
-        self.assertEqual(data["next_lesson_id"], "1.6.3.8")
+        self.assertEqual(data["last_completed_subtopic_id"], "1.6.3.8")
+        self.assertEqual(data["next_lesson_id"], "1.6.3.9")
         self.assertEqual(data["status"], "Between subtopics")
         self.assertEqual(data["pause_status"], "Not paused")
         self.assertIsNone(data["current_activity_title"])
         prompt = data["resume_prompt"]
-        self.assertIn("Continue Module 1.6.3: Instance methods and public fields.", prompt)
-        self.assertIn("Last completed numbered lesson: 1.6.3.7 Class declarations and constructors.", prompt)
-        self.assertIn("Next official lesson: 1.6.3.8 Instance methods and public fields (not_started).", prompt)
+        self.assertIn("Continue Module 1.6.3: Getters, setters, and private fields.", prompt)
+        self.assertIn("Last completed numbered lesson: 1.6.3.8 Instance methods and public fields.", prompt)
+        self.assertIn("Next official lesson: 1.6.3.9 Getters, setters, and private fields (not_started).", prompt)
         self.assertNotIn("1.5.2.1", prompt)
         for reserved in prereq.RESERVED_HISTORICAL_IDS:
             self.assertNotIn(f"`{reserved}`", (REPO / "Curriculum-Master-Index.md").read_text(encoding="utf-8"))
@@ -95,13 +95,15 @@ class LiveResumeAndHistoryTests(unittest.TestCase):
         self.assertEqual(len(cr.parse_master_completed()), 10)
         self.assertIn("[x]    | `1.6.3.6` Class Inheritance Using extends", master)
         self.assertIn("[x]    | `1.6.3.7` Class declarations and constructors", master)
+        self.assertIn("[x]    | `1.6.3.8` Instance methods and public fields", master)
         self.assertIn("[ ]    | `1.6.3` Classes", master)
-        for topic_id in ("1.6.3.8", "1.6.3.9", "1.6.3.10", "1.6.3.11"):
+        for topic_id in ("1.6.3.9", "1.6.3.10", "1.6.3.11"):
             self.assertIn(f"[ ]    | `{topic_id}`", master)
         history = json.loads((REPO / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8"))
         self.assertEqual(len(history["activities"]), 3)
         retention = (REPO / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8")
         self.assertNotIn("`1.6.3.7`", retention)
+        self.assertNotIn("`1.6.3.8`", retention)
         self.assertNotIn("`1.6.3`", retention.split("## Tracker", 1)[1].split("## Due for review", 1)[0])
 
 
@@ -114,11 +116,11 @@ class IsolatedProgressionTests(fixtures._PatchedRepoTest):
     def _master(self) -> str:
         return (self.tmp / "Curriculum-Master-Index.md").read_text(encoding="utf-8")
 
-    def test_simulated_completion_unlocks_1639_and_keeps_parent_incomplete(self) -> None:
+    def test_simulated_completion_unlocks_16310_and_keeps_parent_incomplete(self) -> None:
         next_id, next_title, status = hierarchy.next_lesson_from_hierarchy(
             "1.6.3", last_lesson_status="completed"
         )
-        self.assertEqual((next_id, next_title, status), ("1.6.3.8", "Instance methods and public fields", "not_started"))
+        self.assertEqual((next_id, next_title, status), ("1.6.3.9", "Getters, setters, and private fields", "not_started"))
 
         retention_before = (self.tmp / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8")
         history_before = (self.tmp / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8")
@@ -127,8 +129,8 @@ class IsolatedProgressionTests(fixtures._PatchedRepoTest):
         payload = checkpoint_fixtures._checkpoint(
             "COMPLETION",
             lesson_progress=checkpoint_fixtures._lesson(
-                last_lesson_id="1.6.3.8",
-                last_lesson_title="Instance methods and public fields",
+                last_lesson_id="1.6.3.9",
+                last_lesson_title="Getters, setters, and private fields",
                 last_lesson_status="completed",
             ),
         )
@@ -136,28 +138,53 @@ class IsolatedProgressionTests(fixtures._PatchedRepoTest):
         self.assertEqual(checkpoint.cmd_checkpoint(self._write(payload)), 0)
 
         master = self._master()
-        self.assertIn("[x]    | `1.6.3.8` Instance methods and public fields", master)
-        self.assertIn("[ ]    | `1.6.3.9` Getters, setters, and private fields", master)
+        self.assertIn("[x]    | `1.6.3.9` Getters, setters, and private fields", master)
+        self.assertIn("[ ]    | `1.6.3.10` Static methods and static properties", master)
         self.assertIn("[ ]    | `1.6.3` Classes", master)
-        self.assertEqual(prereq.unmet_required("1.6.3.9"), [])
+        self.assertEqual(prereq.unmet_required("1.6.3.10"), [])
         next_id, next_title, status = hierarchy.next_lesson_from_hierarchy(
             "1.6.3", last_lesson_status="completed"
         )
-        self.assertEqual((next_id, next_title, status), ("1.6.3.9", "Getters, setters, and private fields", "not_started"))
+        self.assertEqual((next_id, next_title, status), ("1.6.3.10", "Static methods and static properties", "not_started"))
         self.assertEqual((self.tmp / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8"), retention_before)
         self.assertEqual((self.tmp / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8"), history_before)
         self.assertEqual((self.tmp / "CURRICULUM_REVIEW_LOG.md").read_text(encoding="utf-8"), log_before)
         self.assertNotIn("1.6.3", cr.parse_master_completed())
 
         stored = json.loads((self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
-        self.assertEqual(stored["last_lesson_id"], "1.6.3.8")
-        self.assertEqual(stored["next_lesson_id"], "1.6.3.9")
+        self.assertEqual(stored["last_lesson_id"], "1.6.3.9")
+        self.assertEqual(stored["next_lesson_id"], "1.6.3.10")
         compact = gcc.build_session_context()
-        self.assertIn("| [x] | `1.6.3.8` | Instance methods and public fields |", compact)
-        self.assertIn("| **Next official lesson** | `1.6.3.9` Getters, setters, and private fields |", compact)
+        self.assertIn("| [x] | `1.6.3.9` | Getters, setters, and private fields |", compact)
+        self.assertIn("| **Next official lesson** | `1.6.3.10` Static methods and static properties |", compact)
         self.assertIn("Parent leaf status: incomplete.", compact)
 
         pause_payload = checkpoint_fixtures._checkpoint(
+            "PAUSE",
+            lesson_progress=checkpoint_fixtures._lesson(
+                last_lesson_id="1.6.3.10",
+                last_lesson_title="Static methods and static properties",
+                last_lesson_status="in_progress",
+            ),
+            pause_context=checkpoint_fixtures._pause(
+                lesson_id="1.6.3.10",
+                lesson_title="Static methods and static properties",
+                next_teaching_action="Resume the unfinished static-method exercise.",
+            ),
+        )
+        self.assertEqual(checkpoint.cmd_checkpoint(self._write(pause_payload)), 0)
+        pause = json.loads((self.tmp / "CURRICULUM_PAUSE_STATE.json").read_text(encoding="utf-8"))
+        self.assertTrue(pause["paused"])
+        self.assertEqual(pause["lesson_id"], "1.6.3.10")
+        resumed = gcc.build_session_context()
+        self.assertIn("Paused at `1.6.3.10` Static methods and static properties", resumed)
+        self.assertIn("Resume the unfinished static-method exercise.", resumed)
+        live_pause = json.loads((REPO / "CURRICULUM_PAUSE_STATE.json").read_text(encoding="utf-8"))
+        self.assertFalse(live_pause["paused"])
+        self.assertEqual(live_pause["lesson_id"], "1.6.3.8")
+
+    def test_pause_resume_from_current_classes_position(self) -> None:
+        payload = checkpoint_fixtures._checkpoint(
             "PAUSE",
             lesson_progress=checkpoint_fixtures._lesson(
                 last_lesson_id="1.6.3.9",
@@ -170,38 +197,13 @@ class IsolatedProgressionTests(fixtures._PatchedRepoTest):
                 next_teaching_action="Resume the unfinished getter exercise.",
             ),
         )
-        self.assertEqual(checkpoint.cmd_checkpoint(self._write(pause_payload)), 0)
-        pause = json.loads((self.tmp / "CURRICULUM_PAUSE_STATE.json").read_text(encoding="utf-8"))
-        self.assertTrue(pause["paused"])
-        self.assertEqual(pause["lesson_id"], "1.6.3.9")
-        resumed = gcc.build_session_context()
-        self.assertIn("Paused at `1.6.3.9` Getters, setters, and private fields", resumed)
-        self.assertIn("Resume the unfinished getter exercise.", resumed)
-        live_pause = json.loads((REPO / "CURRICULUM_PAUSE_STATE.json").read_text(encoding="utf-8"))
-        self.assertFalse(live_pause["paused"])
-        self.assertEqual(live_pause["lesson_id"], "1.6.3.7")
-
-    def test_pause_resume_from_current_classes_position(self) -> None:
-        payload = checkpoint_fixtures._checkpoint(
-            "PAUSE",
-            lesson_progress=checkpoint_fixtures._lesson(
-                last_lesson_id="1.6.3.8",
-                last_lesson_title="Instance methods and public fields",
-                last_lesson_status="in_progress",
-            ),
-            pause_context=checkpoint_fixtures._pause(
-                lesson_id="1.6.3.8",
-                lesson_title="Instance methods and public fields",
-                next_teaching_action="Resume the unfinished instance-method exercise.",
-            ),
-        )
         self.assertEqual(checkpoint.cmd_checkpoint(self._write(payload)), 0)
         compact = gcc.build_session_context()
-        self.assertIn("Paused at `1.6.3.8` Instance methods and public fields", compact)
-        self.assertIn("[ ]    | `1.6.3.8`", self._master())
+        self.assertIn("Paused at `1.6.3.9` Getters, setters, and private fields", compact)
+        self.assertIn("[ ]    | `1.6.3.9`", self._master())
         prompt = (self.tmp / "RESUME_PROMPT.md").read_text(encoding="utf-8")
-        self.assertIn("Instance methods and public fields", prompt)
-        self.assertNotIn("1.6.3.9", prompt.split("Exact stopping point:", 1)[0])
+        self.assertIn("Getters, setters, and private fields", prompt)
+        self.assertNotIn("1.6.3.10", prompt.split("Exact stopping point:", 1)[0])
 
     def test_blocked_required_prerequisite_does_not_skip_ahead(self) -> None:
         master_path = self.tmp / "Curriculum-Master-Index.md"
@@ -209,6 +211,11 @@ class IsolatedProgressionTests(fixtures._PatchedRepoTest):
         master = master.replace(
             "| [x]    | `1.6.3.7` Class declarations and constructors |",
             "| [ ]    | `1.6.3.7` Class declarations and constructors |",
+            1,
+        )
+        master = master.replace(
+            "| [x]    | `1.6.3.8` Instance methods and public fields |",
+            "| [ ]    | `1.6.3.8` Instance methods and public fields |",
             1,
         )
         master_path.write_text(master.replace("| [x]    | `1.6.2`", "| [ ]    | `1.6.2`", 1), encoding="utf-8")
@@ -251,17 +258,17 @@ class IsolatedProgressionTests(fixtures._PatchedRepoTest):
 
     def test_recommended_and_preview_do_not_block_resume(self) -> None:
         spec = prereq.load_spec()
-        spec["lessons"]["1.6.3.8"]["recommended"] = ["6.2"]
-        spec["lessons"]["1.6.3.8"]["preview"] = ["5.8"]
-        self.assertEqual(prereq.unmet_required("1.6.3.8", spec), [])
-        self.assertTrue(prereq.required_satisfied("1.6.3.8", spec))
+        spec["lessons"]["1.6.3.9"]["recommended"] = ["6.2"]
+        spec["lessons"]["1.6.3.9"]["preview"] = ["5.8"]
+        self.assertEqual(prereq.unmet_required("1.6.3.9", spec), [])
+        self.assertTrue(prereq.required_satisfied("1.6.3.9", spec))
         next_id, _title, status = hierarchy.next_lesson_from_hierarchy(
             "1.6.3", last_lesson_status="completed"
         )
-        self.assertEqual(next_id, "1.6.3.8")
+        self.assertEqual(next_id, "1.6.3.9")
         self.assertEqual(status, "not_started")
         data = progress.build_progress()
-        self.assertEqual(data["next_lesson_id"], "1.6.3.8")
+        self.assertEqual(data["next_lesson_id"], "1.6.3.9")
 
 
 class OptionBCompatibilityTests(unittest.TestCase):

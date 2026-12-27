@@ -72,17 +72,18 @@ class HierarchyFoundationTests(unittest.TestCase):
 
     def test_historical_lesson_ids_remain_unchanged(self) -> None:
         lesson = json.loads((REPO / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
-        self.assertEqual(lesson["last_lesson_id"], "1.6.3.7")
-        self.assertEqual(lesson["last_lesson_title"], "Class declarations and constructors")
+        self.assertEqual(lesson["last_lesson_id"], "1.6.3.8")
+        self.assertEqual(lesson["last_lesson_title"], "Instance methods and public fields")
         self.assertEqual(lesson["current_module_id"], "1.6.3")
-        self.assertEqual(lesson["next_lesson_id"], "1.6.3.8")
+        self.assertEqual(lesson["next_lesson_id"], "1.6.3.9")
         self.assertEqual(lesson["next_lesson_status"], "not_started")
         master = (REPO / "Curriculum-Master-Index.md").read_text(encoding="utf-8")
         self.assertIn("`1.6.3.6` Class Inheritance Using extends", master)
         self.assertNotIn("`1.6.3.1`", master)
         self.assertIn("`1.6.3.7` Class declarations and constructors", master)
         self.assertIn("[x]    | `1.6.3.7`", master)
-        self.assertIn("[ ]    | `1.6.3.8`", master)
+        self.assertIn("[x]    | `1.6.3.8`", master)
+        self.assertIn("[ ]    | `1.6.3.9`", master)
 
     def test_next_incomplete_official_subtopic_is_identified(self) -> None:
         sample = """
@@ -108,8 +109,8 @@ class HierarchyFoundationTests(unittest.TestCase):
         next_id, next_title, status = hierarchy.next_lesson_from_hierarchy(
             "1.6.3", last_lesson_status="completed"
         )
-        self.assertEqual(next_id, "1.6.3.8")
-        self.assertEqual(next_title, "Instance methods and public fields")
+        self.assertEqual(next_id, "1.6.3.9")
+        self.assertEqual(next_title, "Getters, setters, and private fields")
         self.assertEqual(status, "not_started")
         self.assertIsNone(hierarchy.parent_pending_message("1.6.3"))
 
@@ -146,7 +147,7 @@ class HierarchyFoundationTests(unittest.TestCase):
             "1.6.3",
             evidence="Demonstrated class understanding.",
         )
-        self.assertTrue(any("1.6.3.8" in err for err in ready))
+        self.assertTrue(any("1.6.3.9" in err for err in ready))
 
 
 class HierarchyWorkflowTests(unittest.TestCase):
@@ -343,10 +344,10 @@ class HierarchyCheckpointTests(unittest.TestCase):
 
     def test_historical_completion_records_remain_unchanged(self) -> None:
         lesson = json.loads((self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
-        self.assertEqual(lesson["last_lesson_id"], "1.6.3.7")
-        self.assertEqual(lesson["last_lesson_title"], "Class declarations and constructors")
+        self.assertEqual(lesson["last_lesson_id"], "1.6.3.8")
+        self.assertEqual(lesson["last_lesson_title"], "Instance methods and public fields")
         self.assertEqual(lesson["last_lesson_status"], "completed")
-        self.assertEqual(lesson["next_lesson_id"], "1.6.3.8")
+        self.assertEqual(lesson["next_lesson_id"], "1.6.3.9")
         master = (self.tmp / "Curriculum-Master-Index.md").read_text(encoding="utf-8")
         self.assertIn("[x]    | `1.6.2` Constructors", master)
         self.assertIn("[ ]    | `1.6.3` Classes", master)

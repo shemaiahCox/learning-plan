@@ -4,16 +4,16 @@
   "paused_at": null,
   "module_id": "1.6.3",
   "module_title": "Classes",
-  "lesson_id": "1.6.3.7",
-  "lesson_title": "Class declarations and constructors",
+  "lesson_id": "1.6.3.8",
+  "lesson_title": "Instance methods and public fields",
   "lesson_status": "completed",
-  "last_completed_lesson_id": "1.6.3.7",
-  "last_completed_lesson_title": "Class declarations and constructors",
+  "last_completed_lesson_id": "1.6.3.8",
+  "last_completed_lesson_title": "Instance methods and public fields",
   "concepts_covered": [],
   "completed_exercises": [],
   "unanswered_exercises": [],
   "misconceptions": [],
   "next_teaching_action": null,
   "assessment_evidence": [],
-  "last_session_date": "2026-12-26"
+  "last_session_date": "2026-12-27"
 }

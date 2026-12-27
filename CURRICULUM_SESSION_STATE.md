@@ -5,7 +5,7 @@
 Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md).
 
 **Retention protocol version:** Option B v2  
-**Generated at:** 2026-12-27 18:31:07 UTC
+**Generated at:** 2026-12-27 19:08:19 UTC
 
 ---
 
@@ -28,10 +28,10 @@ Generated from `CURRICULUM_LESSON_STATE.json`. Lesson position is separate from 
 | --- | --- |
 | **Current Master Index module** | `1.6.3` Classes |
 | **Parent module complete** | no |
-| **Last completed lesson** | `1.6.3.7` Class declarations and constructors |
+| **Last completed lesson** | `1.6.3.8` Instance methods and public fields |
 | **Last lesson status** | completed |
-| **Next lesson** | `1.6.3.8` Instance methods and public fields (not_started) |
-| **Last learning session** | 2026-12-26 |
+| **Next lesson** | `1.6.3.9` Getters, setters, and private fields (not_started) |
+| **Last learning session** | 2026-12-27 |
 
 ---
 
@@ -47,7 +47,7 @@ Parent leaf status: incomplete.
 | :---: | --- | --- |
 | [x] | `1.6.3.6` | Class Inheritance Using extends |
 | [x] | `1.6.3.7` | Class declarations and constructors |
-| [ ] | `1.6.3.8` | Instance methods and public fields |
+| [x] | `1.6.3.8` | Instance methods and public fields |
 | [ ] | `1.6.3.9` | Getters, setters, and private fields |
 | [ ] | `1.6.3.10` | Static methods and static properties |
 | [ ] | `1.6.3.11` | Method overriding and super |
@@ -68,9 +68,9 @@ Generated from `CURRICULUM_PAUSE_STATE.json`. This is the authoritative pause re
 | **Checkpoint type** | — |
 | **Paused at** | — |
 | **Module** | `1.6.3` |
-| **Lesson** | `1.6.3.7` Class declarations and constructors (completed) |
-| **Last completed subtopic** | `1.6.3.7` Class declarations and constructors |
-| **Last session date** | 2026-12-26 |
+| **Lesson** | `1.6.3.8` Instance methods and public fields (completed) |
+| **Last completed subtopic** | `1.6.3.8` Instance methods and public fields |
+| **Last session date** | 2026-12-27 |
 | **Next teaching action** | none recorded |
 
 ### Concepts already covered

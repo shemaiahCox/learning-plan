@@ -65,7 +65,7 @@ Update whenever you tick a topic (so you or an AI can resume exactly here).
 | [ ]    | `1.6.3` Classes                  | —                                                                    | —       |
 | [x]    | `1.6.3.6` Class Inheritance Using extends | Class inheritance uses `extends`.                             | —       |
 | [x]    | `1.6.3.7` Class declarations and constructors | Class declarations use constructors to set independent instance properties. | —       |
-| [ ]    | `1.6.3.8` Instance methods and public fields | —                                                                | —       |
+| [x]    | `1.6.3.8` Instance methods and public fields | Instance methods are shared on the prototype; public fields belong to each instance. | —       |
 | [ ]    | `1.6.3.9` Getters, setters, and private fields | —                                                              | —       |
 | [ ]    | `1.6.3.10` Static methods and static properties | —                                                             | —       |
 | [ ]    | `1.6.3.11` Method overriding and super | —                                                                  | —       |

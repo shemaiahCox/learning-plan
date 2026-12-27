@@ -9,27 +9,27 @@ This summary is generated from the Master Index, lesson state, pause state, and 
 | Field | Value |
 | --- | --- |
 | **Current module** | `1.6.3` Classes |
-| **Current subtopic** | `1.6.3.8` Instance methods and public fields |
+| **Current subtopic** | `1.6.3.9` Getters, setters, and private fields |
 | **Current learning activity** | None active |
 | **Last completed learning activity** | Getters, Setters and Private Fields |
 | **Last completed activity date** | 2026-12-26 |
 | **Last completed activity assessment** | 6/6 (Strong) |
 | **Current concept** | Not applicable |
-| **Next official lesson** | `1.6.3.8` Instance methods and public fields |
-| **Last completed numbered lesson** | `1.6.3.7` Class declarations and constructors |
-| **Last completed subtopic** | `1.6.3.7` Class declarations and constructors |
+| **Next official lesson** | `1.6.3.9` Getters, setters, and private fields |
+| **Last completed numbered lesson** | `1.6.3.8` Instance methods and public fields |
+| **Last completed subtopic** | `1.6.3.8` Instance methods and public fields |
 | **Pause status** | Not paused |
 | **Last completed Master Index leaf** | `1.6.2` Constructors |
 | **Parent leaf** | Not complete |
-| **Official subtopics** | `1.6.3.6` Class Inheritance Using extends (complete); `1.6.3.7` Class declarations and constructors (complete); `1.6.3.8` Instance methods and public fields (incomplete); `1.6.3.9` Getters, setters, and private fields (incomplete); `1.6.3.10` Static methods and static properties (incomplete); `1.6.3.11` Method overriding and super (incomplete) |
+| **Official subtopics** | `1.6.3.6` Class Inheritance Using extends (complete); `1.6.3.7` Class declarations and constructors (complete); `1.6.3.8` Instance methods and public fields (complete); `1.6.3.9` Getters, setters, and private fields (incomplete); `1.6.3.10` Static methods and static properties (incomplete); `1.6.3.11` Method overriding and super (incomplete) |
 | **Current learning status** | Between subtopics |
-| **Exact stopping point** | Stopped after `1.6.3.7` Class declarations and constructors (completed) on 2026-12-26. Next subtopic: `1.6.3.8` Instance methods and public fields. |
+| **Exact stopping point** | Stopped after `1.6.3.8` Instance methods and public fields (completed) on 2026-12-27. Next subtopic: `1.6.3.9` Getters, setters, and private fields. |
 | **Last pause date** | Not paused |
 | **Concepts already covered** | No detailed lesson notes recorded |
 | **Outstanding exercises** | None recorded |
 | **Misconceptions requiring reinforcement** | None recorded |
-| **Next learning action** | Resume `1.6.3.8` Instance methods and public fields. |
-| **Last recorded session date** | 2026-12-26 |
+| **Next learning action** | Resume `1.6.3.9` Getters, setters, and private fields. |
+| **Last recorded session date** | 2026-12-27 |
 
 ## Recently completed learning activities
 

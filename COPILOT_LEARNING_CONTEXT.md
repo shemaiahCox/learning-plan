@@ -4,8 +4,8 @@
 > This file is the full audit snapshot for Microsoft 365 Copilot. Authoritative sources remain the Master Index, lesson continuation state, retention tracker, and review log.
 > Everyday paste: `COPILOT_SESSION_CONTEXT.md`.
 
-**Generated at:** 2026-12-27 18:31:07 UTC  
-**Source fingerprint:** `32277f29affbc2248acd0d0ba94b3e0f19b9090b1d218b555788842aa0529d5f`  
+**Generated at:** 2026-12-27 19:08:19 UTC  
+**Source fingerprint:** `00a376f5927e725ef7ef2e7abcdcd536867a2cd2eb82fab68a46811f6127ef1f`  
 **Retention protocol version:** Option B v2
 
 ### Source files
@@ -129,15 +129,15 @@ Generated from `CURRICULUM_LESSON_STATE.json`. Lesson position is separate from 
 | --- | --- |
 | **Current Master Index module** | `1.6.3` Classes |
 | **Parent module complete** | no |
-| **Last completed lesson** | `1.6.3.7` Class declarations and constructors |
+| **Last completed lesson** | `1.6.3.8` Instance methods and public fields |
 | **Last lesson status** | completed |
-| **Next lesson** | `1.6.3.8` Instance methods and public fields (not_started) |
-| **Last learning session** | 2026-12-26 |
+| **Next lesson** | `1.6.3.9` Getters, setters, and private fields (not_started) |
+| **Last learning session** | 2026-12-27 |
 | **Current learning activity** | None active |
 | **Last completed learning activity** | Getters, Setters and Private Fields |
 | **Last completed activity assessment** | 6/6 (Strong) |
 | **Current concept** | Not applicable |
-| **Next official lesson** | `1.6.3.8` Instance methods and public fields |
+| **Next official lesson** | `1.6.3.9` Getters, setters, and private fields |
 | **Pause status** | Not paused |
 
 ---
@@ -154,7 +154,7 @@ Parent leaf status: incomplete.
 | :---: | --- | --- |
 | [x] | `1.6.3.6` | Class Inheritance Using extends |
 | [x] | `1.6.3.7` | Class declarations and constructors |
-| [ ] | `1.6.3.8` | Instance methods and public fields |
+| [x] | `1.6.3.8` | Instance methods and public fields |
 | [ ] | `1.6.3.9` | Getters, setters, and private fields |
 | [ ] | `1.6.3.10` | Static methods and static properties |
 | [ ] | `1.6.3.11` | Method overriding and super |
@@ -175,9 +175,9 @@ Generated from `CURRICULUM_PAUSE_STATE.json`. This is the authoritative pause re
 | **Checkpoint type** | — |
 | **Paused at** | — |
 | **Module** | `1.6.3` |
-| **Lesson** | `1.6.3.7` Class declarations and constructors (completed) |
-| **Last completed subtopic** | `1.6.3.7` Class declarations and constructors |
-| **Last session date** | 2026-12-26 |
+| **Lesson** | `1.6.3.8` Instance methods and public fields (completed) |
+| **Last completed subtopic** | `1.6.3.8` Instance methods and public fields |
+| **Last session date** | 2026-12-27 |
 | **Next teaching action** | none recorded |
 
 ### Concepts already covered
@@ -253,7 +253,7 @@ Master Index leaves are the completion and retention units. Official numbered su
 | [ ] | `1.6.3` | Classes | `1.6` | yes | — |
 | [x] | `1.6.3.6` | Class Inheritance Using extends | `1.6.3` | no | Class inheritance uses `extends`. |
 | [x] | `1.6.3.7` | Class declarations and constructors | `1.6.3` | no | Class declarations use constructors to set independent instance properties. |
-| [ ] | `1.6.3.8` | Instance methods and public fields | `1.6.3` | no | — |
+| [x] | `1.6.3.8` | Instance methods and public fields | `1.6.3` | no | Instance methods are shared on the prototype; public fields belong to each instance. |
 | [ ] | `1.6.3.9` | Getters, setters, and private fields | `1.6.3` | no | — |
 | [ ] | `1.6.3.10` | Static methods and static properties | `1.6.3` | no | — |
 | [ ] | `1.6.3.11` | Method overriding and super | `1.6.3` | no | — |
@@ -820,7 +820,7 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   "assessments": [
     {
       "topic_id": "1.1",
-      "reviewed_at": "2026-12-26",
+      "reviewed_at": "2026-12-27",
       "recall": 2,
       "technical_reasoning": 1,
       "practical_application": 2,
@@ -830,13 +830,13 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   ],
   "lesson_progress": {
     "module_id": "1.6.3",
-    "last_lesson_id": "1.6.3.7",
-    "last_lesson_title": "Class declarations and constructors",
+    "last_lesson_id": "1.6.3.8",
+    "last_lesson_title": "Instance methods and public fields",
     "last_lesson_status": "completed",
     "next_lesson_id": null,
     "next_lesson_title": null,
     "next_lesson_status": "not_determined",
-    "last_session_date": "2026-12-26"
+    "last_session_date": "2026-12-27"
   }
 }
 ```
@@ -855,18 +855,18 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   "assessments": [],
   "lesson_progress": {
     "module_id": "1.6.3",
-    "last_lesson_id": "1.6.3.7",
-    "last_lesson_title": "Class declarations and constructors",
+    "last_lesson_id": "1.6.3.8",
+    "last_lesson_title": "Instance methods and public fields",
     "last_lesson_status": "completed",
     "next_lesson_id": null,
     "next_lesson_title": null,
     "next_lesson_status": "not_determined",
-    "last_session_date": "2026-12-26"
+    "last_session_date": "2026-12-27"
   },
   "activity_completion": {
     "activity_title": "Illustrative unnumbered activity",
     "parent_module_id": "1.6.3",
-    "completion_date": "2026-12-26",
+    "completion_date": "2026-12-27",
     "completion_status": "completed",
     "concepts_covered": [
       "Illustrative concept demonstrated"
@@ -897,18 +897,18 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   "assessments": [],
   "lesson_progress": {
     "module_id": "1.6.3",
-    "last_lesson_id": "1.6.3.7",
-    "last_lesson_title": "Class declarations and constructors",
+    "last_lesson_id": "1.6.3.8",
+    "last_lesson_title": "Instance methods and public fields",
     "last_lesson_status": "in_progress",
     "next_lesson_id": null,
     "next_lesson_title": null,
     "next_lesson_status": "not_determined",
-    "last_session_date": "2026-12-26"
+    "last_session_date": "2026-12-27"
   },
   "pause_context": {
     "module_id": "1.6.3",
-    "lesson_id": "1.6.3.7",
-    "lesson_title": "Class declarations and constructors",
+    "lesson_id": "1.6.3.8",
+    "lesson_title": "Instance methods and public fields",
     "lesson_status": "in_progress",
     "concepts_covered": [
       "Illustrative concept actually taught"
@@ -926,7 +926,7 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
     "assessment_evidence": [
       "Illustrative observed answer"
     ],
-    "last_session_date": "2026-12-26"
+    "last_session_date": "2026-12-27"
   }
 }
 ```
@@ -945,13 +945,13 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   "assessments": [],
   "lesson_progress": {
     "module_id": "1.6.3",
-    "last_lesson_id": "1.6.3.7",
-    "last_lesson_title": "Class declarations and constructors",
+    "last_lesson_id": "1.6.3.8",
+    "last_lesson_title": "Instance methods and public fields",
     "last_lesson_status": "completed",
     "next_lesson_id": null,
     "next_lesson_title": null,
     "next_lesson_status": "not_determined",
-    "last_session_date": "2026-12-26"
+    "last_session_date": "2026-12-27"
   },
   "pause_context": {
     "module_id": "1.6.3",
@@ -974,7 +974,7 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
     "assessment_evidence": [
       "Illustrative observed answer"
     ],
-    "last_session_date": "2026-12-26"
+    "last_session_date": "2026-12-27"
   }
 }
 ```
@@ -993,18 +993,18 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   "assessments": [],
   "lesson_progress": {
     "module_id": "1.6.3",
-    "last_lesson_id": "1.6.3.7",
-    "last_lesson_title": "Class declarations and constructors",
+    "last_lesson_id": "1.6.3.8",
+    "last_lesson_title": "Instance methods and public fields",
     "last_lesson_status": "in_progress",
     "next_lesson_id": null,
     "next_lesson_title": null,
     "next_lesson_status": "not_determined",
-    "last_session_date": "2026-12-26"
+    "last_session_date": "2026-12-27"
   },
   "pause_context": {
     "module_id": "1.6.3",
-    "lesson_id": "1.6.3.7",
-    "lesson_title": "Class declarations and constructors",
+    "lesson_id": "1.6.3.8",
+    "lesson_title": "Instance methods and public fields",
     "lesson_status": "in_progress",
     "concepts_covered": [
       "Illustrative concept actually taught"
@@ -1022,7 +1022,7 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
     "assessment_evidence": [
       "Illustrative observed answer"
     ],
-    "last_session_date": "2026-12-26"
+    "last_session_date": "2026-12-27"
   }
 }
 ```
