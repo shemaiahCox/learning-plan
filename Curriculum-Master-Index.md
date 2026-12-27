@@ -64,7 +64,7 @@ Update whenever you tick a topic (so you or an AI can resume exactly here).
 | [x]    | `1.6.2` Constructors             | `new` runs a constructor, which sets up the instance and its prototype. | —       |
 | [ ]    | `1.6.3` Classes                  | —                                                                    | —       |
 | [x]    | `1.6.3.6` Class Inheritance Using extends | Class inheritance uses `extends`.                             | —       |
-| [ ]    | `1.6.3.7` Class declarations and constructors | —                                                               | —       |
+| [x]    | `1.6.3.7` Class declarations and constructors | Class declarations use constructors to set independent instance properties. | —       |
 | [ ]    | `1.6.3.8` Instance methods and public fields | —                                                                | —       |
 | [ ]    | `1.6.3.9` Getters, setters, and private fields | —                                                              | —       |
 | [ ]    | `1.6.3.10` Static methods and static properties | —                                                             | —       |

@@ -124,7 +124,7 @@ class HierarchyAndPositionTests(unittest.TestCase):
         self.assertIsNotNone(latest)
         self.assertIn(f"**Last completed learning activity** | {latest['activity_title']}", text)
         self.assertIn("**Current concept** | Not applicable", text)
-        self.assertIn("**Next official lesson** | `1.6.3.7` Class declarations and constructors", text)
+        self.assertIn("**Next official lesson** | `1.6.3.8` Instance methods and public fields", text)
         self.assertIn("**Pause status** | Not paused", text)
         self.assertIn("## Option B v2: Checkpoint JSON Schema and Validation Rules", text)
         self.assertIn("`1.6.3.7` Class declarations and constructors", text)
@@ -614,8 +614,8 @@ class LessonCommandTests(_PatchedRepoTest):
         payload_path.write_text(
             json.dumps(
                 _lesson_payload(
-                    next_lesson_id="1.6.3.7",
-                    next_lesson_title="Class declarations and constructors",
+                    next_lesson_id="1.6.3.8",
+                    next_lesson_title="Instance methods and public fields",
                     next_lesson_status="not_started",
                 )
             ),
@@ -636,11 +636,11 @@ class LessonCommandTests(_PatchedRepoTest):
         stored = json.loads((self.tmp / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
         self.assertEqual(stored["current_module_id"], "1.6.3")
         self.assertEqual(stored["current_module_title"], "Classes")
-        self.assertEqual(stored["next_lesson_id"], "1.6.3.7")
-        self.assertEqual(stored["next_lesson_title"], "Class declarations and constructors")
+        self.assertEqual(stored["next_lesson_id"], "1.6.3.8")
+        self.assertEqual(stored["next_lesson_title"], "Instance methods and public fields")
         self.assertNotIn("1.6.3", cr.parse_master_completed())
         generated = (self.tmp / "COPILOT_LEARNING_CONTEXT.md").read_text(encoding="utf-8")
-        self.assertIn("`1.6.3.7` Class declarations and constructors (not_started)", generated)
+        self.assertIn("`1.6.3.8` Instance methods and public fields (not_started)", generated)
         self.assertIn("**Parent module complete** | no", generated)
 
 

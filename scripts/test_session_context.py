@@ -62,12 +62,12 @@ class CompactContextLiveTests(unittest.TestCase):
         record = _lesson_record(self.compact)
         self.assertEqual(record, self.lesson)
         self.assertEqual(record["current_module_id"], "1.6.3")
-        self.assertEqual(record["last_lesson_id"], "1.6.3.6")
-        self.assertEqual(record["last_lesson_title"], "Class Inheritance Using extends")
+        self.assertEqual(record["last_lesson_id"], "1.6.3.7")
+        self.assertEqual(record["last_lesson_title"], "Class declarations and constructors")
         self.assertEqual(record["last_lesson_status"], "completed")
-        self.assertIsNone(record["next_lesson_id"])
-        self.assertIsNone(record["next_lesson_title"])
-        self.assertEqual(record["next_lesson_status"], "not_determined")
+        self.assertEqual(record["next_lesson_id"], "1.6.3.8")
+        self.assertEqual(record["next_lesson_title"], "Instance methods and public fields")
+        self.assertEqual(record["next_lesson_status"], "not_started")
         self.assertEqual(record["last_session_date"], self.lesson["last_session_date"])
         self.assertIn("**Parent module complete:** no", self.compact)
         source = (REPO / "scripts" / "generate_copilot_context.py").read_text(encoding="utf-8")
@@ -170,14 +170,14 @@ class CompactContextLiveTests(unittest.TestCase):
             "After each subtopic, emit a JSON checkpoint automatically.",
             "### Pause and resume",
             "### Subtopic completion",
-            "| **Current subtopic** | `1.6.3.7` Class declarations and constructors |",
+            "| **Current subtopic** | `1.6.3.8` Instance methods and public fields |",
             "| **Current learning activity** | None active |",
             "| **Last completed learning activity** |",
             "| **Last completed activity assessment** | 6/6 (Strong) |",
             "| **Current concept** | Not applicable |",
-            "| **Next official lesson** | `1.6.3.7` Class declarations and constructors |",
+            "| **Next official lesson** | `1.6.3.8` Instance methods and public fields |",
             "| **Last pause date** | Not paused |",
-            "| **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |",
+            "| **Last completed subtopic** | `1.6.3.7` Class declarations and constructors |",
             "| **Exact stop point** |",
             "| **Outstanding exercises** | None recorded |",
             "| **Concepts already covered** |",
@@ -219,10 +219,10 @@ class CompactContextLiveTests(unittest.TestCase):
         for token in required:
             self.assertIn(token, self.compact)
         self.assertNotIn("See CURRICULUM_TUTOR_PROTOCOL.md for the teaching rules", self.compact)
-        self.assertIn("| **Next official lesson** | `1.6.3.7` Class declarations and constructors |", self.compact)
+        self.assertIn("| **Next official lesson** | `1.6.3.8` Instance methods and public fields |", self.compact)
         action = self.compact.split("| **Next learning action** |", 1)[1].split("|", 1)[0]
-        self.assertIn("1.6.3.7", action)
-        self.assertIn("Class declarations and constructors", action)
+        self.assertIn("1.6.3.8", action)
+        self.assertIn("Instance methods and public fields", action)
         history = json.loads((REPO / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8"))
         latest = activity.last_completed(history)
         self.assertIsNotNone(latest)

@@ -3,8 +3,8 @@
 > **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.
 > Preferred paste for a new Microsoft 365 Copilot conversation. The full audit snapshot remains `COPILOT_LEARNING_CONTEXT.md`.
 
-**Generated at:** 2026-12-26 21:48:59 UTC  
-**Source fingerprint:** `5c7e6e7c1fd2404bbd35b3f912155b6991bd68aad46cd9954da21f6924bf0c55`  
+**Generated at:** 2026-12-27 18:31:07 UTC  
+**Source fingerprint:** `32277f29affbc2248acd0d0ba94b3e0f19b9090b1d218b555788842aa0529d5f`  
 **Retention protocol version:** Option B v2
 
 ---
@@ -135,29 +135,29 @@ Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, `CURR
 | **Current Master Index leaf** | `1.6.3` Classes |
 | **Leaf completion** | not complete |
 | **Parent completion status** | not complete |
-| **Current subtopic** | `1.6.3.7` Class declarations and constructors |
+| **Current subtopic** | `1.6.3.8` Instance methods and public fields |
 | **Current in-progress subtopic** | None active |
 | **Current learning activity** | None active |
-| **Last completed numbered lesson** | `1.6.3.6` Class Inheritance Using extends |
+| **Last completed numbered lesson** | `1.6.3.7` Class declarations and constructors |
 | **Last completed learning activity** | Getters, Setters and Private Fields |
 | **Last completed activity assessment** | 6/6 (Strong) |
 | **Concepts recently demonstrated** | Getter syntax and property-style access; Setter syntax and validation; Private class fields using #; Backing properties and direct property access; Avoiding recursive setter invocation |
 | **Current concept** | Not applicable |
-| **Next official lesson** | `1.6.3.7` Class declarations and constructors |
-| **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
+| **Next official lesson** | `1.6.3.8` Instance methods and public fields |
+| **Last completed subtopic** | `1.6.3.7` Class declarations and constructors |
 | **Pause status** | Not paused |
 | **Last completed leaf** | `1.6.2` Constructors |
 | **Completed leaves** | 10 |
-| **Exact stop point** | Stopped after `1.6.3.6` Class Inheritance Using extends (completed) on 2026-12-26. Next subtopic: `1.6.3.7` Class declarations and constructors. |
+| **Exact stop point** | Stopped after `1.6.3.7` Class declarations and constructors (completed) on 2026-12-26. Next subtopic: `1.6.3.8` Instance methods and public fields. |
 | **Last pause date** | Not paused |
 | **Last recorded session date** | 2026-12-26 |
 | **Outstanding exercises** | None recorded |
 | **Concepts already covered** | No detailed lesson notes recorded |
 | **Exercises already completed** | None recorded |
 | **Misconceptions requiring reinforcement** | None recorded |
-| **Exact pause/resume position** | No active pause. Last recorded lesson `1.6.3.6` Class Inheritance Using extends (completed). |
-| **Next teaching action** | Resume `1.6.3.7` Class declarations and constructors (not_started). |
-| **Next learning action** | Resume `1.6.3.7` Class declarations and constructors (not_started). |
+| **Exact pause/resume position** | No active pause. Last recorded lesson `1.6.3.7` Class declarations and constructors (completed). |
+| **Next teaching action** | Resume `1.6.3.8` Instance methods and public fields (not_started). |
+| **Next learning action** | Resume `1.6.3.8` Instance methods and public fields (not_started). |
 
 ### Relevant prerequisites
 
@@ -177,12 +177,12 @@ Stored record from `CURRICULUM_LESSON_STATE.json`. Do not invent a next lesson. 
 {
   "current_module_id": "1.6.3",
   "current_module_title": "Classes",
-  "last_lesson_id": "1.6.3.6",
-  "last_lesson_title": "Class Inheritance Using extends",
+  "last_lesson_id": "1.6.3.7",
+  "last_lesson_title": "Class declarations and constructors",
   "last_lesson_status": "completed",
-  "next_lesson_id": null,
-  "next_lesson_title": null,
-  "next_lesson_status": "not_determined",
+  "next_lesson_id": "1.6.3.8",
+  "next_lesson_title": "Instance methods and public fields",
+  "next_lesson_status": "not_started",
   "last_session_date": "2026-12-26"
 }
 ```
@@ -201,8 +201,8 @@ Generated from `CURRICULUM_PAUSE_STATE.json`. This is the authoritative pause re
 | **Checkpoint type** | — |
 | **Paused at** | — |
 | **Module** | `1.6.3` |
-| **Lesson** | `1.6.3.6` Class Inheritance Using extends (completed) |
-| **Last completed subtopic** | `1.6.3.6` Class Inheritance Using extends |
+| **Lesson** | `1.6.3.7` Class declarations and constructors (completed) |
+| **Last completed subtopic** | `1.6.3.7` Class declarations and constructors |
 | **Last session date** | 2026-12-26 |
 | **Next teaching action** | none recorded |
 
@@ -261,7 +261,7 @@ Parent leaf status: incomplete.
 | Status | Subtopic | Title |
 | :---: | --- | --- |
 | [x] | `1.6.3.6` | Class Inheritance Using extends |
-| [ ] | `1.6.3.7` | Class declarations and constructors |
+| [x] | `1.6.3.7` | Class declarations and constructors |
 | [ ] | `1.6.3.8` | Instance methods and public fields |
 | [ ] | `1.6.3.9` | Getters, setters, and private fields |
 | [ ] | `1.6.3.10` | Static methods and static properties |
@@ -310,7 +310,7 @@ The next leaves in Master Index order, for orientation. These are not sublesson 
 
 Use this order when choosing 2–3 historical questions from **completed** leaves. Include an unrelated topic when the list allows. High-priority groups are complete. Capped groups report how many topics were omitted.
 
-**As of:** 2026-12-26
+**As of:** 2026-12-27
 
 ### 1. Overdue reviews
 
@@ -595,8 +595,8 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   ],
   "lesson_progress": {
     "module_id": "1.6.3",
-    "last_lesson_id": "1.6.3.6",
-    "last_lesson_title": "Class Inheritance Using extends",
+    "last_lesson_id": "1.6.3.7",
+    "last_lesson_title": "Class declarations and constructors",
     "last_lesson_status": "completed",
     "next_lesson_id": null,
     "next_lesson_title": null,
@@ -620,8 +620,8 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   "assessments": [],
   "lesson_progress": {
     "module_id": "1.6.3",
-    "last_lesson_id": "1.6.3.6",
-    "last_lesson_title": "Class Inheritance Using extends",
+    "last_lesson_id": "1.6.3.7",
+    "last_lesson_title": "Class declarations and constructors",
     "last_lesson_status": "completed",
     "next_lesson_id": null,
     "next_lesson_title": null,
@@ -662,8 +662,8 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   "assessments": [],
   "lesson_progress": {
     "module_id": "1.6.3",
-    "last_lesson_id": "1.6.3.6",
-    "last_lesson_title": "Class Inheritance Using extends",
+    "last_lesson_id": "1.6.3.7",
+    "last_lesson_title": "Class declarations and constructors",
     "last_lesson_status": "in_progress",
     "next_lesson_id": null,
     "next_lesson_title": null,
@@ -672,8 +672,8 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   },
   "pause_context": {
     "module_id": "1.6.3",
-    "lesson_id": "1.6.3.6",
-    "lesson_title": "Class Inheritance Using extends",
+    "lesson_id": "1.6.3.7",
+    "lesson_title": "Class declarations and constructors",
     "lesson_status": "in_progress",
     "concepts_covered": [
       "Illustrative concept actually taught"
@@ -710,8 +710,8 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   "assessments": [],
   "lesson_progress": {
     "module_id": "1.6.3",
-    "last_lesson_id": "1.6.3.6",
-    "last_lesson_title": "Class Inheritance Using extends",
+    "last_lesson_id": "1.6.3.7",
+    "last_lesson_title": "Class declarations and constructors",
     "last_lesson_status": "completed",
     "next_lesson_id": null,
     "next_lesson_title": null,
@@ -758,8 +758,8 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   "assessments": [],
   "lesson_progress": {
     "module_id": "1.6.3",
-    "last_lesson_id": "1.6.3.6",
-    "last_lesson_title": "Class Inheritance Using extends",
+    "last_lesson_id": "1.6.3.7",
+    "last_lesson_title": "Class declarations and constructors",
     "last_lesson_status": "in_progress",
     "next_lesson_id": null,
     "next_lesson_title": null,
@@ -768,8 +768,8 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   },
   "pause_context": {
     "module_id": "1.6.3",
-    "lesson_id": "1.6.3.6",
-    "lesson_title": "Class Inheritance Using extends",
+    "lesson_id": "1.6.3.7",
+    "lesson_title": "Class declarations and constructors",
     "lesson_status": "in_progress",
     "concepts_covered": [
       "Illustrative concept actually taught"

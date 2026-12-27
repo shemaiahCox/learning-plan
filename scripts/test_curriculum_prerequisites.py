@@ -163,7 +163,7 @@ class PrerequisiteValidatorTests(unittest.TestCase):
         nxt = hierarchy.next_incomplete_subtopic("1.6.3")
         self.assertIsNotNone(nxt)
         assert nxt is not None
-        self.assertEqual(nxt["topic_id"], "1.6.3.7")
+        self.assertEqual(nxt["topic_id"], "1.6.3.8")
 
 
 class Stage1ClassesIntegrationTests(unittest.TestCase):
@@ -173,10 +173,15 @@ class Stage1ClassesIntegrationTests(unittest.TestCase):
         self.assertIn("1.6.3.6", subtopics)
         self.assertTrue(subtopics["1.6.3.6"]["completed"])
         self.assertEqual(subtopics["1.6.3.6"]["title"], "Class Inheritance Using extends")
+        self.assertTrue(subtopics["1.6.3.7"]["completed"])
+        self.assertEqual(subtopics["1.6.3.7"]["title"], "Class declarations and constructors")
         for topic_id, title in CLASSES_ROWS:
             self.assertIn(topic_id, subtopics)
             self.assertEqual(subtopics[topic_id]["title"], title)
-            self.assertFalse(subtopics[topic_id]["completed"])
+            if topic_id == "1.6.3.7":
+                self.assertTrue(subtopics[topic_id]["completed"])
+            else:
+                self.assertFalse(subtopics[topic_id]["completed"])
             self.assertIn(f"`{topic_id}` {title}", master)
         self.assertIn("[ ]    | `1.6.3` Classes", master)
         self.assertEqual(len(cr.parse_master_leaves()), 114)
@@ -222,17 +227,17 @@ class Stage1ClassesIntegrationTests(unittest.TestCase):
         for leaf_id in prereq.proposed_new_leaves():
             self.assertNotIn(leaf_id, leaves)
 
-    def test_next_lesson_is_1637_and_later_lessons_stay_blocked_by_order(self) -> None:
+    def test_next_lesson_is_1638_and_later_lessons_stay_blocked_by_order(self) -> None:
         next_id, next_title, status = hierarchy.next_lesson_from_hierarchy(
             "1.6.3", last_lesson_status="completed"
         )
-        self.assertEqual(next_id, "1.6.3.7")
-        self.assertEqual(next_title, "Class declarations and constructors")
+        self.assertEqual(next_id, "1.6.3.8")
+        self.assertEqual(next_title, "Instance methods and public fields")
         self.assertEqual(status, "not_started")
         self.assertEqual(prereq.unmet_required("1.6.3.7"), [])
-        self.assertEqual(prereq.unmet_required("1.6.3.8"), ["1.6.3.7"])
+        self.assertEqual(prereq.unmet_required("1.6.3.8"), [])
         self.assertEqual(prereq.unmet_required("1.6.3.9"), ["1.6.3.8"])
-        self.assertEqual(prereq.unmet_required("1.6.3.10"), ["1.6.3.7"])
+        self.assertEqual(prereq.unmet_required("1.6.3.10"), [])
         self.assertEqual(prereq.unmet_required("1.6.3.11"), [])
         ordered = [item["topic_id"] for item in hierarchy.official_subtopics_for_leaf("1.6.3")]
         self.assertEqual(
@@ -249,9 +254,9 @@ class Stage1ClassesIntegrationTests(unittest.TestCase):
 | [ ] | `1.6.3.7` Class declarations and constructors | — | — |
 | [ ] | `1.6.3.8` Instance methods and public fields | — | — |
 """
-        # Live spec still applies; 1.6.3.7 is eligible on the live index.
-        # Use unmet_required against a synthetic incomplete 1.6.3.7 by checking 1.6.3.8.
-        self.assertEqual(prereq.unmet_required("1.6.3.8"), ["1.6.3.7"])
+        # Live spec still applies; 1.6.3.8 is eligible on the live index.
+        # Use unmet_required against a synthetic incomplete 1.6.3.8 by checking 1.6.3.9.
+        self.assertEqual(prereq.unmet_required("1.6.3.9"), ["1.6.3.8"])
         nxt = hierarchy.next_incomplete_subtopic("1.6.3", sample)
         self.assertIsNotNone(nxt)
         assert nxt is not None
@@ -262,7 +267,7 @@ class Stage1ClassesIntegrationTests(unittest.TestCase):
             "1.6.3",
             evidence="Would-be parent evidence.",
         )
-        self.assertTrue(any("1.6.3.7" in err for err in errors))
+        self.assertTrue(any("1.6.3.8" in err for err in errors))
         self.assertIsNone(hierarchy.parent_pending_message("1.6.3"))
 
     def test_activity_evidence_does_not_complete_numbered_lessons(self) -> None:
@@ -274,15 +279,18 @@ class Stage1ClassesIntegrationTests(unittest.TestCase):
         self.assertIn("JavaScript Classes Practical Challenge", titles)
         self.assertIn("Getters, Setters and Private Fields", titles)
         subtopics = hierarchy.parse_master_subtopics()
+        self.assertTrue(subtopics["1.6.3.7"]["completed"])
         for topic_id, _title in CLASSES_ROWS:
+            if topic_id == "1.6.3.7":
+                continue
             self.assertFalse(subtopics[topic_id]["completed"])
 
     def test_retention_history_and_lesson_state_are_preserved(self) -> None:
         lesson = json.loads((REPO / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
-        self.assertEqual(lesson["last_lesson_id"], "1.6.3.6")
+        self.assertEqual(lesson["last_lesson_id"], "1.6.3.7")
         self.assertEqual(lesson["last_lesson_status"], "completed")
-        self.assertIsNone(lesson["next_lesson_id"])
-        self.assertEqual(lesson["next_lesson_status"], "not_determined")
+        self.assertEqual(lesson["next_lesson_id"], "1.6.3.8")
+        self.assertEqual(lesson["next_lesson_status"], "not_started")
         retention = (REPO / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8")
         log = (REPO / "CURRICULUM_REVIEW_LOG.md").read_text(encoding="utf-8")
         self.assertNotIn("`1.6.3.7`", retention)
@@ -290,23 +298,23 @@ class Stage1ClassesIntegrationTests(unittest.TestCase):
         self.assertIn("## 2026-12-26", log)
         pause = json.loads((REPO / "CURRICULUM_PAUSE_STATE.json").read_text(encoding="utf-8"))
         self.assertFalse(pause["paused"])
-        self.assertEqual(pause["lesson_id"], "1.6.3.6")
+        self.assertEqual(pause["lesson_id"], "1.6.3.7")
 
     def test_generated_contexts_show_official_next_lesson(self) -> None:
         compact = gcc.build_session_context()
         full = gcc.build_context()
         data = progress.build_progress()
         for text in (compact, full):
-            self.assertIn("1.6.3.7", text)
-            self.assertIn("Class declarations and constructors", text)
-            self.assertIn("`1.6.3.6` Class Inheritance Using extends", text)
+            self.assertIn("1.6.3.8", text)
+            self.assertIn("Instance methods and public fields", text)
+            self.assertIn("`1.6.3.7` Class declarations and constructors", text)
             self.assertIn("1.6.3.1", text)
             self.assertIn("Getters, Setters and Private Fields", text)
-        self.assertEqual(data["next_lesson_id"], "1.6.3.7")
-        self.assertEqual(data["next_official_lesson_display"], "`1.6.3.7` Class declarations and constructors")
+        self.assertEqual(data["next_lesson_id"], "1.6.3.8")
+        self.assertEqual(data["next_official_lesson_display"], "`1.6.3.8` Instance methods and public fields")
         self.assertFalse(data["leaf_complete"])
         stored = json.loads((REPO / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
-        self.assertIsNone(stored["next_lesson_id"])
+        self.assertEqual(stored["next_lesson_id"], "1.6.3.8")
 
 
 class PauseResumeCompatibilityTests(unittest.TestCase):
@@ -339,7 +347,8 @@ class PauseResumeCompatibilityTests(unittest.TestCase):
         self.assertIn("Paused at `1.6.3.6` Class Inheritance Using extends", compact)
         master = (self.tmp / "Curriculum-Master-Index.md").read_text(encoding="utf-8")
         self.assertIn("`1.6.3.7` Class declarations and constructors", master)
-        self.assertIn("[ ]    | `1.6.3.7`", master)
+        self.assertIn("[x]    | `1.6.3.7`", master)
+        self.assertIn("[ ]    | `1.6.3.8`", master)
 
 
 if __name__ == "__main__":
