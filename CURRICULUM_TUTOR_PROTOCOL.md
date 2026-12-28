@@ -274,7 +274,7 @@ Existing unnumbered activity evidence may support abbreviated teaching and targe
 
 REQUIRED prerequisites block the next official lesson. RECOMMENDED and PREVIEW references do not. If the next incomplete lesson is blocked, keep the current position and report the unmet REQUIRED prerequisite. Do not skip to a later lesson.
 
-`CURRICULUM_LESSON_STATE.json` stores the last imported checkpoint. Its `next_lesson_id` may remain null until a later import refreshes it. Generated contexts display the derived next official lesson from the Master Index and prerequisite validator. Do not rewrite stored checkpoint history merely to match that derived display.
+`CURRICULUM_LESSON_STATE.json` stores lesson continuation. After a checkpoint or lesson import, refresh fills `next_lesson_id` from official Master Index subtopics when that next lesson is verified. If the current leaf is complete, the same refresh advances continuation to the next eligible leaf and its first incomplete official subtopic, provided REQUIRED prerequisites are satisfied. Keep the last completed official lesson. If that next lesson is blocked, keep the current position and report the unmet REQUIRED prerequisite. Do not skip a blocked lesson. Do not advance during an active pause. Generated contexts display the derived next official lesson. Do not invent a lesson ID or mark the next lesson complete.
 
 ---
 

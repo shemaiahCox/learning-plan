@@ -25,7 +25,11 @@ on:
       - "scripts/curriculum_hierarchy.py"
       - "scripts/curriculum_prerequisites.py"
       - "scripts/curriculum_prerequisite_spec.json"
+      - "scripts/curriculum_structure_spec.json"
+      - "scripts/curriculum_coverage.py"
+      - "scripts/curriculum_integrity_baseline.json"
       - "scripts/test_*.py"
+      - "CURRICULUM_COVERAGE_REPORT.md"
       - "requirements-pages.txt"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -56,6 +60,9 @@ jobs:
 
       - name: Check generated Copilot context
         run: python scripts/generate_copilot_context.py --check
+
+      - name: Validate curriculum coverage
+        run: python scripts/curriculum_coverage.py validate
 
       - name: Build HTML site
         run: python scripts/build_curriculum_site.py --output pages_build

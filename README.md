@@ -8,27 +8,27 @@ This summary is generated from the Master Index, lesson state, pause state, and 
 
 | Field | Value |
 | --- | --- |
-| **Current module** | `1.6.3` Classes |
-| **Current subtopic** | Not applicable |
+| **Current module** | `1.6.4` Inheritance |
+| **Current subtopic** | `1.6.4.1` Inheritance models and composition |
 | **Current learning activity** | None active |
 | **Last completed learning activity** | Getters, Setters and Private Fields |
 | **Last completed activity date** | 2026-12-26 |
 | **Last completed activity assessment** | 6/6 (Strong) |
 | **Current concept** | Not applicable |
-| **Next official lesson** | Next lesson not selected |
+| **Next official lesson** | `1.6.4.1` Inheritance models and composition |
 | **Last completed numbered lesson** | `1.6.3.11` Method overriding and super |
 | **Last completed subtopic** | `1.6.3.11` Method overriding and super |
 | **Pause status** | Not paused |
 | **Last completed Master Index leaf** | `1.6.3` Classes |
-| **Parent leaf** | complete |
-| **Official subtopics** | `1.6.3.6` Class Inheritance Using extends (complete); `1.6.3.7` Class declarations and constructors (complete); `1.6.3.8` Instance methods and public fields (complete); `1.6.3.9` Getters, setters, and private fields (complete); `1.6.3.10` Static methods and static properties (complete); `1.6.3.11` Method overriding and super (complete) |
-| **Current learning status** | Completed |
-| **Exact stopping point** | Stopped after `1.6.3.11` Method overriding and super (completed) on 2026-12-28. Next subtopic: Not applicable. |
+| **Parent leaf** | Not complete |
+| **Official subtopics** | `1.6.4.1` Inheritance models and composition (incomplete); `1.6.4.2` Designing substitutable types (incomplete); `1.6.4.3` Polymorphism in practice (incomplete) |
+| **Current learning status** | Between subtopics |
+| **Exact stopping point** | Stopped after `1.6.3.11` Method overriding and super (completed) on 2026-12-28. Next subtopic: `1.6.4.1` Inheritance models and composition. |
 | **Last pause date** | Not paused |
 | **Concepts already covered** | No detailed lesson notes recorded |
 | **Outstanding exercises** | None recorded |
 | **Misconceptions requiring reinforcement** | None recorded |
-| **Next learning action** | The current leaf is complete. Use the next Master Index leaf. Do not invent a subtopic ID. |
+| **Next learning action** | Resume `1.6.4.1` Inheritance models and composition. |
 | **Last recorded session date** | 2026-12-28 |
 
 ## Recently completed learning activities
@@ -126,9 +126,9 @@ GitHub is the source of truth. Generated Copilot files and Pages HTML are snapsh
 13. **Unknown next lesson.** Leave the official next lesson null only when no official next lesson is determined. Copilot may propose a topic from verified material, but must not invent an ID or title.
 14. **Generated Markdown.** Do not edit `COPILOT_SESSION_CONTEXT.md`, `COPILOT_LEARNING_CONTEXT.md`, `CURRICULUM_SESSION_STATE.md`, `LEARNING_PROGRESS.json`, or the README progress block by hand. Regenerate them from the authoritative records.
 
-Historical records for `1.6.3` currently verify `1.6.3.6` Class Inheritance Using extends. Titles and completion evidence for `1.6.3.1` through `1.6.3.5` are not present in the repository, so those IDs remain reserved and unused. Stage 1 adds official incomplete rows `1.6.3.7`–`1.6.3.11`. Prerequisite edges live in `scripts/curriculum_prerequisite_spec.json` and are validated by `scripts/curriculum_prerequisites.py`. The 25 Option C reference-syllabus items under completed leaves remain documentation-only and are not Master Index rows. Existing Classes activity evidence may shorten teaching, but it does not complete `1.6.3.7`–`1.6.3.11`.
+Historical records for `1.6.3` keep official IDs `1.6.3.6`–`1.6.3.11`. Titles and completion evidence for `1.6.3.1` through `1.6.3.5` are not present in the repository, so those IDs remain reserved and unused. Incomplete leaves now have official numbered subtopics, starting with `1.6.4`. Prerequisite edges live in `scripts/curriculum_prerequisite_spec.json`. Learning objectives, exercises, assessment criteria, and related concepts live in `scripts/curriculum_structure_spec.json`. The Master Index remains authoritative for official IDs, titles, and completion. The 25 reference-syllabus items under completed leaves `1.1`–`1.6.2` remain documentation-only and are not Master Index rows. Coverage is reported by `py scripts/curriculum_coverage.py report` and checked by `py scripts/curriculum_coverage.py validate`. Coverage measures structure, not learner completion.
 
-**Stored versus derived next lesson.** `CURRICULUM_LESSON_STATE.json` stores the last imported checkpoint record. That stored `next_lesson_id` may remain `null` with `next_lesson_status` `not_determined` until a later checkpoint or lesson import refreshes it. The Master Index hierarchy and prerequisite validator determine the next available official lesson. Generated session state, Copilot contexts, the learning-progress dashboard, and the resume prompt may display that derived next lesson. Do not rewrite historical checkpoint state merely to make the stored and derived values identical.
+**Stored versus derived next lesson.** `CURRICULUM_LESSON_STATE.json` stores lesson continuation. After a checkpoint or lesson import, the supported refresh fills `next_lesson_id` from official Master Index subtopics when that next lesson is verified. If the current leaf is complete, the same refresh advances continuation to the next eligible leaf and its first incomplete official subtopic, provided REQUIRED prerequisites are satisfied. The last completed official lesson is preserved. If the next lesson is blocked, the current position is kept and the unmet REQUIRED prerequisite is reported. Generated session state, Copilot contexts, the learning-progress dashboard, and the resume prompt display that continuation. Do not invent a lesson ID or mark the next lesson complete.
 
 ---
 
@@ -146,6 +146,7 @@ There is no `CURRICULUM_SESSION_STATE.json`. Exact lesson position is stored in 
 | [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json) | Pause/resume context: concepts covered, unanswered exercises, misconceptions, next teaching action |
 | [CURRICULUM_ACTIVITY_HISTORY.json](CURRICULUM_ACTIVITY_HISTORY.json) | Completed unnumbered learning activities. Internal activity IDs are not official lesson IDs |
 | [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md) | Permanent Option B teaching workflow |
+| [CURRICULUM_COVERAGE_REPORT.md](CURRICULUM_COVERAGE_REPORT.md) | Generated curriculum-structure coverage report. Not a learner-progress record |
 | [AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md) | Career roadmap. Former repository `README.md`. Content was preserved on rename |
 
 ### Historical records
@@ -159,6 +160,8 @@ There is no `CURRICULUM_SESSION_STATE.json`. Exact lesson position is stored in 
 | File | Responsibility |
 | --- | --- |
 | [CURRICULUM_SESSION_STATE.md](CURRICULUM_SESSION_STATE.md) | Regenerated session snapshot. Do not edit by hand |
+| [scripts/curriculum_structure_spec.json](scripts/curriculum_structure_spec.json) | Learning objectives, exercises, assessment criteria, and related concepts |
+| [scripts/curriculum_coverage.py](scripts/curriculum_coverage.py) | Coverage report, structural validation, and integrity checks |
 | [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) | Compact Copilot paste. Portable snapshot, not the historical record |
 | [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md) | Full Copilot snapshot, including curriculum and history |
 | [LEARNING_PROGRESS.json](LEARNING_PROGRESS.json) | Generated dashboard snapshot. Not a source of truth |
@@ -258,6 +261,8 @@ py scripts/curriculum_retention.py checkpoint --check path/to/checkpoint.json
 py scripts/curriculum_retention.py checkpoint path/to/checkpoint.json
 py scripts/generate_copilot_context.py
 py scripts/generate_copilot_context.py --check
+py scripts/curriculum_coverage.py report
+py scripts/curriculum_coverage.py validate
 py scripts/build_curriculum_site.py --output pages_build
 ```
 
@@ -269,6 +274,8 @@ python3 scripts/curriculum_retention.py checkpoint --check path/to/checkpoint.js
 python3 scripts/curriculum_retention.py checkpoint path/to/checkpoint.json
 python3 scripts/generate_copilot_context.py
 python3 scripts/generate_copilot_context.py --check
+python3 scripts/curriculum_coverage.py report
+python3 scripts/curriculum_coverage.py validate
 python3 scripts/build_curriculum_site.py --output pages_build
 ```
 

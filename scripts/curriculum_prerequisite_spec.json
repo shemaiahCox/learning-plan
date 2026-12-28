@@ -1,6 +1,6 @@
 {
-  "stage": 1,
-  "description": "Approved Stage 1 prerequisite specification for official Classes lessons. Remaining Option C lessons are not activated.",
+  "stage": 2,
+  "description": "Prerequisite specification for official numbered subtopics. Reference-syllabus IDs stay documentation-only. Deferred leaves are not official.",
   "reserved_historical_ids": [
     "1.6.3.1",
     "1.6.3.2",
@@ -46,43 +46,2708 @@
     "1.6.3.6": {
       "title": "Class Inheritance Using extends",
       "parent": "1.6.3",
-      "required": ["1.6.2", "1.6.1"],
+      "required": [
+        "1.6.2",
+        "1.6.1"
+      ],
       "recommended": [],
       "preview": []
     },
     "1.6.3.7": {
       "title": "Class declarations and constructors",
       "parent": "1.6.3",
-      "required": ["1.6.2", "1.6.1"],
+      "required": [
+        "1.6.2",
+        "1.6.1"
+      ],
       "recommended": [],
       "preview": []
     },
     "1.6.3.8": {
       "title": "Instance methods and public fields",
       "parent": "1.6.3",
-      "required": ["1.6.3.7"],
+      "required": [
+        "1.6.3.7"
+      ],
       "recommended": [],
       "preview": []
     },
     "1.6.3.9": {
       "title": "Getters, setters, and private fields",
       "parent": "1.6.3",
-      "required": ["1.6.3.8"],
+      "required": [
+        "1.6.3.8"
+      ],
       "recommended": [],
       "preview": []
     },
     "1.6.3.10": {
       "title": "Static methods and static properties",
       "parent": "1.6.3",
-      "required": ["1.6.3.7", "1.6.3.6"],
+      "required": [
+        "1.6.3.7",
+        "1.6.3.6"
+      ],
       "recommended": [],
       "preview": []
     },
     "1.6.3.11": {
       "title": "Method overriding and super",
       "parent": "1.6.3",
-      "required": ["1.6.3.6"],
+      "required": [
+        "1.6.3.6"
+      ],
       "recommended": [],
+      "preview": []
+    },
+    "1.6.4.1": {
+      "title": "Inheritance models and composition",
+      "parent": "1.6.4",
+      "required": [
+        "1.6.3",
+        "1.6.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "1.6.4.2": {
+      "title": "Designing substitutable types",
+      "parent": "1.6.4",
+      "required": [
+        "1.6.4.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "1.6.4.3": {
+      "title": "Polymorphism in practice",
+      "parent": "1.6.4",
+      "required": [
+        "1.6.4.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.1.1": {
+      "title": "Time and space complexity",
+      "parent": "2.1",
+      "required": [],
+      "recommended": [],
+      "preview": []
+    },
+    "2.1.2": {
+      "title": "Growth classes and practical analysis",
+      "parent": "2.1",
+      "required": [
+        "2.1.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.2.1": {
+      "title": "Array operations and cost",
+      "parent": "2.2",
+      "required": [
+        "2.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.2.2": {
+      "title": "Iteration, search, and safe mutation",
+      "parent": "2.2",
+      "required": [
+        "2.2.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.2.3": {
+      "title": "Two pointers and sliding windows",
+      "parent": "2.2",
+      "required": [
+        "2.2.2",
+        "2.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.3.1": {
+      "title": "Hashing, keys, and collisions",
+      "parent": "2.3",
+      "required": [
+        "2.1",
+        "2.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.3.2": {
+      "title": "Maps, sets, and structure choice",
+      "parent": "2.3",
+      "required": [
+        "2.3.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.4.1": {
+      "title": "Stacks and LIFO applications",
+      "parent": "2.4",
+      "required": [
+        "2.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.4.2": {
+      "title": "Queues and FIFO applications",
+      "parent": "2.4",
+      "required": [
+        "2.4.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.4.3": {
+      "title": "Choosing stacks, queues, and deques",
+      "parent": "2.4",
+      "required": [
+        "2.4.2"
+      ],
+      "recommended": [],
+      "preview": [
+        "2.7.2"
+      ]
+    },
+    "2.5.1": {
+      "title": "Nodes and traversal",
+      "parent": "2.5",
+      "required": [
+        "2.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.5.2": {
+      "title": "Insert, delete, and reverse",
+      "parent": "2.5",
+      "required": [
+        "2.5.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.5.3": {
+      "title": "Lists versus arrays",
+      "parent": "2.5",
+      "required": [
+        "2.5.2",
+        "2.2.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.6.1": {
+      "title": "Tree terms and traversals",
+      "parent": "2.6",
+      "required": [
+        "2.4",
+        "2.5"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.6.2": {
+      "title": "Binary search trees",
+      "parent": "2.6",
+      "required": [
+        "2.6.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.6.3": {
+      "title": "Balance and when trees matter",
+      "parent": "2.6",
+      "required": [
+        "2.6.2",
+        "2.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.7.1": {
+      "title": "Graph representations",
+      "parent": "2.7",
+      "required": [
+        "2.3",
+        "2.4"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.7.2": {
+      "title": "BFS and DFS",
+      "parent": "2.7",
+      "required": [
+        "2.7.1",
+        "2.4.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.7.3": {
+      "title": "Cycles and shortest unweighted paths",
+      "parent": "2.7",
+      "required": [
+        "2.7.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.8.1": {
+      "title": "Comparison sorts and stability",
+      "parent": "2.8",
+      "required": [
+        "2.1",
+        "2.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.8.2": {
+      "title": "Merge sort and quicksort",
+      "parent": "2.8",
+      "required": [
+        "2.8.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.8.3": {
+      "title": "Choosing a sort in practice",
+      "parent": "2.8",
+      "required": [
+        "2.8.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.9.1": {
+      "title": "Linear and binary search",
+      "parent": "2.9",
+      "required": [
+        "2.1",
+        "2.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.9.2": {
+      "title": "Search in structured ranges",
+      "parent": "2.9",
+      "required": [
+        "2.9.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "2.9.3": {
+      "title": "Correctness and complexity of search",
+      "parent": "2.9",
+      "required": [
+        "2.9.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.1.1": {
+      "title": "Entities, attributes, and relationships",
+      "parent": "3.1",
+      "required": [],
+      "recommended": [],
+      "preview": []
+    },
+    "3.1.2": {
+      "title": "Choosing a store model",
+      "parent": "3.1",
+      "required": [
+        "3.1.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.1.3": {
+      "title": "System of record versus secondary stores",
+      "parent": "3.1",
+      "required": [
+        "3.1.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.2.1": {
+      "title": "Tables, rows, and keys",
+      "parent": "3.2",
+      "required": [
+        "3.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.2.2": {
+      "title": "Types and constraints",
+      "parent": "3.2",
+      "required": [
+        "3.2.1"
+      ],
+      "recommended": [],
+      "preview": [
+        "3.13"
+      ]
+    },
+    "3.2.3": {
+      "title": "Reading a schema",
+      "parent": "3.2",
+      "required": [
+        "3.2.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.3.1": {
+      "title": "SELECT, expressions, and aliases",
+      "parent": "3.3",
+      "required": [
+        "3.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.3.2": {
+      "title": "Limiting a result set",
+      "parent": "3.3",
+      "required": [
+        "3.3.1"
+      ],
+      "recommended": [
+        "3.4.2"
+      ],
+      "preview": []
+    },
+    "3.4.1": {
+      "title": "WHERE predicates",
+      "parent": "3.4",
+      "required": [
+        "3.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.4.2": {
+      "title": "ORDER BY and deterministic sorting",
+      "parent": "3.4",
+      "required": [
+        "3.4.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.4.3": {
+      "title": "Filter, sort, and page as one list query",
+      "parent": "3.4",
+      "required": [
+        "3.4.2",
+        "3.3.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.5.1": {
+      "title": "Inner joins",
+      "parent": "3.5",
+      "required": [
+        "3.2",
+        "3.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.5.2": {
+      "title": "Outer joins",
+      "parent": "3.5",
+      "required": [
+        "3.5.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.5.3": {
+      "title": "Join pitfalls",
+      "parent": "3.5",
+      "required": [
+        "3.5.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.6.1": {
+      "title": "Aggregate functions",
+      "parent": "3.6",
+      "required": [
+        "3.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.6.2": {
+      "title": "GROUP BY",
+      "parent": "3.6",
+      "required": [
+        "3.6.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.6.3": {
+      "title": "HAVING versus WHERE",
+      "parent": "3.6",
+      "required": [
+        "3.6.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.7.1": {
+      "title": "Scalar and IN subqueries",
+      "parent": "3.7",
+      "required": [
+        "3.4",
+        "3.6"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.7.2": {
+      "title": "Correlated subqueries",
+      "parent": "3.7",
+      "required": [
+        "3.7.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.7.3": {
+      "title": "Subquery versus join",
+      "parent": "3.7",
+      "required": [
+        "3.7.2",
+        "3.5"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.8.1": {
+      "title": "What an index changes",
+      "parent": "3.8",
+      "required": [
+        "3.2",
+        "2.6"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.8.2": {
+      "title": "Choosing indexed columns",
+      "parent": "3.8",
+      "required": [
+        "3.8.1",
+        "3.4",
+        "3.5"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.8.3": {
+      "title": "Index trade-offs",
+      "parent": "3.8",
+      "required": [
+        "3.8.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.9.1": {
+      "title": "Transactions and atomicity",
+      "parent": "3.9",
+      "required": [
+        "3.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.9.2": {
+      "title": "Commit, rollback, and failure",
+      "parent": "3.9",
+      "required": [
+        "3.9.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.9.3": {
+      "title": "Transactions in application code",
+      "parent": "3.9",
+      "required": [
+        "3.9.2"
+      ],
+      "recommended": [],
+      "preview": [
+        "3.14"
+      ]
+    },
+    "3.10.1": {
+      "title": "Read phenomena",
+      "parent": "3.10",
+      "required": [
+        "3.9"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.10.2": {
+      "title": "Isolation levels",
+      "parent": "3.10",
+      "required": [
+        "3.10.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.10.3": {
+      "title": "Isolation trade-offs",
+      "parent": "3.10",
+      "required": [
+        "3.10.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.11.1": {
+      "title": "Reading a query plan",
+      "parent": "3.11",
+      "required": [
+        "3.8",
+        "3.5"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.11.2": {
+      "title": "Rewriting a slow query",
+      "parent": "3.11",
+      "required": [
+        "3.11.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.11.3": {
+      "title": "Measuring before and after",
+      "parent": "3.11",
+      "required": [
+        "3.11.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.12.1": {
+      "title": "Normalisation for update safety",
+      "parent": "3.12",
+      "required": [
+        "3.1",
+        "3.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.12.2": {
+      "title": "Keys and relationships",
+      "parent": "3.12",
+      "required": [
+        "3.12.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.12.3": {
+      "title": "When to denormalise",
+      "parent": "3.12",
+      "required": [
+        "3.12.2",
+        "3.11"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.13.1": {
+      "title": "Constraints as quality gates",
+      "parent": "3.13",
+      "required": [
+        "3.2",
+        "3.12"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.13.2": {
+      "title": "Request validation versus database rules",
+      "parent": "3.13",
+      "required": [
+        "3.13.1"
+      ],
+      "recommended": [
+        "6.2"
+      ],
+      "preview": []
+    },
+    "3.13.3": {
+      "title": "Handling bad imports",
+      "parent": "3.13",
+      "required": [
+        "3.13.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.14.1": {
+      "title": "Locks and blocking",
+      "parent": "3.14",
+      "required": [
+        "3.9",
+        "3.10"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.14.2": {
+      "title": "Deadlocks",
+      "parent": "3.14",
+      "required": [
+        "3.14.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.14.3": {
+      "title": "Reducing lock contention",
+      "parent": "3.14",
+      "required": [
+        "3.14.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.15.1": {
+      "title": "OLTP versus analytical stores",
+      "parent": "3.15",
+      "required": [
+        "3.1",
+        "3.12"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "3.15.2": {
+      "title": "When the app database is the wrong tool",
+      "parent": "3.15",
+      "required": [
+        "3.15.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.1.1": {
+      "title": "PHP request lifecycle",
+      "parent": "4.1",
+      "required": [],
+      "recommended": [],
+      "preview": []
+    },
+    "4.1.2": {
+      "title": "Configuration and the runtime",
+      "parent": "4.1",
+      "required": [
+        "4.1.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.1.3": {
+      "title": "Errors versus exceptions",
+      "parent": "4.1",
+      "required": [
+        "4.1.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.2.1": {
+      "title": "PHP variables and types",
+      "parent": "4.2",
+      "required": [
+        "4.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.2.2": {
+      "title": "Scope in PHP",
+      "parent": "4.2",
+      "required": [
+        "4.2.1",
+        "1.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.2.3": {
+      "title": "Arrays as maps and lists",
+      "parent": "4.2",
+      "required": [
+        "4.2.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.3.1": {
+      "title": "Functions and return values",
+      "parent": "4.3",
+      "required": [
+        "4.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.3.2": {
+      "title": "Closures, capture, and callable patterns",
+      "parent": "4.3",
+      "required": [
+        "4.3.1",
+        "1.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.4.1": {
+      "title": "Classes and objects in PHP",
+      "parent": "4.4",
+      "required": [
+        "4.3",
+        "1.6.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.4.2": {
+      "title": "Visibility and encapsulation",
+      "parent": "4.4",
+      "required": [
+        "4.4.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.4.3": {
+      "title": "Constructors and invariants",
+      "parent": "4.4",
+      "required": [
+        "4.4.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.5.1": {
+      "title": "Inheritance in PHP",
+      "parent": "4.5",
+      "required": [
+        "4.4",
+        "1.6.4"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.5.2": {
+      "title": "Interfaces",
+      "parent": "4.5",
+      "required": [
+        "4.5.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.5.3": {
+      "title": "Abstract classes versus interfaces",
+      "parent": "4.5",
+      "required": [
+        "4.5.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.6.1": {
+      "title": "Composer packages and autoloading",
+      "parent": "4.6",
+      "required": [
+        "4.1",
+        "4.4"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.6.2": {
+      "title": "Version constraints and project scripts",
+      "parent": "4.6",
+      "required": [
+        "4.6.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.7.1": {
+      "title": "Dependency injection basics",
+      "parent": "4.7",
+      "required": [
+        "4.5"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.7.2": {
+      "title": "Containers at a practical level",
+      "parent": "4.7",
+      "required": [
+        "4.7.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.7.3": {
+      "title": "Testing with substitutes",
+      "parent": "4.7",
+      "required": [
+        "4.7.2"
+      ],
+      "recommended": [
+        "10.2"
+      ],
+      "preview": []
+    },
+    "4.8.1": {
+      "title": "Recognising common patterns",
+      "parent": "4.8",
+      "required": [
+        "4.5",
+        "4.7"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.8.2": {
+      "title": "Applying one pattern to a boundary",
+      "parent": "4.8",
+      "required": [
+        "4.8.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.8.3": {
+      "title": "When not to add a pattern",
+      "parent": "4.8",
+      "required": [
+        "4.8.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.9.1": {
+      "title": "WordPress request and hook model",
+      "parent": "4.9",
+      "required": [
+        "4.4",
+        "4.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.9.2": {
+      "title": "Data access with WordPress APIs",
+      "parent": "4.9",
+      "required": [
+        "4.9.1",
+        "3.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.9.3": {
+      "title": "Plugin boundaries and safety",
+      "parent": "4.9",
+      "required": [
+        "4.9.2"
+      ],
+      "recommended": [],
+      "preview": [
+        "4.11"
+      ]
+    },
+    "4.10.1": {
+      "title": "Laravel request lifecycle",
+      "parent": "4.10",
+      "required": [
+        "4.7",
+        "4.9"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.10.2": {
+      "title": "Service container and providers",
+      "parent": "4.10",
+      "required": [
+        "4.10.1",
+        "4.7"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.10.3": {
+      "title": "Eloquent and migrations at a survey level",
+      "parent": "4.10",
+      "required": [
+        "4.10.2",
+        "3.12"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.11.1": {
+      "title": "Injection, XSS, validation, and output encoding",
+      "parent": "4.11",
+      "required": [
+        "4.1",
+        "4.9"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "4.11.2": {
+      "title": "Authentication and session safety in PHP apps",
+      "parent": "4.11",
+      "required": [
+        "4.11.1"
+      ],
+      "recommended": [
+        "6.3"
+      ],
+      "preview": []
+    },
+    "4.11.3": {
+      "title": "PHP performance basics",
+      "parent": "4.11",
+      "required": [
+        "4.11.2",
+        "3.11"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "5.1.1": {
+      "title": "Python execution model",
+      "parent": "5.1",
+      "required": [],
+      "recommended": [],
+      "preview": []
+    },
+    "5.1.2": {
+      "title": "Errors and tracebacks",
+      "parent": "5.1",
+      "required": [
+        "5.1.1"
+      ],
+      "recommended": [
+        "5.5.1"
+      ],
+      "preview": []
+    },
+    "5.2.1": {
+      "title": "Names, mutability, copying, and identity",
+      "parent": "5.2",
+      "required": [
+        "5.1",
+        "1.4"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "5.2.2": {
+      "title": "Core collections",
+      "parent": "5.2",
+      "required": [
+        "5.2.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "5.3.1": {
+      "title": "Functions, arguments, and returns",
+      "parent": "5.3",
+      "required": [
+        "5.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "5.3.2": {
+      "title": "Scope and closures in Python",
+      "parent": "5.3",
+      "required": [
+        "5.3.1",
+        "1.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "5.3.3": {
+      "title": "Iterators, generators, and functional tools",
+      "parent": "5.3",
+      "required": [
+        "5.3.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "5.4.1": {
+      "title": "Python classes and instances",
+      "parent": "5.4",
+      "required": [
+        "5.3",
+        "1.6.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "5.4.2": {
+      "title": "Encapsulation and properties",
+      "parent": "5.4",
+      "required": [
+        "5.4.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "5.4.3": {
+      "title": "Inheritance and composition in Python",
+      "parent": "5.4",
+      "required": [
+        "5.4.2",
+        "1.6.4"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "5.5.1": {
+      "title": "Interpreter version and virtual environments",
+      "parent": "5.5",
+      "required": [
+        "5.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "5.5.2": {
+      "title": "Dependency files",
+      "parent": "5.5",
+      "required": [
+        "5.5.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "5.5.3": {
+      "title": "Package layout",
+      "parent": "5.5",
+      "required": [
+        "5.5.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "5.6.1": {
+      "title": "Async versus sync I/O",
+      "parent": "5.6",
+      "required": [
+        "5.3",
+        "1.5.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "5.6.2": {
+      "title": "Writing and awaiting coroutines",
+      "parent": "5.6",
+      "required": [
+        "5.6.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "5.6.3": {
+      "title": "Async pitfalls",
+      "parent": "5.6",
+      "required": [
+        "5.6.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "5.7.1": {
+      "title": "Unit tests with pytest",
+      "parent": "5.7",
+      "required": [
+        "5.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "5.7.2": {
+      "title": "Fixtures and isolation",
+      "parent": "5.7",
+      "required": [
+        "5.7.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "5.7.3": {
+      "title": "Integration tests for I/O boundaries",
+      "parent": "5.7",
+      "required": [
+        "5.7.2"
+      ],
+      "recommended": [],
+      "preview": [
+        "5.8"
+      ]
+    },
+    "5.8.1": {
+      "title": "FastAPI routes and validation",
+      "parent": "5.8",
+      "required": [
+        "5.5",
+        "5.7"
+      ],
+      "recommended": [
+        "6.2"
+      ],
+      "preview": []
+    },
+    "5.8.2": {
+      "title": "Dependencies and boundaries",
+      "parent": "5.8",
+      "required": [
+        "5.8.1",
+        "4.7"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "5.8.3": {
+      "title": "API tests for FastAPI",
+      "parent": "5.8",
+      "required": [
+        "5.8.2",
+        "5.7.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "5.9.1": {
+      "title": "Configuration and secrets",
+      "parent": "5.9",
+      "required": [
+        "5.8",
+        "5.5"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "5.9.2": {
+      "title": "Logging and health",
+      "parent": "5.9",
+      "required": [
+        "5.9.1"
+      ],
+      "recommended": [],
+      "preview": [
+        "10.4"
+      ]
+    },
+    "5.9.3": {
+      "title": "Packaging for deployment",
+      "parent": "5.9",
+      "required": [
+        "5.9.2"
+      ],
+      "recommended": [],
+      "preview": [
+        "8.1"
+      ]
+    },
+    "6.1.1": {
+      "title": "HTTP messages",
+      "parent": "6.1",
+      "required": [],
+      "recommended": [],
+      "preview": []
+    },
+    "6.1.2": {
+      "title": "Methods, status codes, and safety",
+      "parent": "6.1",
+      "required": [
+        "6.1.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.1.3": {
+      "title": "Headers, content types, and caching hints",
+      "parent": "6.1",
+      "required": [
+        "6.1.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.2.1": {
+      "title": "Resource-oriented API design",
+      "parent": "6.2",
+      "required": [
+        "6.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.2.2": {
+      "title": "Validation, errors, and pagination",
+      "parent": "6.2",
+      "required": [
+        "6.2.1",
+        "3.3.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.2.3": {
+      "title": "Idempotency and versioning",
+      "parent": "6.2",
+      "required": [
+        "6.2.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.3.1": {
+      "title": "Authentication versus authorisation",
+      "parent": "6.3",
+      "required": [
+        "6.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.3.2": {
+      "title": "Credential and token authentication",
+      "parent": "6.3",
+      "required": [
+        "6.3.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.3.3": {
+      "title": "Password and secret handling",
+      "parent": "6.3",
+      "required": [
+        "6.3.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.4.1": {
+      "title": "Permissions and roles",
+      "parent": "6.4",
+      "required": [
+        "6.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.4.2": {
+      "title": "Enforcing authorisation on each request",
+      "parent": "6.4",
+      "required": [
+        "6.4.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.4.3": {
+      "title": "Authorisation failures and auditing",
+      "parent": "6.4",
+      "required": [
+        "6.4.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.5.1": {
+      "title": "Server sessions",
+      "parent": "6.5",
+      "required": [
+        "6.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.5.2": {
+      "title": "Cookie attributes",
+      "parent": "6.5",
+      "required": [
+        "6.5.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.5.3": {
+      "title": "CSRF with cookie sessions",
+      "parent": "6.5",
+      "required": [
+        "6.5.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.6.1": {
+      "title": "JWT structure and claims",
+      "parent": "6.6",
+      "required": [
+        "6.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.6.2": {
+      "title": "Issuing and validating tokens",
+      "parent": "6.6",
+      "required": [
+        "6.6.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.6.3": {
+      "title": "JWT trade-offs",
+      "parent": "6.6",
+      "required": [
+        "6.6.2",
+        "6.5"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.7.1": {
+      "title": "OAuth and OIDC roles",
+      "parent": "6.7",
+      "required": [
+        "6.3",
+        "6.6"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.7.2": {
+      "title": "Authorisation code with PKCE",
+      "parent": "6.7",
+      "required": [
+        "6.7.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.7.3": {
+      "title": "Scopes and consent",
+      "parent": "6.7",
+      "required": [
+        "6.7.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.8.1": {
+      "title": "When to cache",
+      "parent": "6.8",
+      "required": [
+        "6.2",
+        "3.11"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.8.2": {
+      "title": "Cache-aside and invalidation",
+      "parent": "6.8",
+      "required": [
+        "6.8.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.8.3": {
+      "title": "HTTP cache and CDN",
+      "parent": "6.8",
+      "required": [
+        "6.8.2",
+        "6.1.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.9.1": {
+      "title": "Why queues exist",
+      "parent": "6.9",
+      "required": [
+        "6.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.9.2": {
+      "title": "Delivery, retry, and idempotent consumers",
+      "parent": "6.9",
+      "required": [
+        "6.9.1",
+        "6.2.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.9.3": {
+      "title": "Dead letters and poison messages",
+      "parent": "6.9",
+      "required": [
+        "6.9.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.10.1": {
+      "title": "Events versus commands",
+      "parent": "6.10",
+      "required": [
+        "6.9"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.10.2": {
+      "title": "Publish after commit",
+      "parent": "6.10",
+      "required": [
+        "6.10.1",
+        "3.9"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "6.10.3": {
+      "title": "Event-driven failure handling",
+      "parent": "6.10",
+      "required": [
+        "6.10.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "7.1.1": {
+      "title": "Performance versus scalability",
+      "parent": "7.1",
+      "required": [
+        "2.1",
+        "6.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "7.1.2": {
+      "title": "Bottlenecks and measurement",
+      "parent": "7.1",
+      "required": [
+        "7.1.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "7.1.3": {
+      "title": "Vertical and horizontal scale",
+      "parent": "7.1",
+      "required": [
+        "7.1.2",
+        "6.5"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "7.2.1": {
+      "title": "Load balancer role",
+      "parent": "7.2",
+      "required": [
+        "7.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "7.2.2": {
+      "title": "Health checks and draining",
+      "parent": "7.2",
+      "required": [
+        "7.2.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "7.2.3": {
+      "title": "Session affinity trade-offs",
+      "parent": "7.2",
+      "required": [
+        "7.2.2",
+        "6.5"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "7.3.1": {
+      "title": "What makes a system distributed",
+      "parent": "7.3",
+      "required": [
+        "7.1",
+        "6.9"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "7.3.2": {
+      "title": "Time, clocks, and ordering",
+      "parent": "7.3",
+      "required": [
+        "7.3.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "7.3.3": {
+      "title": "Consistency choices",
+      "parent": "7.3",
+      "required": [
+        "7.3.2",
+        "3.10"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "7.4.1": {
+      "title": "CAP terms",
+      "parent": "7.4",
+      "required": [
+        "7.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "7.4.2": {
+      "title": "CP, AP, and CAP limits",
+      "parent": "7.4",
+      "required": [
+        "7.4.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "7.5.1": {
+      "title": "Timeouts and retries",
+      "parent": "7.5",
+      "required": [
+        "6.1.2",
+        "7.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "7.5.2": {
+      "title": "Circuit breaking and bulkheads",
+      "parent": "7.5",
+      "required": [
+        "7.5.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "7.5.3": {
+      "title": "Backpressure and rate limits",
+      "parent": "7.5",
+      "required": [
+        "7.5.2",
+        "6.9"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "7.6.1": {
+      "title": "Module and service boundaries",
+      "parent": "7.6",
+      "required": [
+        "4.7",
+        "7.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "7.6.2": {
+      "title": "Sync versus async boundaries",
+      "parent": "7.6",
+      "required": [
+        "7.6.1",
+        "6.10"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "7.6.3": {
+      "title": "When not to split services",
+      "parent": "7.6",
+      "required": [
+        "7.6.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "7.7.1": {
+      "title": "Requirements and constraints",
+      "parent": "7.7",
+      "required": [
+        "7.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "7.7.2": {
+      "title": "High-level design and diagrams",
+      "parent": "7.7",
+      "required": [
+        "7.7.1",
+        "7.6"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "7.7.3": {
+      "title": "Trade-offs and ADRs",
+      "parent": "7.7",
+      "required": [
+        "7.7.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.1.1": {
+      "title": "Images and Dockerfiles",
+      "parent": "8.1",
+      "required": [
+        "5.9"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.1.2": {
+      "title": "Build context and image hygiene",
+      "parent": "8.1",
+      "required": [
+        "8.1.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.1.3": {
+      "title": "Running and inspecting containers",
+      "parent": "8.1",
+      "required": [
+        "8.1.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.2.1": {
+      "title": "Containers versus virtual machines",
+      "parent": "8.2",
+      "required": [
+        "8.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.2.2": {
+      "title": "Compose for local dependencies",
+      "parent": "8.2",
+      "required": [
+        "8.2.1",
+        "3.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.2.3": {
+      "title": "Container networking and volumes",
+      "parent": "8.2",
+      "required": [
+        "8.2.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.3.1": {
+      "title": "Cloud concepts",
+      "parent": "8.3",
+      "required": [],
+      "recommended": [],
+      "preview": []
+    },
+    "8.3.2": {
+      "title": "Azure resource hierarchy",
+      "parent": "8.3",
+      "required": [
+        "8.3.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.3.3": {
+      "title": "Core Azure services map",
+      "parent": "8.3",
+      "required": [
+        "8.3.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.4.1": {
+      "title": "Entra ID and identities",
+      "parent": "8.4",
+      "required": [
+        "8.3",
+        "6.7"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.4.2": {
+      "title": "RBAC and least privilege",
+      "parent": "8.4",
+      "required": [
+        "8.4.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.4.3": {
+      "title": "Managed identity versus secrets",
+      "parent": "8.4",
+      "required": [
+        "8.4.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.5.1": {
+      "title": "When Functions fit, and their limits",
+      "parent": "8.5",
+      "required": [
+        "8.3",
+        "6.10"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.5.2": {
+      "title": "Triggers, bindings, and state",
+      "parent": "8.5",
+      "required": [
+        "8.5.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.6.1": {
+      "title": "Container Apps hosting model",
+      "parent": "8.6",
+      "required": [
+        "8.2",
+        "8.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.6.2": {
+      "title": "Deploying the API container",
+      "parent": "8.6",
+      "required": [
+        "8.6.1",
+        "8.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.6.3": {
+      "title": "Configuration, secrets, and scale",
+      "parent": "8.6",
+      "required": [
+        "8.6.2",
+        "8.4"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.7.1": {
+      "title": "Search versus database lookup",
+      "parent": "8.7",
+      "required": [
+        "3.1"
+      ],
+      "recommended": [],
+      "preview": [
+        "9.5"
+      ]
+    },
+    "8.7.2": {
+      "title": "Azure AI Search index basics",
+      "parent": "8.7",
+      "required": [
+        "8.7.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.7.3": {
+      "title": "Search in the application path",
+      "parent": "8.7",
+      "required": [
+        "8.7.2",
+        "3.1.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.8.1": {
+      "title": "Why infrastructure as code",
+      "parent": "8.8",
+      "required": [
+        "8.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.8.2": {
+      "title": "Terraform state and plan",
+      "parent": "8.8",
+      "required": [
+        "8.8.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "8.8.3": {
+      "title": "Modules and environment split",
+      "parent": "8.8",
+      "required": [
+        "8.8.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.1.1": {
+      "title": "What an LLM does",
+      "parent": "9.1",
+      "required": [],
+      "recommended": [],
+      "preview": []
+    },
+    "9.1.2": {
+      "title": "Prompts, tokens, and cost",
+      "parent": "9.1",
+      "required": [
+        "9.1.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.1.3": {
+      "title": "Model hosting and quotas",
+      "parent": "9.1",
+      "required": [
+        "9.1.2",
+        "8.4"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.2.1": {
+      "title": "Instruction and context design",
+      "parent": "9.2",
+      "required": [
+        "9.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.2.2": {
+      "title": "Few-shot and output constraints",
+      "parent": "9.2",
+      "required": [
+        "9.2.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.2.3": {
+      "title": "Prompt failure modes",
+      "parent": "9.2",
+      "required": [
+        "9.2.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.3.1": {
+      "title": "Cleaning source documents",
+      "parent": "9.3",
+      "required": [
+        "9.1",
+        "3.13"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.3.2": {
+      "title": "Chunking for retrieval",
+      "parent": "9.3",
+      "required": [
+        "9.3.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.3.3": {
+      "title": "Permissions metadata",
+      "parent": "9.3",
+      "required": [
+        "9.3.2",
+        "6.4"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.4.1": {
+      "title": "What an embedding represents",
+      "parent": "9.4",
+      "required": [
+        "9.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.4.2": {
+      "title": "Creating and storing embeddings",
+      "parent": "9.4",
+      "required": [
+        "9.4.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.4.3": {
+      "title": "Embedding limits",
+      "parent": "9.4",
+      "required": [
+        "9.4.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.5.1": {
+      "title": "Similarity search",
+      "parent": "9.5",
+      "required": [
+        "9.4"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.5.2": {
+      "title": "Keyword, vector, and hybrid search",
+      "parent": "9.5",
+      "required": [
+        "9.5.1",
+        "8.7"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.5.3": {
+      "title": "Search technology choice",
+      "parent": "9.5",
+      "required": [
+        "9.5.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.6.1": {
+      "title": "RAG pipeline",
+      "parent": "9.6",
+      "required": [
+        "9.5",
+        "9.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.6.2": {
+      "title": "Grounding and refusal",
+      "parent": "9.6",
+      "required": [
+        "9.6.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.6.3": {
+      "title": "Index refresh and stale answers",
+      "parent": "9.6",
+      "required": [
+        "9.6.2",
+        "8.7.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.7.1": {
+      "title": "Agent loop and tools",
+      "parent": "9.7",
+      "required": [
+        "9.6",
+        "5.8"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.7.2": {
+      "title": "Tool least privilege",
+      "parent": "9.7",
+      "required": [
+        "9.7.1",
+        "6.4"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.7.3": {
+      "title": "State, checkpoints, and orchestration",
+      "parent": "9.7",
+      "required": [
+        "9.7.2",
+        "6.10"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.8.1": {
+      "title": "Labelled evaluation sets",
+      "parent": "9.8",
+      "required": [
+        "9.6"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.8.2": {
+      "title": "Quality, safety, latency, and cost metrics",
+      "parent": "9.8",
+      "required": [
+        "9.8.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.8.3": {
+      "title": "CI evaluation gate",
+      "parent": "9.8",
+      "required": [
+        "9.8.2"
+      ],
+      "recommended": [
+        "10.3"
+      ],
+      "preview": []
+    },
+    "9.9.1": {
+      "title": "Prompt injection",
+      "parent": "9.9",
+      "required": [
+        "9.2",
+        "9.6"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.9.2": {
+      "title": "Data leakage and secrets",
+      "parent": "9.9",
+      "required": [
+        "9.9.1",
+        "9.3.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.9.3": {
+      "title": "Audit and trust boundaries",
+      "parent": "9.9",
+      "required": [
+        "9.9.2",
+        "9.7.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.10.1": {
+      "title": "MCP purpose and roles",
+      "parent": "9.10",
+      "required": [
+        "9.7"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.10.2": {
+      "title": "A read-only MCP tool",
+      "parent": "9.10",
+      "required": [
+        "9.10.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "9.10.3": {
+      "title": "MCP boundaries",
+      "parent": "9.10",
+      "required": [
+        "9.10.2",
+        "9.7.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "10.1.1": {
+      "title": "Commits, trees, and history",
+      "parent": "10.1",
+      "required": [],
+      "recommended": [],
+      "preview": []
+    },
+    "10.1.2": {
+      "title": "Branches, merges, and rebases",
+      "parent": "10.1",
+      "required": [
+        "10.1.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "10.1.3": {
+      "title": "Undoing and inspecting history",
+      "parent": "10.1",
+      "required": [
+        "10.1.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "10.2.1": {
+      "title": "Testing pyramid",
+      "parent": "10.2",
+      "required": [
+        "5.7"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "10.2.2": {
+      "title": "Debugging from evidence",
+      "parent": "10.2",
+      "required": [
+        "10.2.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "10.2.3": {
+      "title": "Acceptance tests before agents",
+      "parent": "10.2",
+      "required": [
+        "10.2.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "10.3.1": {
+      "title": "CI pipeline shape",
+      "parent": "10.3",
+      "required": [
+        "10.2",
+        "10.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "10.3.2": {
+      "title": "OIDC, secrets, and secure deploy credentials",
+      "parent": "10.3",
+      "required": [
+        "10.3.1",
+        "8.4"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "10.3.3": {
+      "title": "Staging, rollback, and migrations",
+      "parent": "10.3",
+      "required": [
+        "10.3.2",
+        "3.9"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "10.4.1": {
+      "title": "Logs, metrics, and traces",
+      "parent": "10.4",
+      "required": [
+        "5.9.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "10.4.2": {
+      "title": "Health probes versus telemetry",
+      "parent": "10.4",
+      "required": [
+        "10.4.1",
+        "7.2.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "10.4.3": {
+      "title": "Instrumentation in the app",
+      "parent": "10.4",
+      "required": [
+        "10.4.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "10.5.1": {
+      "title": "Alerts that mean something",
+      "parent": "10.5",
+      "required": [
+        "10.4"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "10.5.2": {
+      "title": "Incident response steps",
+      "parent": "10.5",
+      "required": [
+        "10.5.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "10.5.3": {
+      "title": "Runbooks and post-incident notes",
+      "parent": "10.5",
+      "required": [
+        "10.5.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.1.1": {
+      "title": "Data literacy as evidence-based reasoning",
+      "parent": "11.1",
+      "required": [],
+      "recommended": [],
+      "preview": [
+        "3.1",
+        "11.15"
+      ]
+    },
+    "11.1.2": {
+      "title": "Turning questions into measurable questions",
+      "parent": "11.1",
+      "required": [
+        "11.1.1"
+      ],
+      "recommended": [],
+      "preview": [
+        "11.12"
+      ]
+    },
+    "11.2.1": {
+      "title": "Structured, semi-structured, and unstructured data",
+      "parent": "11.2",
+      "required": [
+        "11.1",
+        "3.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.2.2": {
+      "title": "Quantitative and qualitative data",
+      "parent": "11.2",
+      "required": [
+        "11.2.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.3.1": {
+      "title": "Primary and secondary sources",
+      "parent": "11.3",
+      "required": [
+        "11.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.3.2": {
+      "title": "Collection bias and consent",
+      "parent": "11.3",
+      "required": [
+        "11.3.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.4.1": {
+      "title": "Tables, documents, and events",
+      "parent": "11.4",
+      "required": [
+        "11.2",
+        "3.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.4.2": {
+      "title": "Schemas and identifiers",
+      "parent": "11.4",
+      "required": [
+        "11.4.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.5.1": {
+      "title": "Quality dimensions",
+      "parent": "11.5",
+      "required": [
+        "11.4",
+        "3.13"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.5.2": {
+      "title": "Validation rules",
+      "parent": "11.5",
+      "required": [
+        "11.5.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.6.1": {
+      "title": "Cleaning without destroying evidence",
+      "parent": "11.6",
+      "required": [
+        "11.5"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.6.2": {
+      "title": "Preparation for analysis and RAG",
+      "parent": "11.6",
+      "required": [
+        "11.6.1"
+      ],
+      "recommended": [
+        "9.3"
+      ],
+      "preview": []
+    },
+    "11.7.1": {
+      "title": "Centre and spread",
+      "parent": "11.7",
+      "required": [
+        "11.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.7.2": {
+      "title": "Distributions and outliers",
+      "parent": "11.7",
+      "required": [
+        "11.7.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.8.1": {
+      "title": "Probability as uncertainty",
+      "parent": "11.8",
+      "required": [
+        "11.7"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.8.2": {
+      "title": "Conditional probability",
+      "parent": "11.8",
+      "required": [
+        "11.8.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.9.1": {
+      "title": "Samples and inference",
+      "parent": "11.9",
+      "required": [
+        "11.8",
+        "11.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.9.2": {
+      "title": "Hypothesis and evidence strength",
+      "parent": "11.9",
+      "required": [
+        "11.9.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.10.1": {
+      "title": "Exploratory questions",
+      "parent": "11.10",
+      "required": [
+        "11.7",
+        "11.5"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.10.2": {
+      "title": "Comparing groups",
+      "parent": "11.10",
+      "required": [
+        "11.10.1"
+      ],
+      "recommended": [],
+      "preview": [
+        "11.13"
+      ]
+    },
+    "11.11.1": {
+      "title": "Choosing a chart",
+      "parent": "11.11",
+      "required": [
+        "11.7"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.11.2": {
+      "title": "Honest visual encoding",
+      "parent": "11.11",
+      "required": [
+        "11.11.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.12.1": {
+      "title": "Defining a metric",
+      "parent": "11.12",
+      "required": [
+        "11.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.12.2": {
+      "title": "Vanity versus decision metrics",
+      "parent": "11.12",
+      "required": [
+        "11.12.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.13.1": {
+      "title": "Correlation is not causation",
+      "parent": "11.13",
+      "required": [
+        "11.10"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.13.2": {
+      "title": "Causal claims and experiments",
+      "parent": "11.13",
+      "required": [
+        "11.13.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.14.1": {
+      "title": "Sources of bias",
+      "parent": "11.14",
+      "required": [
+        "11.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.14.2": {
+      "title": "Misleading presentations",
+      "parent": "11.14",
+      "required": [
+        "11.14.1",
+        "11.11"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.15.1": {
+      "title": "From result to decision",
+      "parent": "11.15",
+      "required": [
+        "11.12",
+        "11.9"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.15.2": {
+      "title": "Communicating uncertainty",
+      "parent": "11.15",
+      "required": [
+        "11.15.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.16.1": {
+      "title": "Narrative structure",
+      "parent": "11.16",
+      "required": [
+        "11.15",
+        "11.11"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.16.2": {
+      "title": "Audience and action",
+      "parent": "11.16",
+      "required": [
+        "11.16.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.17.1": {
+      "title": "Privacy and minimisation",
+      "parent": "11.17",
+      "required": [
+        "11.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.17.2": {
+      "title": "Access, retention, and deletion",
+      "parent": "11.17",
+      "required": [
+        "11.17.1",
+        "6.4"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "11.18.1": {
+      "title": "Data quality for AI systems",
+      "parent": "11.18",
+      "required": [
+        "11.5"
+      ],
+      "recommended": [
+        "9.3",
+        "9.8"
+      ],
+      "preview": []
+    },
+    "11.18.2": {
+      "title": "Evaluating AI claims with data",
+      "parent": "11.18",
+      "required": [
+        "11.18.1"
+      ],
+      "recommended": [
+        "9.8"
+      ],
       "preview": []
     }
   }

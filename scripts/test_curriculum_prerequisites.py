@@ -285,8 +285,9 @@ class Stage1ClassesIntegrationTests(unittest.TestCase):
         lesson = json.loads((REPO / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
         self.assertEqual(lesson["last_lesson_id"], "1.6.3.11")
         self.assertEqual(lesson["last_lesson_status"], "completed")
-        self.assertIsNone(lesson["next_lesson_id"])
-        self.assertEqual(lesson["next_lesson_status"], "not_determined")
+        self.assertEqual(lesson["current_module_id"], "1.6.4")
+        self.assertEqual(lesson["next_lesson_id"], "1.6.4.1")
+        self.assertEqual(lesson["next_lesson_status"], "not_started")
         retention = (REPO / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8")
         log = (REPO / "CURRICULUM_REVIEW_LOG.md").read_text(encoding="utf-8")
         self.assertNotIn("`1.6.3.7`", retention)
@@ -308,11 +309,11 @@ class Stage1ClassesIntegrationTests(unittest.TestCase):
             self.assertIn("`1.6.3.11` Method overriding and super", text)
             self.assertIn("1.6.3.1", text)
             self.assertIn("Getters, Setters and Private Fields", text)
-        self.assertIsNone(data["next_lesson_id"])
-        self.assertEqual(data["next_official_lesson_display"], "Next lesson not selected")
-        self.assertTrue(data["leaf_complete"])
+        self.assertEqual(data["next_lesson_id"], "1.6.4.1")
+        self.assertEqual(data["next_official_lesson_display"], "`1.6.4.1` Inheritance models and composition")
+        self.assertFalse(data["leaf_complete"])
         stored = json.loads((REPO / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
-        self.assertIsNone(stored["next_lesson_id"])
+        self.assertEqual(stored["next_lesson_id"], "1.6.4.1")
 
 
 class PauseResumeCompatibilityTests(unittest.TestCase):

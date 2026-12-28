@@ -36,33 +36,34 @@ def _sha256(path: Path) -> str:
 class StoredVersusDerivedStateTests(unittest.TestCase):
     def test_stored_checkpoint_history_differs_from_derived_next_lesson(self) -> None:
         stored = json.loads((REPO / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
-        self.assertIsNone(stored["next_lesson_id"])
-        self.assertIsNone(stored["next_lesson_title"])
-        self.assertEqual(stored["next_lesson_status"], "not_determined")
+        self.assertEqual(stored["current_module_id"], "1.6.4")
+        self.assertEqual(stored["next_lesson_id"], "1.6.4.1")
+        self.assertEqual(stored["next_lesson_title"], "Inheritance models and composition")
+        self.assertEqual(stored["next_lesson_status"], "not_started")
         self.assertEqual(stored["last_lesson_id"], "1.6.3.11")
         self.assertEqual(stored["last_lesson_status"], "completed")
 
         next_id, next_title, next_status = hierarchy.next_lesson_from_hierarchy(
-            "1.6.3", last_lesson_status="completed"
+            "1.6.4", last_lesson_status="completed"
         )
-        self.assertIsNone(next_id)
-        self.assertIsNone(next_title)
-        self.assertEqual(next_status, "not_determined")
+        self.assertEqual(next_id, "1.6.4.1")
+        self.assertEqual(next_title, "Inheritance models and composition")
+        self.assertEqual(next_status, "not_started")
 
         data = progress.build_progress()
-        self.assertIsNone(data["next_lesson_id"])
-        self.assertIsNone(data["next_lesson_title"])
-        self.assertEqual(data["resume_context"]["lesson_status"], "completed")
+        self.assertEqual(data["next_lesson_id"], "1.6.4.1")
+        self.assertEqual(data["next_lesson_title"], "Inheritance models and composition")
+        self.assertEqual(data["resume_context"]["lesson_status"], "not_started")
         self.assertIn("1.6.3.11", data["resume_prompt"])
         self.assertNotIn("1.6.3.11 Method overriding and super (in progress)", data["resume_prompt"])
 
         compact = gcc.build_session_context()
-        self.assertIn('"next_lesson_id": null', compact)
-        self.assertIn("| **Next official lesson** | Next lesson not selected |", compact)
+        self.assertIn('"next_lesson_id": "1.6.4.1"', compact)
+        self.assertIn("| **Next official lesson** | `1.6.4.1` Inheritance models and composition |", compact)
         official = compact.split("## Official numbered subtopics", 1)[1].split("## Retention context", 1)[0]
-        self.assertIn("Parent leaf status: complete.", official)
+        self.assertIn("Parent leaf status: incomplete.", official)
         self.assertNotIn("Parent leaf assessment pending", official)
-        for topic_id in ("1.6.3.6", "1.6.3.7", "1.6.3.8", "1.6.3.9", "1.6.3.10", "1.6.3.11"):
+        for topic_id in ("1.6.4.1", "1.6.4.2", "1.6.4.3"):
             self.assertIn(f"`{topic_id}`", official)
         readme = (REPO / "README.md").read_text(encoding="utf-8")
         protocol = (REPO / "CURRICULUM_TUTOR_PROTOCOL.md").read_text(encoding="utf-8")
@@ -73,18 +74,17 @@ class StoredVersusDerivedStateTests(unittest.TestCase):
 class LiveResumeAndHistoryTests(unittest.TestCase):
     def test_normal_resume_selects_1639_without_restarting_1638(self) -> None:
         data = progress.build_progress()
-        self.assertEqual(data["current_module_id"], "1.6.3")
-        self.assertTrue(data["leaf_complete"])
+        self.assertEqual(data["current_module_id"], "1.6.4")
+        self.assertFalse(data["leaf_complete"])
         self.assertEqual(data["last_completed_subtopic_id"], "1.6.3.11")
-        self.assertIsNone(data["next_lesson_id"])
-        self.assertEqual(data["status"], "Completed")
+        self.assertEqual(data["next_lesson_id"], "1.6.4.1")
+        self.assertEqual(data["status"], "Between subtopics")
         self.assertEqual(data["pause_status"], "Not paused")
         self.assertIsNone(data["current_activity_title"])
         prompt = data["resume_prompt"]
-        self.assertIn("Current module: 1.6.3 Classes.", prompt)
+        self.assertIn("Current module: 1.6.4 Inheritance.", prompt)
         self.assertIn("Last completed numbered lesson: 1.6.3.11 Method overriding and super.", prompt)
-        self.assertIn("The next official lesson has not been selected.", prompt)
-        self.assertIn("Do not invent a lesson ID or title.", prompt)
+        self.assertIn("Next official lesson: 1.6.4.1 Inheritance models and composition (not_started).", prompt)
         self.assertNotIn("1.5.2.1", prompt)
         for reserved in prereq.RESERVED_HISTORICAL_IDS:
             self.assertNotIn(f"`{reserved}`", (REPO / "Curriculum-Master-Index.md").read_text(encoding="utf-8"))

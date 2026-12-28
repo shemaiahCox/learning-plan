@@ -212,7 +212,7 @@ class HierarchyAndPositionTests(unittest.TestCase):
         self.assertIn("curriculum_retention.py lesson", text)
         lesson = json.loads((REPO / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
         self.assertIn(f"`{lesson['last_lesson_id']}` {lesson['last_lesson_title']}", text)
-        self.assertIn("**Parent module complete** | yes", text)
+        self.assertIn("**Parent module complete** | no", text)
         self.assertIn("**Current learning activity** | None active", text)
         last_activity = json.loads((REPO / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8"))
         import curriculum_activity as activity
@@ -220,7 +220,7 @@ class HierarchyAndPositionTests(unittest.TestCase):
         self.assertIsNotNone(latest)
         self.assertIn(f"**Last completed learning activity** | {latest['activity_title']}", text)
         self.assertIn("**Current concept** | Not applicable", text)
-        self.assertIn("**Next official lesson** | Next lesson not selected", text)
+        self.assertIn("**Next official lesson** | `1.6.4.1` Inheritance models and composition", text)
         self.assertIn("**Pause status** | Not paused", text)
         self.assertIn("## Option B v2: Checkpoint JSON Schema and Validation Rules", text)
         self.assertIn("`1.6.3.11` Method overriding and super", text)

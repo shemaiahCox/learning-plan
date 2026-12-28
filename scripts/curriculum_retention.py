@@ -319,8 +319,13 @@ def validate_stored_lesson_state(
         "next_lesson_status": data.get("next_lesson_status"),
         "last_session_date": data.get("last_session_date"),
     }
-    errors.extend(validate_lesson_progress({"lesson_progress": progress}, catalog))
     module_id = data.get("current_module_id")
+    last_id = data.get("last_lesson_id")
+    progressed = _stored_completed_leaf_transition(data, catalog)
+    if progressed:
+        errors.extend(_validate_progressed_lesson_state(data, catalog))
+    else:
+        errors.extend(validate_lesson_progress({"lesson_progress": progress}, catalog))
     title = data.get("current_module_title")
     if isinstance(module_id, str) and module_id in catalog and title != catalog[module_id]:
         errors.append(
@@ -328,6 +333,103 @@ def validate_stored_lesson_state(
         )
     elif not isinstance(title, str) or not title.strip():
         errors.append("current_module_title must match the Master Index leaf name.")
+    if progressed and isinstance(last_id, str) and isinstance(module_id, str):
+        if last_id == module_id or last_id.startswith(str(module_id) + "."):
+            errors.append(
+                "Progressed lesson state must keep the last completed official lesson "
+                "from the previous leaf."
+            )
+    return errors
+
+
+def _leaf_order(leaves: dict[str, str]) -> list[str]:
+    return list(leaves)
+
+
+def _parent_leaf_of(lesson_id: str, leaves: dict[str, str]) -> str | None:
+    if lesson_id in leaves:
+        return lesson_id
+    parts = lesson_id.split(".")
+    while len(parts) > 1:
+        parts = parts[:-1]
+        candidate = ".".join(parts)
+        if candidate in leaves:
+            return candidate
+    return None
+
+
+def _stored_completed_leaf_transition(data: dict[str, Any], leaves: dict[str, str]) -> bool:
+    module_id = data.get("current_module_id")
+    last_id = data.get("last_lesson_id")
+    if not isinstance(module_id, str) or not isinstance(last_id, str):
+        return False
+    if last_id == module_id or last_id.startswith(module_id + "."):
+        return False
+    return data.get("last_lesson_status") == "completed"
+
+
+def _validate_progressed_lesson_state(
+    data: dict[str, Any],
+    leaves: dict[str, str],
+) -> list[str]:
+    """Allow stored continuation to name the next leaf while keeping the last completed lesson."""
+    errors: list[str] = []
+    module_id = data.get("current_module_id")
+    last_id = data.get("last_lesson_id")
+    if not isinstance(module_id, str) or module_id not in leaves:
+        errors.append("current_module_id must be a Master Index leaf.")
+        return errors
+    if module_id in parse_master_completed():
+        errors.append("Progressed lesson state cannot keep a completed leaf as the current module.")
+    if not isinstance(last_id, str) or not LESSON_ID_RE.match(last_id):
+        errors.append("last_lesson_id must be a hierarchical lesson ID.")
+        return errors
+    previous_leaf = _parent_leaf_of(last_id, leaves)
+    if previous_leaf is None:
+        errors.append(f"last_lesson_id `{last_id}` is not an official curriculum ID.")
+        return errors
+    order = _leaf_order(leaves)
+    if previous_leaf not in order or module_id not in order:
+        errors.append("Progressed lesson state references an unknown Master Index leaf.")
+        return errors
+    if order.index(previous_leaf) >= order.index(module_id):
+        errors.append("last_lesson_id must belong to a previous Master Index leaf.")
+    if previous_leaf not in parse_master_completed():
+        errors.append(
+            f"Cannot continue on `{module_id}` until previous leaf `{previous_leaf}` is complete."
+        )
+    errors.extend(_check_lesson_title(data.get("last_lesson_title"), "last_lesson_title", last_id, leaves))
+    if data.get("last_lesson_status") != "completed":
+        errors.append("Progressed lesson state requires last_lesson_status completed.")
+    next_id = data.get("next_lesson_id")
+    if next_id is None:
+        if data.get("next_lesson_title") is not None:
+            errors.append("next_lesson_title must be null when next_lesson_id is null.")
+        if data.get("next_lesson_status") != "not_determined":
+            errors.append("next_lesson_status must be not_determined when next_lesson_id is null.")
+    else:
+        errors.extend(_check_lesson_id(next_id, "next_lesson_id", module_id, leaves))
+        if data.get("next_lesson_status") not in KNOWN_NEXT_LESSON_STATUSES:
+            errors.append(
+                "next_lesson_status must be not_started or in_progress when a next lesson is named."
+            )
+        errors.extend(
+            _check_lesson_title(
+                data.get("next_lesson_title"),
+                "next_lesson_title",
+                next_id if isinstance(next_id, str) else None,
+                leaves,
+            )
+        )
+    if not _valid_iso_date(data.get("last_session_date")):
+        errors.append("last_session_date must be YYYY-MM-DD.")
+    official = __import__("curriculum_hierarchy").official_subtopics_for_leaf(previous_leaf)
+    if official and last_id not in leaves and last_id != previous_leaf:
+        official_ids = {item["topic_id"] for item in official}
+        if last_id not in official_ids:
+            errors.append(
+                f"last_lesson_id `{last_id}` is not an official numbered subtopic of `{previous_leaf}`."
+            )
     return errors
 
 
@@ -373,6 +475,8 @@ def format_exact_lesson_section(state: LessonState, parent_complete: bool) -> st
             last_lesson_status=state.last_lesson_status,
         )
         blocked = hierarchy.blocked_next_lesson_message(state.current_module_id)
+        if not blocked:
+            blocked = hierarchy.blocked_transition_message(state.current_module_id)
         if next_id and next_title:
             next_value = f"`{next_id}` {next_title} ({next_status})"
         elif blocked:

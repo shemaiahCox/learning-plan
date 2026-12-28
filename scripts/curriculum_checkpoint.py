@@ -1160,6 +1160,13 @@ def _example_state() -> dict[str, Any]:
         last_id = lesson.last_lesson_id or module_id
         last_title = lesson.last_lesson_title or module_title
         session_date = lesson.last_session_date or "2026-12-23"
+        if last_id and not (last_id == module_id or str(last_id).startswith(str(module_id) + ".")):
+            if lesson.next_lesson_id and lesson.next_lesson_title:
+                last_id = lesson.next_lesson_id
+                last_title = lesson.next_lesson_title
+            else:
+                last_id = module_id
+                last_title = module_title
     except cr.LessonStateError:
         module_id = next(iter(leaves), "1.1")
         module_title = leaves.get(module_id, "Illustrative leaf")

@@ -3,15 +3,9 @@
 > **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.
 > Preferred paste for a new Microsoft 365 Copilot conversation. The full audit snapshot remains `COPILOT_LEARNING_CONTEXT.md`.
 
-**Generated at:** 2026-12-28 12:39:16 UTC  
-**Source fingerprint:** `1a2d6eea3239bb6ae463a97a66df83e2a6a43daf40324bd4ee50c702c1f1c349`  
+**Generated at:** 2026-12-28 13:45:07 UTC  
+**Source fingerprint:** `256c66c9bbe3dc4a898bdf0037fb102e89b42028312076d3f2997df403916f75`  
 **Retention protocol version:** Option B v2
-
----
-
-## Generation notices
-
-- Exact lesson continuation module differs from the Master Index current module. Section 2 remains the completion position. Resume from Exact Lesson Continuation State.
 
 ---
 
@@ -68,6 +62,7 @@ A total of 0–6 exists only when all three dimensions are scored in the same re
 - Official numbered subtopics belong in `Curriculum-Master-Index.md` beneath their parent leaf. Do not invent missing historical subtopics.
 - After a successful import, the next official lesson is the next incomplete official subtopic of the current leaf whose REQUIRED prerequisites are satisfied. If that lesson is blocked, keep the current position and report the unmet REQUIRED prerequisite. If none is recorded, leave `next_lesson_id` null and `next_lesson_status` `not_determined`.
 - If every recorded subtopic is complete and the parent leaf is still incomplete, report: All recorded subtopics completed. Parent leaf assessment pending. Do not advance to the next parent leaf.
+- If the current leaf is complete, continuation advances to the next incomplete Master Index leaf and its first incomplete official subtopic when REQUIRED prerequisites are satisfied. Keep the last completed official lesson. If that next lesson is blocked, keep the current position and report the unmet REQUIRED prerequisite. Do not skip a blocked lesson. Do not advance during an active pause.
 - If the next subtopic ID or title is not recorded, check verified curriculum records first. Use an existing recorded next lesson if one is present. Otherwise leave the official next lesson ID null. You may propose an appropriate next topic from verified material, or ask Shemaiah. Do not invent an ID or title. Persist the next lesson only after it is verified and selected.
 
 ### Pause and resume
@@ -137,11 +132,11 @@ Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, `CURR
 
 | Field | Value |
 | --- | --- |
-| **Current module** | `1.6.3` Classes |
+| **Current module** | `1.6.4` Inheritance |
 | **Current Master Index leaf** | `1.6.4` Inheritance |
 | **Leaf completion** | not complete |
 | **Parent completion status** | not complete |
-| **Current subtopic** | Next lesson not selected |
+| **Current subtopic** | `1.6.4.1` Inheritance models and composition |
 | **Current in-progress subtopic** | None active |
 | **Current learning activity** | None active |
 | **Last completed numbered lesson** | `1.6.3.11` Method overriding and super |
@@ -149,12 +144,12 @@ Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, `CURR
 | **Last completed activity assessment** | 6/6 (Strong) |
 | **Concepts recently demonstrated** | Getter syntax and property-style access; Setter syntax and validation; Private class fields using #; Backing properties and direct property access; Avoiding recursive setter invocation |
 | **Current concept** | Not applicable |
-| **Next official lesson** | Next lesson not selected |
+| **Next official lesson** | `1.6.4.1` Inheritance models and composition |
 | **Last completed subtopic** | `1.6.3.11` Method overriding and super |
 | **Pause status** | Not paused |
 | **Last completed leaf** | `1.6.3` Classes |
 | **Completed leaves** | 11 |
-| **Exact stop point** | Stopped after `1.6.3.11` Method overriding and super (completed) on 2026-12-28. Next subtopic: Next lesson not selected. |
+| **Exact stop point** | Stopped after `1.6.3.11` Method overriding and super (completed) on 2026-12-28. Next subtopic: `1.6.4.1` Inheritance models and composition. |
 | **Last pause date** | Not paused |
 | **Last recorded session date** | 2026-12-28 |
 | **Outstanding exercises** | None recorded |
@@ -162,8 +157,8 @@ Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, `CURR
 | **Exercises already completed** | None recorded |
 | **Misconceptions requiring reinforcement** | None recorded |
 | **Exact pause/resume position** | No active pause. Last recorded lesson `1.6.3.11` Method overriding and super (completed). |
-| **Next teaching action** | Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
-| **Next learning action** | Stay inside `1.6.3` Classes. Next lesson not selected. Copilot may propose an appropriate next topic from verified curriculum material. Leave the official next lesson ID null until that topic is verified and selected. Do not invent a lesson ID or title. |
+| **Next teaching action** | Resume `1.6.4.1` Inheritance models and composition (not_started). |
+| **Next learning action** | Resume `1.6.4.1` Inheritance models and composition (not_started). |
 
 ### Relevant prerequisites
 
@@ -181,19 +176,19 @@ Stored record from `CURRICULUM_LESSON_STATE.json`. Do not invent a next lesson. 
 
 ```json
 {
-  "current_module_id": "1.6.3",
-  "current_module_title": "Classes",
+  "current_module_id": "1.6.4",
+  "current_module_title": "Inheritance",
   "last_lesson_id": "1.6.3.11",
   "last_lesson_title": "Method overriding and super",
   "last_lesson_status": "completed",
-  "next_lesson_id": null,
-  "next_lesson_title": null,
-  "next_lesson_status": "not_determined",
+  "next_lesson_id": "1.6.4.1",
+  "next_lesson_title": "Inheritance models and composition",
+  "next_lesson_status": "not_started",
   "last_session_date": "2026-12-28"
 }
 ```
 
-**Parent module complete:** yes
+**Parent module complete:** no
 
 ---
 
@@ -260,22 +255,15 @@ Generated from `CURRICULUM_ACTIVITY_HISTORY.json`. Completed unnumbered activiti
 
 Generated from `Curriculum-Master-Index.md`. Subtopics complete independently. A completed subtopic does not complete the parent leaf. Unnumbered activities are listed separately and are not official subtopics.
 
-### `1.6.3` Classes
+### `1.6.4` Inheritance
 
-Parent leaf status: complete.
+Parent leaf status: incomplete.
 
 | Status | Subtopic | Title |
 | :---: | --- | --- |
-| [x] | `1.6.3.6` | Class Inheritance Using extends |
-| [x] | `1.6.3.7` | Class declarations and constructors |
-| [x] | `1.6.3.8` | Instance methods and public fields |
-| [x] | `1.6.3.9` | Getters, setters, and private fields |
-| [x] | `1.6.3.10` | Static methods and static properties |
-| [x] | `1.6.3.11` | Method overriding and super |
-
-Reserved historical IDs `1.6.3.1`–`1.6.3.5` remain unused. They have no verified titles or completion and are not official rows.
-
-Existing unnumbered activity evidence may support abbreviated teaching and targeted assessment for `1.6.3.7`–`1.6.3.11`. It does not complete those numbered lessons. Official completion requires demonstrated coverage and a valid COMPLETION checkpoint.
+| [ ] | `1.6.4.1` | Inheritance models and composition |
+| [ ] | `1.6.4.2` | Designing substitutable types |
+| [ ] | `1.6.4.3` | Polymorphism in practice |
 
 ---
 
@@ -588,7 +576,7 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
 {
   "checkpoint_type": "REVIEW",
   "completion": {
-    "topic_id": "1.6.3",
+    "topic_id": "1.6.4",
     "mark_complete": false,
     "summary": null,
     "evidence": "Illustrative observed evidence. Do not import this example."
@@ -605,9 +593,9 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
     }
   ],
   "lesson_progress": {
-    "module_id": "1.6.3",
-    "last_lesson_id": "1.6.3.11",
-    "last_lesson_title": "Method overriding and super",
+    "module_id": "1.6.4",
+    "last_lesson_id": "1.6.4.1",
+    "last_lesson_title": "Inheritance models and composition",
     "last_lesson_status": "completed",
     "next_lesson_id": null,
     "next_lesson_title": null,
@@ -623,16 +611,16 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
 {
   "checkpoint_type": "COMPLETION",
   "completion": {
-    "topic_id": "1.6.3",
+    "topic_id": "1.6.4",
     "mark_complete": false,
     "summary": null,
     "evidence": "Illustrative observed evidence. Do not import this example."
   },
   "assessments": [],
   "lesson_progress": {
-    "module_id": "1.6.3",
-    "last_lesson_id": "1.6.3.11",
-    "last_lesson_title": "Method overriding and super",
+    "module_id": "1.6.4",
+    "last_lesson_id": "1.6.4.1",
+    "last_lesson_title": "Inheritance models and composition",
     "last_lesson_status": "completed",
     "next_lesson_id": null,
     "next_lesson_title": null,
@@ -641,7 +629,7 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   },
   "activity_completion": {
     "activity_title": "Illustrative unnumbered activity",
-    "parent_module_id": "1.6.3",
+    "parent_module_id": "1.6.4",
     "completion_date": "2026-12-28",
     "completion_status": "completed",
     "concepts_covered": [
@@ -665,16 +653,16 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
 {
   "checkpoint_type": "PAUSE",
   "completion": {
-    "topic_id": "1.6.3",
+    "topic_id": "1.6.4",
     "mark_complete": false,
     "summary": null,
     "evidence": "Illustrative observed evidence. Do not import this example."
   },
   "assessments": [],
   "lesson_progress": {
-    "module_id": "1.6.3",
-    "last_lesson_id": "1.6.3.11",
-    "last_lesson_title": "Method overriding and super",
+    "module_id": "1.6.4",
+    "last_lesson_id": "1.6.4.1",
+    "last_lesson_title": "Inheritance models and composition",
     "last_lesson_status": "in_progress",
     "next_lesson_id": null,
     "next_lesson_title": null,
@@ -682,9 +670,9 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
     "last_session_date": "2026-12-28"
   },
   "pause_context": {
-    "module_id": "1.6.3",
-    "lesson_id": "1.6.3.11",
-    "lesson_title": "Method overriding and super",
+    "module_id": "1.6.4",
+    "lesson_id": "1.6.4.1",
+    "lesson_title": "Inheritance models and composition",
     "lesson_status": "in_progress",
     "concepts_covered": [
       "Illustrative concept actually taught"
@@ -713,16 +701,16 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
 {
   "checkpoint_type": "PAUSE",
   "completion": {
-    "topic_id": "1.6.3",
+    "topic_id": "1.6.4",
     "mark_complete": false,
     "summary": null,
     "evidence": "Illustrative observed evidence. Do not import this example."
   },
   "assessments": [],
   "lesson_progress": {
-    "module_id": "1.6.3",
-    "last_lesson_id": "1.6.3.11",
-    "last_lesson_title": "Method overriding and super",
+    "module_id": "1.6.4",
+    "last_lesson_id": "1.6.4.1",
+    "last_lesson_title": "Inheritance models and composition",
     "last_lesson_status": "completed",
     "next_lesson_id": null,
     "next_lesson_title": null,
@@ -730,7 +718,7 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
     "last_session_date": "2026-12-28"
   },
   "pause_context": {
-    "module_id": "1.6.3",
+    "module_id": "1.6.4",
     "lesson_id": null,
     "lesson_title": "Illustrative unnumbered activity",
     "lesson_status": "in_progress",
@@ -761,16 +749,16 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
 {
   "checkpoint_type": "END_OF_SESSION",
   "completion": {
-    "topic_id": "1.6.3",
+    "topic_id": "1.6.4",
     "mark_complete": false,
     "summary": null,
     "evidence": "Illustrative observed evidence. Do not import this example."
   },
   "assessments": [],
   "lesson_progress": {
-    "module_id": "1.6.3",
-    "last_lesson_id": "1.6.3.11",
-    "last_lesson_title": "Method overriding and super",
+    "module_id": "1.6.4",
+    "last_lesson_id": "1.6.4.1",
+    "last_lesson_title": "Inheritance models and composition",
     "last_lesson_status": "in_progress",
     "next_lesson_id": null,
     "next_lesson_title": null,
@@ -778,9 +766,9 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
     "last_session_date": "2026-12-28"
   },
   "pause_context": {
-    "module_id": "1.6.3",
-    "lesson_id": "1.6.3.11",
-    "lesson_title": "Method overriding and super",
+    "module_id": "1.6.4",
+    "lesson_id": "1.6.4.1",
+    "lesson_title": "Inheritance models and composition",
     "lesson_status": "in_progress",
     "concepts_covered": [
       "Illustrative concept actually taught"

@@ -269,15 +269,140 @@ def next_lesson_from_hierarchy(
     return str(nxt["topic_id"]), str(nxt["title"]), "not_started"
 
 
+def ordered_leaf_ids(text: str | None = None) -> list[str]:
+    return list(parse_master_leaves(text))
+
+
+def next_incomplete_leaf(leaf_id: str, text: str | None = None) -> str | None:
+    """Return the next incomplete Master Index leaf after leaf_id, in file order."""
+    leaves = ordered_leaf_ids(text)
+    completed = parse_master_completed_leaves(text)
+    if leaf_id not in leaves:
+        return None
+    for candidate in leaves[leaves.index(leaf_id) + 1 :]:
+        if candidate not in completed:
+            return candidate
+    return None
+
+
+def pause_is_active() -> bool:
+    try:
+        import curriculum_checkpoint as checkpoint
+
+        return bool(checkpoint.load_pause_state().get("paused"))
+    except Exception:
+        # An unreadable pause record must not allow a completed-leaf advance.
+        return True
+
+
+def completed_leaf_transition(
+    leaf_id: str,
+    text: str | None = None,
+) -> dict[str, Any]:
+    """Describe the safe transition out of a completed Master Index leaf."""
+    result: dict[str, Any] = {
+        "ready": False,
+        "next_leaf_id": None,
+        "next_leaf_title": None,
+        "next_lesson_id": None,
+        "next_lesson_title": None,
+        "blockers": [],
+        "reason": None,
+    }
+    leaves = parse_master_leaves(text)
+    completed = parse_master_completed_leaves(text)
+    if leaf_id not in leaves:
+        result["reason"] = "missing_current_leaf"
+        return result
+    if leaf_id not in completed:
+        result["reason"] = "current_leaf_incomplete"
+        return result
+    nxt_leaf = next_incomplete_leaf(leaf_id, text)
+    if nxt_leaf is None:
+        result["reason"] = "missing_next_leaf"
+        return result
+    result["next_leaf_id"] = nxt_leaf
+    result["next_leaf_title"] = leaves[nxt_leaf]
+    official = official_subtopics_for_leaf(nxt_leaf, text)
+    if not official:
+        result["reason"] = "missing_official_subtopics"
+        return result
+    first = next_incomplete_subtopic(nxt_leaf, text)
+    if first is None:
+        result["reason"] = "missing_official_subtopics"
+        return result
+    result["next_lesson_id"] = str(first["topic_id"])
+    result["next_lesson_title"] = str(first["title"])
+    blockers = next_lesson_blockers(nxt_leaf, text)
+    if blockers:
+        result["blockers"] = blockers
+        result["reason"] = "blocked_required"
+        return result
+    result["ready"] = True
+    result["reason"] = "ready"
+    return result
+
+
+def blocked_transition_message(
+    leaf_id: str,
+    text: str | None = None,
+) -> str | None:
+    transition = completed_leaf_transition(leaf_id, text)
+    if transition["reason"] != "blocked_required":
+        return None
+    missing = ", ".join(f"`{item}`" for item in transition["blockers"])
+    return (
+        f"Next official lesson `{transition['next_lesson_id']}` "
+        f"{transition['next_lesson_title']} is blocked. "
+        f"Unmet REQUIRED prerequisites: {missing}."
+    )
+
+
 def refresh_lesson_record(
     record: dict[str, Any],
     text: str | None = None,
+    *,
+    paused: bool | None = None,
 ) -> dict[str, Any]:
-    """Fill next lesson from official Master Index subtopics when verified."""
+    """Fill next lesson from official Master Index subtopics when verified.
+
+    When the current leaf is complete, advance to the next eligible leaf's first
+    official subtopic if REQUIRED prerequisites are satisfied. Preserve the last
+    completed official lesson. Do not advance during an active pause or while the
+    last lesson is in progress.
+    """
     updated = dict(record)
     module_id = str(updated.get("current_module_id") or "")
     if updated.get("last_lesson_status") == "in_progress":
         return updated
+    active_pause = pause_is_active() if paused is None else paused
+    if active_pause:
+        next_id, next_title, next_status = next_lesson_from_hierarchy(
+            module_id,
+            last_lesson_status=str(updated.get("last_lesson_status") or ""),
+            text=text,
+        )
+        updated["next_lesson_id"] = next_id
+        updated["next_lesson_title"] = next_title
+        updated["next_lesson_status"] = next_status
+        return updated
+
+    completed = parse_master_completed_leaves(text)
+    if module_id in completed and updated.get("last_lesson_status") == "completed":
+        transition = completed_leaf_transition(module_id, text)
+        if transition["ready"]:
+            leaves = parse_master_leaves(text)
+            updated["current_module_id"] = transition["next_leaf_id"]
+            updated["current_module_title"] = leaves[str(transition["next_leaf_id"])]
+            updated["next_lesson_id"] = transition["next_lesson_id"]
+            updated["next_lesson_title"] = transition["next_lesson_title"]
+            updated["next_lesson_status"] = "not_started"
+            return updated
+        updated["next_lesson_id"] = None
+        updated["next_lesson_title"] = None
+        updated["next_lesson_status"] = "not_determined"
+        return updated
+
     next_id, next_title, next_status = next_lesson_from_hierarchy(
         module_id,
         last_lesson_status=str(updated.get("last_lesson_status") or ""),
@@ -347,10 +472,9 @@ def format_subtopic_section(leaf_id: str | None = None, text: str | None = None)
             )
             lines.append("")
             lines.append(
-                "Existing unnumbered activity evidence may support abbreviated teaching "
-                "and targeted assessment for `1.6.3.7`–`1.6.3.11`. It does not complete "
-                "those numbered lessons. Official completion requires demonstrated coverage "
-                "and a valid COMPLETION checkpoint."
+                "Official numbered lessons `1.6.3.6`–`1.6.3.11` are recorded complete. "
+                "Unnumbered activity evidence did not complete those numbered lessons. "
+                "A completed subtopic still does not complete a later parent leaf."
             )
         lines.append("")
     if not rendered:

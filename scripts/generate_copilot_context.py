@@ -1490,6 +1490,7 @@ A total of 0–6 exists only when all three dimensions are scored in the same re
 - Official numbered subtopics belong in `Curriculum-Master-Index.md` beneath their parent leaf. Do not invent missing historical subtopics.
 - After a successful import, the next official lesson is the next incomplete official subtopic of the current leaf whose REQUIRED prerequisites are satisfied. If that lesson is blocked, keep the current position and report the unmet REQUIRED prerequisite. If none is recorded, leave `next_lesson_id` null and `next_lesson_status` `not_determined`.
 - If every recorded subtopic is complete and the parent leaf is still incomplete, report: All recorded subtopics completed. Parent leaf assessment pending. Do not advance to the next parent leaf.
+- If the current leaf is complete, continuation advances to the next incomplete Master Index leaf and its first incomplete official subtopic when REQUIRED prerequisites are satisfied. Keep the last completed official lesson. If that next lesson is blocked, keep the current position and report the unmet REQUIRED prerequisite. Do not skip a blocked lesson. Do not advance during an active pause.
 - If the next subtopic ID or title is not recorded, check verified curriculum records first. Use an existing recorded next lesson if one is present. Otherwise leave the official next lesson ID null. You may propose an appropriate next topic from verified material, or ask Shemaiah. Do not invent an ID or title. Persist the next lesson only after it is verified and selected.
 
 ### Pause and resume

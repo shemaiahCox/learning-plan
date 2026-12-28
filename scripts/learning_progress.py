@@ -207,6 +207,9 @@ def next_official_lesson_display(lesson: cr.LessonState) -> str:
     blocked = hierarchy.blocked_next_lesson_message(lesson.current_module_id)
     if blocked:
         return blocked
+    blocked_transition = hierarchy.blocked_transition_message(lesson.current_module_id)
+    if blocked_transition:
+        return blocked_transition
     return NEXT_LESSON_NOT_SELECTED
 
 
@@ -336,6 +339,8 @@ def next_learning_action(lesson: cr.LessonState, pause: dict[str, Any], leaf_com
         import curriculum_hierarchy as hierarchy
 
         blocked = hierarchy.blocked_next_lesson_message(lesson.current_module_id)
+        if not blocked:
+            blocked = hierarchy.blocked_transition_message(lesson.current_module_id)
         if blocked:
             return (
                 f"{blocked} Preserve the current learning position. "

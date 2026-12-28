@@ -62,15 +62,15 @@ class CompactContextLiveTests(unittest.TestCase):
     def test_exact_lesson_continuation_comes_from_state_file(self) -> None:
         record = _lesson_record(self.compact)
         self.assertEqual(record, self.lesson)
-        self.assertEqual(record["current_module_id"], "1.6.3")
+        self.assertEqual(record["current_module_id"], "1.6.4")
         self.assertEqual(record["last_lesson_id"], "1.6.3.11")
         self.assertEqual(record["last_lesson_title"], "Method overriding and super")
         self.assertEqual(record["last_lesson_status"], "completed")
-        self.assertIsNone(record["next_lesson_id"])
-        self.assertIsNone(record["next_lesson_title"])
-        self.assertEqual(record["next_lesson_status"], "not_determined")
+        self.assertEqual(record["next_lesson_id"], "1.6.4.1")
+        self.assertEqual(record["next_lesson_title"], "Inheritance models and composition")
+        self.assertEqual(record["next_lesson_status"], "not_started")
         self.assertEqual(record["last_session_date"], self.lesson["last_session_date"])
-        self.assertIn("**Parent module complete:** yes", self.compact)
+        self.assertIn("**Parent module complete:** no", self.compact)
         source = (REPO / "scripts" / "generate_copilot_context.py").read_text(encoding="utf-8")
         self.assertNotIn("1.6.3.6", source)
         self.assertNotIn("Class Inheritance Using extends", source)
@@ -172,12 +172,12 @@ class CompactContextLiveTests(unittest.TestCase):
             "After each subtopic, emit a JSON checkpoint automatically.",
             "### Pause and resume",
             "### Subtopic completion",
-            "| **Current subtopic** | Next lesson not selected |",
+            "| **Current subtopic** | `1.6.4.1` Inheritance models and composition |",
             "| **Current learning activity** | None active |",
             "| **Last completed learning activity** |",
             "| **Last completed activity assessment** | 6/6 (Strong) |",
             "| **Current concept** | Not applicable |",
-            "| **Next official lesson** | Next lesson not selected |",
+            "| **Next official lesson** | `1.6.4.1` Inheritance models and composition |",
             "| **Last pause date** | Not paused |",
             "| **Last completed subtopic** | `1.6.3.11` Method overriding and super |",
             "| **Exact stop point** |",
@@ -221,10 +221,10 @@ class CompactContextLiveTests(unittest.TestCase):
         for token in required:
             self.assertIn(token, self.compact)
         self.assertNotIn("See CURRICULUM_TUTOR_PROTOCOL.md for the teaching rules", self.compact)
-        self.assertIn("| **Next official lesson** | Next lesson not selected |", self.compact)
+        self.assertIn("| **Next official lesson** | `1.6.4.1` Inheritance models and composition |", self.compact)
         action = self.compact.split("| **Next learning action** |", 1)[1].split("|", 1)[0]
-        self.assertIn("Next lesson not selected", action)
-        self.assertIn("Do not invent a lesson ID or title", action)
+        self.assertIn("1.6.4.1", action)
+        self.assertIn("Inheritance models and composition", action)
         history = json.loads((REPO / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8"))
         latest = activity.last_completed(history)
         self.assertIsNotNone(latest)
@@ -236,11 +236,11 @@ class CompactContextLiveTests(unittest.TestCase):
             self.assertIn(title, recent_section)
 
     def test_full_and_compact_contexts_share_authoritative_position(self) -> None:
-        self.assertIn("`1.6.3`", self.full)
-        self.assertIn("**Parent module complete** | yes", self.full)
-        self.assertIn("**Parent module complete:** yes", self.compact)
-        self.assertIn("Class Inheritance Using extends", self.full)
-        self.assertIn("Class Inheritance Using extends", self.compact)
+        self.assertIn("`1.6.4`", self.full)
+        self.assertIn("**Parent module complete** | no", self.full)
+        self.assertIn("**Parent module complete:** no", self.compact)
+        self.assertIn("Inheritance models and composition", self.full)
+        self.assertIn("Inheritance models and composition", self.compact)
         self.assertIn("## Section 5: End-of-session handoff protocol", self.full)
 
 

@@ -5,7 +5,7 @@
 Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md).
 
 **Retention protocol version:** Option B v2  
-**Generated at:** 2026-12-28 12:39:16 UTC
+**Generated at:** 2026-12-28 13:45:07 UTC
 
 ---
 
@@ -26,11 +26,11 @@ Generated from `CURRICULUM_LESSON_STATE.json`. Lesson position is separate from 
 
 | Field | Value |
 | --- | --- |
-| **Current Master Index module** | `1.6.3` Classes |
-| **Parent module complete** | yes |
+| **Current Master Index module** | `1.6.4` Inheritance |
+| **Parent module complete** | no |
 | **Last completed lesson** | `1.6.3.11` Method overriding and super |
 | **Last lesson status** | completed |
-| **Next lesson** | not determined |
+| **Next lesson** | `1.6.4.1` Inheritance models and composition (not_started) |
 | **Last learning session** | 2026-12-28 |
 
 ---
@@ -39,22 +39,15 @@ Generated from `CURRICULUM_LESSON_STATE.json`. Lesson position is separate from 
 
 Generated from `Curriculum-Master-Index.md`. Subtopics complete independently. A completed subtopic does not complete the parent leaf. Unnumbered activities are listed separately and are not official subtopics.
 
-### `1.6.3` Classes
+### `1.6.4` Inheritance
 
-Parent leaf status: complete.
+Parent leaf status: incomplete.
 
 | Status | Subtopic | Title |
 | :---: | --- | --- |
-| [x] | `1.6.3.6` | Class Inheritance Using extends |
-| [x] | `1.6.3.7` | Class declarations and constructors |
-| [x] | `1.6.3.8` | Instance methods and public fields |
-| [x] | `1.6.3.9` | Getters, setters, and private fields |
-| [x] | `1.6.3.10` | Static methods and static properties |
-| [x] | `1.6.3.11` | Method overriding and super |
-
-Reserved historical IDs `1.6.3.1`–`1.6.3.5` remain unused. They have no verified titles or completion and are not official rows.
-
-Existing unnumbered activity evidence may support abbreviated teaching and targeted assessment for `1.6.3.7`–`1.6.3.11`. It does not complete those numbered lessons. Official completion requires demonstrated coverage and a valid COMPLETION checkpoint.
+| [ ] | `1.6.4.1` | Inheritance models and composition |
+| [ ] | `1.6.4.2` | Designing substitutable types |
+| [ ] | `1.6.4.3` | Polymorphism in practice |
 
 ---
 
