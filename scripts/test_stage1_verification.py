@@ -22,7 +22,7 @@ REPO = Path(__file__).resolve().parent.parent
 # Hash the canonical LF bytes so the same historical content matches on CI and locally.
 HISTORICAL_HASHES = {
     "CURRICULUM_ACTIVITY_HISTORY.json": "17dd030bcc1f1a14960f3966119dc382efaa5d463e8d773f2384409b85feefbf",
-    "CURRICULUM_RETENTION.md": "8d318d14587ed3115b33d446bac86bc3fae6590e5c93b14c51b0e4430c554c6d",
+    "CURRICULUM_RETENTION.md": "e200a7ecff917846e8741858ce42f8faa8184ab18e5bfff60fcd5a79dffef82e",
     "CURRICULUM_REVIEW_LOG.md": "bb7ddb142a1c86ed26184cf6ea98848900c640d247f12752572c7a5c85df0b79",
 }
 
@@ -36,31 +36,31 @@ def _sha256(path: Path) -> str:
 class StoredVersusDerivedStateTests(unittest.TestCase):
     def test_stored_checkpoint_history_differs_from_derived_next_lesson(self) -> None:
         stored = json.loads((REPO / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
-        self.assertEqual(stored["next_lesson_id"], "1.6.3.9")
-        self.assertEqual(stored["next_lesson_title"], "Getters, setters, and private fields")
-        self.assertEqual(stored["next_lesson_status"], "not_started")
-        self.assertEqual(stored["last_lesson_id"], "1.6.3.8")
+        self.assertIsNone(stored["next_lesson_id"])
+        self.assertIsNone(stored["next_lesson_title"])
+        self.assertEqual(stored["next_lesson_status"], "not_determined")
+        self.assertEqual(stored["last_lesson_id"], "1.6.3.11")
         self.assertEqual(stored["last_lesson_status"], "completed")
 
         next_id, next_title, next_status = hierarchy.next_lesson_from_hierarchy(
             "1.6.3", last_lesson_status="completed"
         )
-        self.assertEqual(next_id, "1.6.3.9")
-        self.assertEqual(next_title, "Getters, setters, and private fields")
-        self.assertEqual(next_status, "not_started")
+        self.assertIsNone(next_id)
+        self.assertIsNone(next_title)
+        self.assertEqual(next_status, "not_determined")
 
         data = progress.build_progress()
-        self.assertEqual(data["next_lesson_id"], "1.6.3.9")
-        self.assertEqual(data["next_lesson_title"], "Getters, setters, and private fields")
-        self.assertEqual(data["resume_context"]["lesson_status"], "not_started")
-        self.assertIn("1.6.3.9", data["resume_prompt"])
-        self.assertNotIn("1.6.3.8 Instance methods and public fields (in progress)", data["resume_prompt"])
+        self.assertIsNone(data["next_lesson_id"])
+        self.assertIsNone(data["next_lesson_title"])
+        self.assertEqual(data["resume_context"]["lesson_status"], "completed")
+        self.assertIn("1.6.3.11", data["resume_prompt"])
+        self.assertNotIn("1.6.3.11 Method overriding and super (in progress)", data["resume_prompt"])
 
         compact = gcc.build_session_context()
-        self.assertIn('"next_lesson_id": "1.6.3.9"', compact)
-        self.assertIn("| **Next official lesson** | `1.6.3.9` Getters, setters, and private fields |", compact)
+        self.assertIn('"next_lesson_id": null', compact)
+        self.assertIn("| **Next official lesson** | Next lesson not selected |", compact)
         official = compact.split("## Official numbered subtopics", 1)[1].split("## Retention context", 1)[0]
-        self.assertIn("Parent leaf status: incomplete.", official)
+        self.assertIn("Parent leaf status: complete.", official)
         self.assertNotIn("Parent leaf assessment pending", official)
         for topic_id in ("1.6.3.6", "1.6.3.7", "1.6.3.8", "1.6.3.9", "1.6.3.10", "1.6.3.11"):
             self.assertIn(f"`{topic_id}`", official)
@@ -74,16 +74,17 @@ class LiveResumeAndHistoryTests(unittest.TestCase):
     def test_normal_resume_selects_1639_without_restarting_1638(self) -> None:
         data = progress.build_progress()
         self.assertEqual(data["current_module_id"], "1.6.3")
-        self.assertFalse(data["leaf_complete"])
-        self.assertEqual(data["last_completed_subtopic_id"], "1.6.3.8")
-        self.assertEqual(data["next_lesson_id"], "1.6.3.9")
-        self.assertEqual(data["status"], "Between subtopics")
+        self.assertTrue(data["leaf_complete"])
+        self.assertEqual(data["last_completed_subtopic_id"], "1.6.3.11")
+        self.assertIsNone(data["next_lesson_id"])
+        self.assertEqual(data["status"], "Completed")
         self.assertEqual(data["pause_status"], "Not paused")
         self.assertIsNone(data["current_activity_title"])
         prompt = data["resume_prompt"]
-        self.assertIn("Continue Module 1.6.3: Getters, setters, and private fields.", prompt)
-        self.assertIn("Last completed numbered lesson: 1.6.3.8 Instance methods and public fields.", prompt)
-        self.assertIn("Next official lesson: 1.6.3.9 Getters, setters, and private fields (not_started).", prompt)
+        self.assertIn("Current module: 1.6.3 Classes.", prompt)
+        self.assertIn("Last completed numbered lesson: 1.6.3.11 Method overriding and super.", prompt)
+        self.assertIn("The next official lesson has not been selected.", prompt)
+        self.assertIn("Do not invent a lesson ID or title.", prompt)
         self.assertNotIn("1.5.2.1", prompt)
         for reserved in prereq.RESERVED_HISTORICAL_IDS:
             self.assertNotIn(f"`{reserved}`", (REPO / "Curriculum-Master-Index.md").read_text(encoding="utf-8"))
@@ -92,19 +93,22 @@ class LiveResumeAndHistoryTests(unittest.TestCase):
         for name, expected in HISTORICAL_HASHES.items():
             self.assertEqual(_sha256(REPO / name), expected, name)
         master = (REPO / "Curriculum-Master-Index.md").read_text(encoding="utf-8")
-        self.assertEqual(len(cr.parse_master_completed()), 10)
+        self.assertEqual(len(cr.parse_master_completed()), 11)
         self.assertIn("[x]    | `1.6.3.6` Class Inheritance Using extends", master)
         self.assertIn("[x]    | `1.6.3.7` Class declarations and constructors", master)
         self.assertIn("[x]    | `1.6.3.8` Instance methods and public fields", master)
-        self.assertIn("[ ]    | `1.6.3` Classes", master)
+        self.assertIn("[x]    | `1.6.3` Classes", master)
         for topic_id in ("1.6.3.9", "1.6.3.10", "1.6.3.11"):
-            self.assertIn(f"[ ]    | `{topic_id}`", master)
+            self.assertIn(f"[x]    | `{topic_id}`", master)
+        self.assertIn("[ ]    | `1.6.4` Inheritance", master)
         history = json.loads((REPO / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8"))
         self.assertEqual(len(history["activities"]), 3)
         retention = (REPO / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8")
         self.assertNotIn("`1.6.3.7`", retention)
         self.assertNotIn("`1.6.3.8`", retention)
-        self.assertNotIn("`1.6.3`", retention.split("## Tracker", 1)[1].split("## Due for review", 1)[0])
+        tracker = retention.split("## Tracker", 1)[1].split("## Due for review", 1)[0]
+        self.assertIn("| `1.6.3` | Classes | not_assessed |", tracker)
+        self.assertNotIn("`1.6.3.9`", tracker)
 
 
 class IsolatedProgressionTests(fixtures._PatchedRepoTest):
@@ -181,7 +185,7 @@ class IsolatedProgressionTests(fixtures._PatchedRepoTest):
         self.assertIn("Resume the unfinished static-method exercise.", resumed)
         live_pause = json.loads((REPO / "CURRICULUM_PAUSE_STATE.json").read_text(encoding="utf-8"))
         self.assertFalse(live_pause["paused"])
-        self.assertEqual(live_pause["lesson_id"], "1.6.3.8")
+        self.assertEqual(live_pause["lesson_id"], "1.6.3.11")
 
     def test_pause_resume_from_current_classes_position(self) -> None:
         payload = checkpoint_fixtures._checkpoint(

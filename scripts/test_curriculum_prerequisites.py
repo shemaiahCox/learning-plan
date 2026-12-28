@@ -161,9 +161,7 @@ class PrerequisiteValidatorTests(unittest.TestCase):
         spec["lessons"]["1.6.3.7"]["preview"] = ["5.8"]
         self.assertEqual(prereq.unmet_required("1.6.3.7", spec), [])
         nxt = hierarchy.next_incomplete_subtopic("1.6.3")
-        self.assertIsNotNone(nxt)
-        assert nxt is not None
-        self.assertEqual(nxt["topic_id"], "1.6.3.9")
+        self.assertIsNone(nxt)
 
 
 class Stage1ClassesIntegrationTests(unittest.TestCase):
@@ -180,15 +178,13 @@ class Stage1ClassesIntegrationTests(unittest.TestCase):
         for topic_id, title in CLASSES_ROWS:
             self.assertIn(topic_id, subtopics)
             self.assertEqual(subtopics[topic_id]["title"], title)
-            if topic_id in {"1.6.3.7", "1.6.3.8"}:
-                self.assertTrue(subtopics[topic_id]["completed"])
-            else:
-                self.assertFalse(subtopics[topic_id]["completed"])
+            self.assertTrue(subtopics[topic_id]["completed"])
             self.assertIn(f"`{topic_id}` {title}", master)
-        self.assertIn("[ ]    | `1.6.3` Classes", master)
+        self.assertIn("[x]    | `1.6.3` Classes", master)
         self.assertEqual(len(cr.parse_master_leaves()), 114)
-        self.assertEqual(len(cr.parse_master_completed()), 10)
-        self.assertNotIn("1.6.3", cr.parse_master_completed())
+        self.assertEqual(len(cr.parse_master_completed()), 11)
+        self.assertIn("1.6.3", cr.parse_master_completed())
+        self.assertNotIn("1.6.4", cr.parse_master_completed())
 
     def test_reserved_ids_remain_unused(self) -> None:
         master = (REPO / "Curriculum-Master-Index.md").read_text(encoding="utf-8")
@@ -233,9 +229,9 @@ class Stage1ClassesIntegrationTests(unittest.TestCase):
         next_id, next_title, status = hierarchy.next_lesson_from_hierarchy(
             "1.6.3", last_lesson_status="completed"
         )
-        self.assertEqual(next_id, "1.6.3.9")
-        self.assertEqual(next_title, "Getters, setters, and private fields")
-        self.assertEqual(status, "not_started")
+        self.assertIsNone(next_id)
+        self.assertIsNone(next_title)
+        self.assertEqual(status, "not_determined")
         self.assertEqual(prereq.unmet_required("1.6.3.7"), [])
         self.assertEqual(prereq.unmet_required("1.6.3.8"), [])
         self.assertEqual(prereq.unmet_required("1.6.3.9"), [])
@@ -268,7 +264,7 @@ class Stage1ClassesIntegrationTests(unittest.TestCase):
             "1.6.3",
             evidence="Would-be parent evidence.",
         )
-        self.assertTrue(any("1.6.3.9" in err for err in errors))
+        self.assertEqual(errors, [])
         self.assertIsNone(hierarchy.parent_pending_message("1.6.3"))
 
     def test_activity_evidence_does_not_complete_numbered_lessons(self) -> None:
@@ -283,41 +279,40 @@ class Stage1ClassesIntegrationTests(unittest.TestCase):
         self.assertTrue(subtopics["1.6.3.7"]["completed"])
         self.assertTrue(subtopics["1.6.3.8"]["completed"])
         for topic_id, _title in CLASSES_ROWS:
-            if topic_id in {"1.6.3.7", "1.6.3.8"}:
-                continue
-            self.assertFalse(subtopics[topic_id]["completed"])
+            self.assertTrue(subtopics[topic_id]["completed"])
 
     def test_retention_history_and_lesson_state_are_preserved(self) -> None:
         lesson = json.loads((REPO / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
-        self.assertEqual(lesson["last_lesson_id"], "1.6.3.8")
+        self.assertEqual(lesson["last_lesson_id"], "1.6.3.11")
         self.assertEqual(lesson["last_lesson_status"], "completed")
-        self.assertEqual(lesson["next_lesson_id"], "1.6.3.9")
-        self.assertEqual(lesson["next_lesson_status"], "not_started")
+        self.assertIsNone(lesson["next_lesson_id"])
+        self.assertEqual(lesson["next_lesson_status"], "not_determined")
         retention = (REPO / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8")
         log = (REPO / "CURRICULUM_REVIEW_LOG.md").read_text(encoding="utf-8")
         self.assertNotIn("`1.6.3.7`", retention)
         self.assertNotIn("`1.6.3.8`", retention)
-        self.assertNotIn("`1.6.3`", retention.split("## Tracker", 1)[1].split("## Due for review", 1)[0])
+        tracker = retention.split("## Tracker", 1)[1].split("## Due for review", 1)[0]
+        self.assertIn("| `1.6.3` | Classes | not_assessed |", tracker)
         self.assertIn("## 2026-12-26", log)
         pause = json.loads((REPO / "CURRICULUM_PAUSE_STATE.json").read_text(encoding="utf-8"))
         self.assertFalse(pause["paused"])
-        self.assertEqual(pause["lesson_id"], "1.6.3.8")
+        self.assertEqual(pause["lesson_id"], "1.6.3.11")
 
     def test_generated_contexts_show_official_next_lesson(self) -> None:
         compact = gcc.build_session_context()
         full = gcc.build_context()
         data = progress.build_progress()
         for text in (compact, full):
-            self.assertIn("1.6.3.9", text)
-            self.assertIn("Getters, setters, and private fields", text)
-            self.assertIn("`1.6.3.8` Instance methods and public fields", text)
+            self.assertIn("1.6.3.11", text)
+            self.assertIn("Method overriding and super", text)
+            self.assertIn("`1.6.3.11` Method overriding and super", text)
             self.assertIn("1.6.3.1", text)
             self.assertIn("Getters, Setters and Private Fields", text)
-        self.assertEqual(data["next_lesson_id"], "1.6.3.9")
-        self.assertEqual(data["next_official_lesson_display"], "`1.6.3.9` Getters, setters, and private fields")
-        self.assertFalse(data["leaf_complete"])
+        self.assertIsNone(data["next_lesson_id"])
+        self.assertEqual(data["next_official_lesson_display"], "Next lesson not selected")
+        self.assertTrue(data["leaf_complete"])
         stored = json.loads((REPO / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
-        self.assertEqual(stored["next_lesson_id"], "1.6.3.9")
+        self.assertIsNone(stored["next_lesson_id"])
 
 
 class PauseResumeCompatibilityTests(unittest.TestCase):

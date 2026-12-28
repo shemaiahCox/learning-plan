@@ -4,8 +4,8 @@
 > This file is the full audit snapshot for Microsoft 365 Copilot. Authoritative sources remain the Master Index, lesson continuation state, retention tracker, and review log.
 > Everyday paste: `COPILOT_SESSION_CONTEXT.md`.
 
-**Generated at:** 2026-12-27 19:08:19 UTC  
-**Source fingerprint:** `00a376f5927e725ef7ef2e7abcdcd536867a2cd2eb82fab68a46811f6127ef1f`  
+**Generated at:** 2026-12-28 12:39:16 UTC  
+**Source fingerprint:** `1a2d6eea3239bb6ae463a97a66df83e2a6a43daf40324bd4ee50c702c1f1c349`  
 **Retention protocol version:** Option B v2
 
 ### Source files
@@ -22,6 +22,10 @@
 | `CURRICULUM_TUTOR_PROTOCOL.md` | Option B teaching workflow |
 
 ---
+
+## Generation notices
+
+- Exact lesson continuation module differs from the Master Index current module. Section 2 remains the completion position. Resume from Exact Lesson Continuation State.
 
 ## Section 1: Copilot operating instructions
 
@@ -104,17 +108,17 @@ Derived from `Curriculum-Master-Index.md`.
 
 | Field | Value |
 | --- | --- |
-| **Current module ID** | `1.6.3` |
-| **Current module title** | Classes |
+| **Current module ID** | `1.6.4` |
+| **Current module title** | Inheritance |
 | **Current module completion** | not complete |
-| **Last completed module** | `1.6.2` Constructors |
-| **Next recommended module** | `1.6.3` Classes |
-| **Progress** | 10 leaf topics completed |
+| **Last completed module** | `1.6.3` Classes |
+| **Next recommended module** | `1.6.4` Inheritance |
+| **Progress** | 11 leaf topics completed |
 
 ### Relevant prerequisites
 
-- Last completed module: `1.6.2` Constructors
-- Previous leaf in Master Index order: `1.6.2` Constructors
+- Last completed module: `1.6.3` Classes
+- Previous leaf in Master Index order: `1.6.3` Classes
 - Parent grouping: `1.6` is a grouping ID, not an assessable leaf.
 - REQUIRED prerequisites block progression. RECOMMENDED and PREVIEW references do not.
 - A REQUIRED parent-leaf reference means that leaf must be complete. A REQUIRED subtopic reference means only that subtopic must be complete.
@@ -128,16 +132,16 @@ Generated from `CURRICULUM_LESSON_STATE.json`. Lesson position is separate from 
 | Field | Value |
 | --- | --- |
 | **Current Master Index module** | `1.6.3` Classes |
-| **Parent module complete** | no |
-| **Last completed lesson** | `1.6.3.8` Instance methods and public fields |
+| **Parent module complete** | yes |
+| **Last completed lesson** | `1.6.3.11` Method overriding and super |
 | **Last lesson status** | completed |
-| **Next lesson** | `1.6.3.9` Getters, setters, and private fields (not_started) |
-| **Last learning session** | 2026-12-27 |
+| **Next lesson** | not determined |
+| **Last learning session** | 2026-12-28 |
 | **Current learning activity** | None active |
 | **Last completed learning activity** | Getters, Setters and Private Fields |
 | **Last completed activity assessment** | 6/6 (Strong) |
 | **Current concept** | Not applicable |
-| **Next official lesson** | `1.6.3.9` Getters, setters, and private fields |
+| **Next official lesson** | Next lesson not selected |
 | **Pause status** | Not paused |
 
 ---
@@ -148,16 +152,16 @@ Generated from `Curriculum-Master-Index.md`. Subtopics complete independently. A
 
 ### `1.6.3` Classes
 
-Parent leaf status: incomplete.
+Parent leaf status: complete.
 
 | Status | Subtopic | Title |
 | :---: | --- | --- |
 | [x] | `1.6.3.6` | Class Inheritance Using extends |
 | [x] | `1.6.3.7` | Class declarations and constructors |
 | [x] | `1.6.3.8` | Instance methods and public fields |
-| [ ] | `1.6.3.9` | Getters, setters, and private fields |
-| [ ] | `1.6.3.10` | Static methods and static properties |
-| [ ] | `1.6.3.11` | Method overriding and super |
+| [x] | `1.6.3.9` | Getters, setters, and private fields |
+| [x] | `1.6.3.10` | Static methods and static properties |
+| [x] | `1.6.3.11` | Method overriding and super |
 
 Reserved historical IDs `1.6.3.1`–`1.6.3.5` remain unused. They have no verified titles or completion and are not official rows.
 
@@ -175,9 +179,9 @@ Generated from `CURRICULUM_PAUSE_STATE.json`. This is the authoritative pause re
 | **Checkpoint type** | — |
 | **Paused at** | — |
 | **Module** | `1.6.3` |
-| **Lesson** | `1.6.3.8` Instance methods and public fields (completed) |
-| **Last completed subtopic** | `1.6.3.8` Instance methods and public fields |
-| **Last session date** | 2026-12-27 |
+| **Lesson** | `1.6.3.11` Method overriding and super (completed) |
+| **Last completed subtopic** | `1.6.3.11` Method overriding and super |
+| **Last session date** | 2026-12-28 |
 | **Next teaching action** | none recorded |
 
 ### Concepts already covered
@@ -232,9 +236,9 @@ Generated from `CURRICULUM_ACTIVITY_HISTORY.json`. Completed unnumbered activiti
 Complete hierarchy copied from `Curriculum-Master-Index.md`. Numbering and completion status are unchanged.
 Master Index leaves are the completion and retention units. Official numbered subtopics sit beneath a leaf and are not leaves. `Phase complete` is not a leaf. Grouping IDs such as `1.5` or `1.6` are not table rows and are not assessable.
 
-**Progress:** 10 topics completed
+**Progress:** 11 topics completed
 
-**Learning position:** current `1.6.3` Classes; next `1.6.3` Classes; last completed `1.6.2` Constructors
+**Learning position:** current `1.6.4` Inheritance; next `1.6.4` Inheritance; last completed `1.6.3` Classes
 
 ### 1 — JavaScript & TypeScript runtime
 
@@ -250,13 +254,13 @@ Master Index leaves are the completion and retention units. Official numbered su
 | [x] | `1.5.4` | `this` Keyword | `1.5` | yes | `this` comes from the call site; arrow functions use lexical `this`. |
 | [x] | `1.6.1` | Prototype Chain | `1.6` | yes | Property lookup walks the prototype chain. |
 | [x] | `1.6.2` | Constructors | `1.6` | yes | `new` runs a constructor, which sets up the instance and its prototype. |
-| [ ] | `1.6.3` | Classes | `1.6` | yes | — |
+| [x] | `1.6.3` | Classes | `1.6` | yes | Classes combine constructors, methods, accessors, static members, and inheritance with super. |
 | [x] | `1.6.3.6` | Class Inheritance Using extends | `1.6.3` | no | Class inheritance uses `extends`. |
 | [x] | `1.6.3.7` | Class declarations and constructors | `1.6.3` | no | Class declarations use constructors to set independent instance properties. |
 | [x] | `1.6.3.8` | Instance methods and public fields | `1.6.3` | no | Instance methods are shared on the prototype; public fields belong to each instance. |
-| [ ] | `1.6.3.9` | Getters, setters, and private fields | `1.6.3` | no | — |
-| [ ] | `1.6.3.10` | Static methods and static properties | `1.6.3` | no | — |
-| [ ] | `1.6.3.11` | Method overriding and super | `1.6.3` | no | — |
+| [x] | `1.6.3.9` | Getters, setters, and private fields | `1.6.3` | no | Getters and setters control access; `#` fields stay private to the class. |
+| [x] | `1.6.3.10` | Static methods and static properties | `1.6.3` | no | Static methods and properties belong to the class, not each instance. |
+| [x] | `1.6.3.11` | Method overriding and super | `1.6.3` | no | Overridden methods replace inherited behaviour; `super` calls the parent. |
 | [ ] | `1.6.4` | Inheritance | `1.6` | yes | — |
 | [ ] | — | Phase complete | `1` | no | All leaf topics above checked. |
 
@@ -430,7 +434,7 @@ Understand how data is collected, structured, validated, analysed, interpreted, 
 
 Scores and dates below come from `CURRICULUM_RETENTION.md` and `CURRICULUM_REVIEW_LOG.md`. Missing values stay `—`. Nothing here is invented.
 
-**As of session-state date:** 2026-12-27
+**As of session-state date:** 2026-12-28
 
 ### Completed leaf topics eligible for assessment
 
@@ -446,6 +450,7 @@ Only these IDs may appear in the primary retention `assessments` array:
 - `1.5.4` `this` Keyword
 - `1.6.1` Prototype Chain
 - `1.6.2` Constructors
+- `1.6.3` Classes
 
 ### Latest assessment scores
 
@@ -461,6 +466,7 @@ Only these IDs may appear in the primary retention `assessments` array:
 | `1.5.4` | `this` Keyword | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 1 | 5 |
 | `1.6.1` | Prototype Chain | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 2 | 6 |
 | `1.6.2` | Constructors | strong | 2026-12-23 | 2026-12-30 | 1 | 2 | 2 | 2 | 6 |
+| `1.6.3` | Classes | not_assessed | — | — | 0 | — | — | — | — |
 
 ### Weak areas
 
@@ -472,12 +478,12 @@ _None._
 
 ### Due for review
 
-_None._
+- `1.3` Closures — `strong` — next review 2026-12-28
+- `1.5.3` Microtasks vs Macrotasks — `strong` — next review 2026-12-28
+- `1.6.3` Classes — `not_assessed` — next review —
 
 ### Upcoming review dates
 
-- `1.3` Closures — 2026-12-28 (`strong`)
-- `1.5.3` Microtasks vs Macrotasks — 2026-12-28 (`strong`)
 - `1.1` Execution Contexts — 2026-12-29 (`strong`)
 - `1.5.4` `this` Keyword — 2026-12-29 (`strong`)
 - `1.6.1` Prototype Chain — 2026-12-29 (`strong`)
@@ -489,7 +495,7 @@ _None._
 
 ### Not yet assessed
 
-_None._
+- `1.6.3` Classes
 
 ### Recent assessment history
 
@@ -508,11 +514,11 @@ _None._
 
 Incomplete leaves cannot be scored by `assess` until they are ticked and `sync` has run:
 
-- `1.6.3` Classes
 - `1.6.4` Inheritance
 - `2.1` Big O Notation
 - `2.2` Arrays
-- … 100 further incomplete leaves remain in Section 3.
+- `2.3` Hash Tables
+- … 99 further incomplete leaves remain in Section 3.
 
 ---
 
@@ -820,7 +826,7 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   "assessments": [
     {
       "topic_id": "1.1",
-      "reviewed_at": "2026-12-27",
+      "reviewed_at": "2026-12-28",
       "recall": 2,
       "technical_reasoning": 1,
       "practical_application": 2,
@@ -830,13 +836,13 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   ],
   "lesson_progress": {
     "module_id": "1.6.3",
-    "last_lesson_id": "1.6.3.8",
-    "last_lesson_title": "Instance methods and public fields",
+    "last_lesson_id": "1.6.3.11",
+    "last_lesson_title": "Method overriding and super",
     "last_lesson_status": "completed",
     "next_lesson_id": null,
     "next_lesson_title": null,
     "next_lesson_status": "not_determined",
-    "last_session_date": "2026-12-27"
+    "last_session_date": "2026-12-28"
   }
 }
 ```
@@ -855,18 +861,18 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   "assessments": [],
   "lesson_progress": {
     "module_id": "1.6.3",
-    "last_lesson_id": "1.6.3.8",
-    "last_lesson_title": "Instance methods and public fields",
+    "last_lesson_id": "1.6.3.11",
+    "last_lesson_title": "Method overriding and super",
     "last_lesson_status": "completed",
     "next_lesson_id": null,
     "next_lesson_title": null,
     "next_lesson_status": "not_determined",
-    "last_session_date": "2026-12-27"
+    "last_session_date": "2026-12-28"
   },
   "activity_completion": {
     "activity_title": "Illustrative unnumbered activity",
     "parent_module_id": "1.6.3",
-    "completion_date": "2026-12-27",
+    "completion_date": "2026-12-28",
     "completion_status": "completed",
     "concepts_covered": [
       "Illustrative concept demonstrated"
@@ -897,18 +903,18 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   "assessments": [],
   "lesson_progress": {
     "module_id": "1.6.3",
-    "last_lesson_id": "1.6.3.8",
-    "last_lesson_title": "Instance methods and public fields",
+    "last_lesson_id": "1.6.3.11",
+    "last_lesson_title": "Method overriding and super",
     "last_lesson_status": "in_progress",
     "next_lesson_id": null,
     "next_lesson_title": null,
     "next_lesson_status": "not_determined",
-    "last_session_date": "2026-12-27"
+    "last_session_date": "2026-12-28"
   },
   "pause_context": {
     "module_id": "1.6.3",
-    "lesson_id": "1.6.3.8",
-    "lesson_title": "Instance methods and public fields",
+    "lesson_id": "1.6.3.11",
+    "lesson_title": "Method overriding and super",
     "lesson_status": "in_progress",
     "concepts_covered": [
       "Illustrative concept actually taught"
@@ -926,7 +932,7 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
     "assessment_evidence": [
       "Illustrative observed answer"
     ],
-    "last_session_date": "2026-12-27"
+    "last_session_date": "2026-12-28"
   }
 }
 ```
@@ -945,13 +951,13 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   "assessments": [],
   "lesson_progress": {
     "module_id": "1.6.3",
-    "last_lesson_id": "1.6.3.8",
-    "last_lesson_title": "Instance methods and public fields",
+    "last_lesson_id": "1.6.3.11",
+    "last_lesson_title": "Method overriding and super",
     "last_lesson_status": "completed",
     "next_lesson_id": null,
     "next_lesson_title": null,
     "next_lesson_status": "not_determined",
-    "last_session_date": "2026-12-27"
+    "last_session_date": "2026-12-28"
   },
   "pause_context": {
     "module_id": "1.6.3",
@@ -974,7 +980,7 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
     "assessment_evidence": [
       "Illustrative observed answer"
     ],
-    "last_session_date": "2026-12-27"
+    "last_session_date": "2026-12-28"
   }
 }
 ```
@@ -993,18 +999,18 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
   "assessments": [],
   "lesson_progress": {
     "module_id": "1.6.3",
-    "last_lesson_id": "1.6.3.8",
-    "last_lesson_title": "Instance methods and public fields",
+    "last_lesson_id": "1.6.3.11",
+    "last_lesson_title": "Method overriding and super",
     "last_lesson_status": "in_progress",
     "next_lesson_id": null,
     "next_lesson_title": null,
     "next_lesson_status": "not_determined",
-    "last_session_date": "2026-12-27"
+    "last_session_date": "2026-12-28"
   },
   "pause_context": {
     "module_id": "1.6.3",
-    "lesson_id": "1.6.3.8",
-    "lesson_title": "Instance methods and public fields",
+    "lesson_id": "1.6.3.11",
+    "lesson_title": "Method overriding and super",
     "lesson_status": "in_progress",
     "concepts_covered": [
       "Illustrative concept actually taught"
@@ -1022,7 +1028,7 @@ These examples use current curriculum IDs and illustrative evidence. They are sc
     "assessment_evidence": [
       "Illustrative observed answer"
     ],
-    "last_session_date": "2026-12-27"
+    "last_session_date": "2026-12-28"
   }
 }
 ```

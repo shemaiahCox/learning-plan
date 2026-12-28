@@ -50,26 +50,27 @@ class CompactContextLiveTests(unittest.TestCase):
         self.assertIn("**Retention protocol version:** Option B v2", self.compact)
 
     def test_current_master_index_position(self) -> None:
-        self.assertIn("| **Current Master Index leaf** | `1.6.3` Classes |", self.compact)
+        self.assertIn("| **Current Master Index leaf** | `1.6.4` Inheritance |", self.compact)
         self.assertIn("| **Leaf completion** | not complete |", self.compact)
-        self.assertIn("| **Last completed leaf** | `1.6.2` Constructors |", self.compact)
-        self.assertIn("| **Completed leaves** | 10 |", self.compact)
-        self.assertIn("Previous leaf in Master Index order: `1.6.2` Constructors", self.compact)
-        self.assertEqual(len(self.index.completed_leaves), 10)
-        self.assertFalse(gcc.find_leaf(self.index, "1.6.3").completed)
+        self.assertIn("| **Last completed leaf** | `1.6.3` Classes |", self.compact)
+        self.assertIn("| **Completed leaves** | 11 |", self.compact)
+        self.assertIn("Previous leaf in Master Index order: `1.6.3` Classes", self.compact)
+        self.assertEqual(len(self.index.completed_leaves), 11)
+        self.assertTrue(gcc.find_leaf(self.index, "1.6.3").completed)
+        self.assertFalse(gcc.find_leaf(self.index, "1.6.4").completed)
 
     def test_exact_lesson_continuation_comes_from_state_file(self) -> None:
         record = _lesson_record(self.compact)
         self.assertEqual(record, self.lesson)
         self.assertEqual(record["current_module_id"], "1.6.3")
-        self.assertEqual(record["last_lesson_id"], "1.6.3.8")
-        self.assertEqual(record["last_lesson_title"], "Instance methods and public fields")
+        self.assertEqual(record["last_lesson_id"], "1.6.3.11")
+        self.assertEqual(record["last_lesson_title"], "Method overriding and super")
         self.assertEqual(record["last_lesson_status"], "completed")
-        self.assertEqual(record["next_lesson_id"], "1.6.3.9")
-        self.assertEqual(record["next_lesson_title"], "Getters, setters, and private fields")
-        self.assertEqual(record["next_lesson_status"], "not_started")
+        self.assertIsNone(record["next_lesson_id"])
+        self.assertIsNone(record["next_lesson_title"])
+        self.assertEqual(record["next_lesson_status"], "not_determined")
         self.assertEqual(record["last_session_date"], self.lesson["last_session_date"])
-        self.assertIn("**Parent module complete:** no", self.compact)
+        self.assertIn("**Parent module complete:** yes", self.compact)
         source = (REPO / "scripts" / "generate_copilot_context.py").read_text(encoding="utf-8")
         self.assertNotIn("1.6.3.6", source)
         self.assertNotIn("Class Inheritance Using extends", source)
@@ -78,14 +79,14 @@ class CompactContextLiveTests(unittest.TestCase):
         completed_section = self.compact.split("## Completed leaves", 1)[1].split("## Current incomplete leaf", 1)[0]
         for topic in self.index.completed_leaves:
             self.assertIn(f"`{topic.topic_id}` {topic.name}", completed_section)
-        self.assertNotIn("`1.6.3`", completed_section)
-        self.assertIn("`1.6.3` Classes — not complete", self.compact)
+        self.assertIn("`1.6.3` Classes", completed_section)
+        self.assertIn("`1.6.4` Inheritance — not complete", self.compact)
         self.assertIn("not eligible for `assess`", self.compact)
         orientation = self.compact.split("## Next Master Index leaves", 1)[1].split("---", 1)[0]
-        self.assertEqual(_topic_ids(orientation), ["1.6.4", "2.1", "2.2"])
+        self.assertEqual(_topic_ids(orientation), ["2.1", "2.2", "2.3"])
         self.assertNotIn("`11.18`", self.compact)
         self.assertIn("`11.18`", self.full)
-        self.assertIn("`1.6.3.8` Instance methods and public fields", self.compact)
+        self.assertIn("`1.6.3.11` Method overriding and super", self.compact)
 
     def test_retention_priority_order_and_actionable_topics(self) -> None:
         headings = [
@@ -100,8 +101,9 @@ class CompactContextLiveTests(unittest.TestCase):
         positions = [self.compact.index(heading) for heading in headings]
         self.assertEqual(positions, sorted(positions))
         due = self.compact.split("### 5. Due not_assessed topics", 1)[1].split("### 6. Other due topics", 1)[0]
-        self.assertEqual(_topic_ids(due), [])
-        self.assertIn("_None._", due)
+        self.assertEqual(_topic_ids(due), ["1.6.3"])
+        other_due = self.compact.split("### 6. Other due topics", 1)[1].split("### 7. Upcoming reviews", 1)[0]
+        self.assertEqual(_topic_ids(other_due), ["1.3", "1.5.3"])
         upcoming = self.compact.split("### 7. Upcoming reviews", 1)[1].split("---", 1)[0]
         upcoming_ids = _topic_ids(upcoming)
         self.assertTrue(upcoming_ids)
@@ -170,14 +172,14 @@ class CompactContextLiveTests(unittest.TestCase):
             "After each subtopic, emit a JSON checkpoint automatically.",
             "### Pause and resume",
             "### Subtopic completion",
-            "| **Current subtopic** | `1.6.3.9` Getters, setters, and private fields |",
+            "| **Current subtopic** | Next lesson not selected |",
             "| **Current learning activity** | None active |",
             "| **Last completed learning activity** |",
             "| **Last completed activity assessment** | 6/6 (Strong) |",
             "| **Current concept** | Not applicable |",
-            "| **Next official lesson** | `1.6.3.9` Getters, setters, and private fields |",
+            "| **Next official lesson** | Next lesson not selected |",
             "| **Last pause date** | Not paused |",
-            "| **Last completed subtopic** | `1.6.3.8` Instance methods and public fields |",
+            "| **Last completed subtopic** | `1.6.3.11` Method overriding and super |",
             "| **Exact stop point** |",
             "| **Outstanding exercises** | None recorded |",
             "| **Concepts already covered** |",
@@ -219,10 +221,10 @@ class CompactContextLiveTests(unittest.TestCase):
         for token in required:
             self.assertIn(token, self.compact)
         self.assertNotIn("See CURRICULUM_TUTOR_PROTOCOL.md for the teaching rules", self.compact)
-        self.assertIn("| **Next official lesson** | `1.6.3.9` Getters, setters, and private fields |", self.compact)
+        self.assertIn("| **Next official lesson** | Next lesson not selected |", self.compact)
         action = self.compact.split("| **Next learning action** |", 1)[1].split("|", 1)[0]
-        self.assertIn("1.6.3.9", action)
-        self.assertIn("Getters, setters, and private fields", action)
+        self.assertIn("Next lesson not selected", action)
+        self.assertIn("Do not invent a lesson ID or title", action)
         history = json.loads((REPO / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8"))
         latest = activity.last_completed(history)
         self.assertIsNotNone(latest)
@@ -235,8 +237,8 @@ class CompactContextLiveTests(unittest.TestCase):
 
     def test_full_and_compact_contexts_share_authoritative_position(self) -> None:
         self.assertIn("`1.6.3`", self.full)
-        self.assertIn("**Parent module complete** | no", self.full)
-        self.assertIn("**Parent module complete:** no", self.compact)
+        self.assertIn("**Parent module complete** | yes", self.full)
+        self.assertIn("**Parent module complete:** yes", self.compact)
         self.assertIn("Class Inheritance Using extends", self.full)
         self.assertIn("Class Inheritance Using extends", self.compact)
         self.assertIn("## Section 5: End-of-session handoff protocol", self.full)

@@ -1,11 +1,11 @@
 {
   "current_module_id": "1.6.3",
   "current_module_title": "Classes",
-  "last_lesson_id": "1.6.3.8",
-  "last_lesson_title": "Instance methods and public fields",
+  "last_lesson_id": "1.6.3.11",
+  "last_lesson_title": "Method overriding and super",
   "last_lesson_status": "completed",
-  "next_lesson_id": "1.6.3.9",
-  "next_lesson_title": "Getters, setters, and private fields",
-  "next_lesson_status": "not_started",
-  "last_session_date": "2026-12-27"
+  "next_lesson_id": null,
+  "next_lesson_title": null,
+  "next_lesson_status": "not_determined",
+  "last_session_date": "2026-12-28"
 }

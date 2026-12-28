@@ -2,7 +2,7 @@
 
 Persistent knowledge-retention companion to [Curriculum-Master-Index.md](Curriculum-Master-Index.md). Tracks **recall** of completed leaf topics only. **Never** changes Master Index completion status (`[x]` / `[ ]`) or the [AI Software Systems Engineer Roadmap](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md) checkboxes.
 
-**Tracked topics:** 10 (completed leaf topics from Master Index)
+**Tracked topics:** 11 (completed leaf topics from Master Index)
 
 **Master Index file:** `Curriculum-Master-Index.md` (this repo uses kebab-case on disk; topic IDs are identical).
 
@@ -128,12 +128,17 @@ On Linux/macOS, use `python3` instead of `py`.
 | `1.5.4` | `this` Keyword | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 1 | 5 |
 | `1.6.1` | Prototype Chain | strong | 2026-12-22 | 2026-12-29 | 1 | 2 | 2 | 2 | 6 |
 | `1.6.2` | Constructors | strong | 2026-12-23 | 2026-12-30 | 1 | 2 | 2 | 2 | 6 |
+| `1.6.3` | Classes | not_assessed | — | — | 0 | — | — | — | — |
 
 ---
 
 ## Due for review
 
-_None — all tracked topics are scheduled ahead of today._
+| Topic ID | Topic | Mastery | Next review |
+| :--- | --- | :--- | :--- |
+| `1.3` | Closures | strong | 2026-12-28 |
+| `1.5.3` | Microtasks vs Macrotasks | strong | 2026-12-28 |
+| `1.6.3` | Classes | not_assessed | — |
 
 
 ---

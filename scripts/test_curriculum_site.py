@@ -69,7 +69,7 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         self.assertIn("1.6.3.7", html)
         self.assertIn("Class declarations and constructors", html)
         self.assertIn("Not paused", html)
-        self.assertIn("Between subtopics", html)
+        self.assertIn("Completed", html)
         self.assertIn("Class declarations and constructors", html)
         self.assertIn("None active", html)
         latest = activity.last_completed(
@@ -104,7 +104,7 @@ class BuildCurriculumSiteTests(unittest.TestCase):
     def test_curriculum_contains_topic_ids_and_progress(self) -> None:
         html = (self.tmp / "curriculum" / "index.html").read_text(encoding="utf-8")
         self.assertIn("<code>1.6.3</code>", html)
-        self.assertIn("10 topics completed", html)
+        self.assertIn("11 topics completed", html)
         self.assertRegex(html, r"<h1[^>]*>", re.I)
         self.assertIn("Curriculum-Master-Index.md", html)
         self.assertIn("[ ]", html)
@@ -230,19 +230,20 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         published_prompt = (self.tmp / "RESUME_PROMPT.md").read_text(encoding="utf-8")
         source_prompt = (REPO / "RESUME_PROMPT.md").read_text(encoding="utf-8")
         self.assertEqual(published_prompt, source_prompt)
-        self.assertIn("1.6.3.9 Getters, setters, and private fields", published_prompt)
-        self.assertIn("Last completed numbered lesson: 1.6.3.8 Instance methods and public fields.", published_prompt)
+        self.assertIn("Last completed numbered lesson: 1.6.3.11 Method overriding and super.", published_prompt)
+        self.assertIn("The next official lesson has not been selected.", published_prompt)
         latest = activity.last_completed(
             json.loads((REPO / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8"))
         )
         self.assertIsNotNone(latest)
         self.assertIn(f"Last completed learning activity: {latest['activity_title']}.", published_prompt)
         self.assertIn("There is no active pause.", published_prompt)
-        self.assertIn("1.6.3.9", published_prompt)
+        self.assertIn("Do not invent a lesson ID or title.", published_prompt)
         context = (self.tmp / "COPILOT_SESSION_CONTEXT.md").read_text(encoding="utf-8")
         self.assertIn("| **Current module** | `1.6.3` Classes |", context)
-        self.assertIn("1.6.3.9", context)
-        self.assertIn("Getters, setters, and private fields", context)
+        self.assertIn("| **Current Master Index leaf** | `1.6.4` Inheritance |", context)
+        self.assertIn("1.6.3.11", context)
+        self.assertIn("Method overriding and super", context)
         self.assertFalse((self.tmp / "COPILOT_LEARNING_CONTEXT.md").is_file())
         self.assertTrue((self.tmp / "README.md").is_file())
         self.assertTrue((self.tmp / "LEARNING_PROGRESS.json").is_file())
@@ -250,7 +251,7 @@ class BuildCurriculumSiteTests(unittest.TestCase):
         self.assertFalse((self.tmp / "CURRICULUM_LESSON_STATE.json").is_file())
         source_context = (REPO / "COPILOT_SESSION_CONTEXT.md").read_text(encoding="utf-8")
         self.assertEqual(context, source_context)
-        self.assertIn("| **Next official lesson** | `1.6.3.9` Getters, setters, and private fields |", context)
+        self.assertIn("| **Next official lesson** | Next lesson not selected |", context)
         for topic_id, title in (
             ("1.6.3.6", "Class Inheritance Using extends"),
             ("1.6.3.7", "Class declarations and constructors"),
@@ -262,18 +263,19 @@ class BuildCurriculumSiteTests(unittest.TestCase):
             self.assertIn(f"`{topic_id}`", context)
             self.assertIn(title, context)
             self.assertIn(topic_id, html)
-        self.assertIn("Parent leaf status: incomplete.", context)
+        self.assertIn("Parent leaf status: complete.", context)
         official = context.split("## Official numbered subtopics", 1)[1].split("## Retention context", 1)[0]
         self.assertNotIn("Parent leaf assessment pending", official)
-        self.assertNotIn("Next lesson not selected", html)
+        self.assertIn("Next lesson not selected", html)
         master = (REPO / "Curriculum-Master-Index.md").read_text(encoding="utf-8")
         self.assertIn("[x]    | `1.6.3.7` Class declarations and constructors", master)
         self.assertIn("[x]    | `1.6.3.8` Instance methods and public fields", master)
-        self.assertIn("[ ]    | `1.6.3.9` Getters, setters, and private fields", master)
-        self.assertIn("[x]    | `1.6.3.6` Class Inheritance Using extends", master)
+        self.assertIn("[x]    | `1.6.3.9` Getters, setters, and private fields", master)
+        self.assertIn("[x]    | `1.6.3` Classes", master)
+        self.assertIn("[ ]    | `1.6.4` Inheritance", master)
         stored = json.loads((REPO / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
-        self.assertEqual(stored["next_lesson_id"], "1.6.3.9")
-        self.assertIn("1.6.3.9 Getters, setters, and private fields", published_prompt)
+        self.assertIsNone(stored["next_lesson_id"])
+        self.assertIn("1.6.3.11 Method overriding and super", published_prompt)
 
     def test_copy_script_prefixes_continue_and_handles_errors(self) -> None:
         script = (REPO / "pages" / "assets" / "copy-context.js").read_text(encoding="utf-8")
@@ -388,13 +390,12 @@ class BuildCurriculumSiteTests(unittest.TestCase):
             official_rows.append((status, match.group(1), match.group(2)))
         self.assertGreaterEqual(len(official_rows), 6)
         incomplete = [row for row in official_rows if row[0] == "[ ]"]
-        self.assertTrue(incomplete)
-        next_id, next_title = incomplete[0][1], incomplete[0][2]
-        self.assertIn(f"| **Next official lesson** | `{next_id}` {next_title} |", context)
-        self.assertIn("Parent leaf status: incomplete.", context)
+        self.assertFalse(incomplete)
+        self.assertIn("| **Next official lesson** | Next lesson not selected |", context)
+        self.assertIn("Parent leaf status: complete.", context)
         official = context.split("## Official numbered subtopics", 1)[1].split("## Retention context", 1)[0]
         self.assertNotIn("Parent leaf assessment pending", official)
-        self.assertNotIn("Next lesson not selected", homepage)
+        self.assertIn("Next lesson not selected", homepage)
         for status, topic_id, title in official_rows:
             self.assertIn(f"`{topic_id}`", context)
             self.assertIn(title, context)

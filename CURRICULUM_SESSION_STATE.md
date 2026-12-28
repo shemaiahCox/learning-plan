@@ -5,7 +5,7 @@
 Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md).
 
 **Retention protocol version:** Option B v2  
-**Generated at:** 2026-12-27 19:08:19 UTC
+**Generated at:** 2026-12-28 12:39:16 UTC
 
 ---
 
@@ -13,10 +13,10 @@ Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRIC
 
 | Field | Value |
 | --- | --- |
-| **Current module** | `1.6.3` Classes |
-| **Next module** | `1.6.3` Classes |
-| **Last completed module** | `1.6.2` Constructors |
-| **Total completed leaf topics** | 10 |
+| **Current module** | `1.6.4` Inheritance |
+| **Next module** | `1.6.4` Inheritance |
+| **Last completed module** | `1.6.3` Classes |
+| **Total completed leaf topics** | 11 |
 
 ---
 
@@ -27,11 +27,11 @@ Generated from `CURRICULUM_LESSON_STATE.json`. Lesson position is separate from 
 | Field | Value |
 | --- | --- |
 | **Current Master Index module** | `1.6.3` Classes |
-| **Parent module complete** | no |
-| **Last completed lesson** | `1.6.3.8` Instance methods and public fields |
+| **Parent module complete** | yes |
+| **Last completed lesson** | `1.6.3.11` Method overriding and super |
 | **Last lesson status** | completed |
-| **Next lesson** | `1.6.3.9` Getters, setters, and private fields (not_started) |
-| **Last learning session** | 2026-12-27 |
+| **Next lesson** | not determined |
+| **Last learning session** | 2026-12-28 |
 
 ---
 
@@ -41,16 +41,16 @@ Generated from `Curriculum-Master-Index.md`. Subtopics complete independently. A
 
 ### `1.6.3` Classes
 
-Parent leaf status: incomplete.
+Parent leaf status: complete.
 
 | Status | Subtopic | Title |
 | :---: | --- | --- |
 | [x] | `1.6.3.6` | Class Inheritance Using extends |
 | [x] | `1.6.3.7` | Class declarations and constructors |
 | [x] | `1.6.3.8` | Instance methods and public fields |
-| [ ] | `1.6.3.9` | Getters, setters, and private fields |
-| [ ] | `1.6.3.10` | Static methods and static properties |
-| [ ] | `1.6.3.11` | Method overriding and super |
+| [x] | `1.6.3.9` | Getters, setters, and private fields |
+| [x] | `1.6.3.10` | Static methods and static properties |
+| [x] | `1.6.3.11` | Method overriding and super |
 
 Reserved historical IDs `1.6.3.1`–`1.6.3.5` remain unused. They have no verified titles or completion and are not official rows.
 
@@ -68,9 +68,9 @@ Generated from `CURRICULUM_PAUSE_STATE.json`. This is the authoritative pause re
 | **Checkpoint type** | — |
 | **Paused at** | — |
 | **Module** | `1.6.3` |
-| **Lesson** | `1.6.3.8` Instance methods and public fields (completed) |
-| **Last completed subtopic** | `1.6.3.8` Instance methods and public fields |
-| **Last session date** | 2026-12-27 |
+| **Lesson** | `1.6.3.11` Method overriding and super (completed) |
+| **Last completed subtopic** | `1.6.3.11` Method overriding and super |
+| **Last session date** | 2026-12-28 |
 | **Next teaching action** | none recorded |
 
 ### Concepts already covered
@@ -121,11 +121,11 @@ Generated from `CURRICULUM_ACTIVITY_HISTORY.json`. Completed unnumbered activiti
 
 | Metric | Count |
 | --- | ---: |
-| Tracked completed topics | 10 |
-| Due for revision | 0 |
+| Tracked completed topics | 11 |
+| Due for revision | 3 |
 | Overdue for revision | 0 |
 | Requiring reinforcement | 0 |
-| Not yet assessed | 0 |
+| Not yet assessed | 1 |
 | **Last assessment date** | 2026-12-26 |
 
 ---
@@ -134,7 +134,11 @@ Generated from `CURRICULUM_ACTIVITY_HISTORY.json`. Completed unnumbered activiti
 
 Eligible today: `not_assessed`, no next-review date, or next review on or before today.
 
-_None._
+| Topic ID | Topic | Mastery | Next review |
+| :--- | --- | :--- | :--- |
+| `1.3` | Closures | strong | 2026-12-28 |
+| `1.5.3` | Microtasks vs Macrotasks | strong | 2026-12-28 |
+| `1.6.3` | Classes | not_assessed | — |
 
 
 ---
@@ -161,7 +165,9 @@ _None._
 
 Mastery `not_assessed` (retention not yet measured).
 
-_None._
+| Topic ID | Topic | Mastery | Next review |
+| :--- | --- | :--- | :--- |
+| `1.6.3` | Classes | not_assessed | — |
 
 
 ---

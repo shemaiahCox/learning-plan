@@ -44,7 +44,7 @@ class CopilotInstructionsTests(unittest.TestCase):
         after = retention_text()
         for marker in COPILOT_MARKERS:
             self.assertIn(marker, after)
-        self.assertEqual(len(cr.parse_tracker()), 10)
+        self.assertEqual(len(cr.parse_tracker()), 11)
 
     def test_copilot_preserved_when_tracker_sections_regenerated(self) -> None:
         prefix_before = retention_text().split("## Assessment model", 1)[0]
@@ -61,8 +61,8 @@ class SessionGenerationTests(unittest.TestCase):
         fixed = datetime(2026, 6, 15, 12, 0, 0, tzinfo=timezone.utc)
         body = cr.build_session_state_markdown(fixed)
         completed = cr.parse_master_completed()
-        self.assertEqual(len(completed), 10)
-        self.assertIn("**Total completed leaf topics** | 10", body)
+        self.assertEqual(len(completed), 11)
+        self.assertIn("**Total completed leaf topics** | 11", body)
         self.assertIn("## Exact Lesson Continuation State", body)
         due, _, _, not_assessed = cr.partition_revision_buckets(cr.parse_tracker(), fixed.date())
         for state in due + not_assessed:
@@ -73,7 +73,7 @@ class SessionGenerationTests(unittest.TestCase):
         due, overdue, _, not_assessed = cr.partition_revision_buckets(states, date(2099, 1, 1))
         unassessed_count = sum(1 for state in states.values() if state.mastery == "not_assessed")
         self.assertEqual(len(not_assessed), unassessed_count)
-        self.assertEqual(unassessed_count, 0)
+        self.assertEqual(unassessed_count, 1)
         self.assertEqual(len(due), len(states))
         self.assertEqual(len(overdue), len(states) - unassessed_count)
         for state in not_assessed:

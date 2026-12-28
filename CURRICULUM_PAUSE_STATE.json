@@ -4,16 +4,16 @@
   "paused_at": null,
   "module_id": "1.6.3",
   "module_title": "Classes",
-  "lesson_id": "1.6.3.8",
-  "lesson_title": "Instance methods and public fields",
+  "lesson_id": "1.6.3.11",
+  "lesson_title": "Method overriding and super",
   "lesson_status": "completed",
-  "last_completed_lesson_id": "1.6.3.8",
-  "last_completed_lesson_title": "Instance methods and public fields",
+  "last_completed_lesson_id": "1.6.3.11",
+  "last_completed_lesson_title": "Method overriding and super",
   "concepts_covered": [],
   "completed_exercises": [],
   "unanswered_exercises": [],
   "misconceptions": [],
   "next_teaching_action": null,
   "assessment_evidence": [],
-  "last_session_date": "2026-12-27"
+  "last_session_date": "2026-12-28"
 }

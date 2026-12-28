@@ -32,6 +32,100 @@ def _copy_sources(dest: Path) -> None:
         shutil.copy2(REPO / name, dest / name)
 
 
+_INCOMPLETE_CLASSES_LESSON = {
+    "current_module_id": "1.6.3",
+    "current_module_title": "Classes",
+    "last_lesson_id": "1.6.3.8",
+    "last_lesson_title": "Instance methods and public fields",
+    "last_lesson_status": "completed",
+    "next_lesson_id": "1.6.3.9",
+    "next_lesson_title": "Getters, setters, and private fields",
+    "next_lesson_status": "not_started",
+    "last_session_date": "2026-12-27",
+}
+
+_INCOMPLETE_CLASSES_PAUSE = {
+    "paused": False,
+    "checkpoint_type": None,
+    "paused_at": None,
+    "module_id": "1.6.3",
+    "module_title": "Classes",
+    "lesson_id": "1.6.3.8",
+    "lesson_title": "Instance methods and public fields",
+    "lesson_status": "completed",
+    "last_completed_lesson_id": "1.6.3.8",
+    "last_completed_lesson_title": "Instance methods and public fields",
+    "concepts_covered": [],
+    "completed_exercises": [],
+    "unanswered_exercises": [],
+    "misconceptions": [],
+    "next_teaching_action": None,
+    "assessment_evidence": [],
+    "last_session_date": "2026-12-27",
+}
+
+
+def rewind_incomplete_classes_fixture(tmp: Path) -> None:
+    """Keep isolated progression tests on the incomplete 1.6.3 Classes baseline."""
+    master_path = tmp / "Curriculum-Master-Index.md"
+    master = master_path.read_text(encoding="utf-8")
+    replacements = (
+        ("**Progress:** 11 topics completed", "**Progress:** 10 topics completed"),
+        ("| **Current module** | `1.6.4` Inheritance |", "| **Current module** | `1.6.3` Classes |"),
+        ("| **Next module** | `1.6.4` Inheritance |", "| **Next module** | `1.6.3` Classes |"),
+        ("| **Last completed module** | `1.6.3` Classes |", "| **Last completed module** | `1.6.2` Constructors |"),
+        (
+            "| [x]    | `1.6.3` Classes                  | Classes combine constructors, methods, accessors, static members, and inheritance with super.                                                                    | —       |",
+            "| [ ]    | `1.6.3` Classes                  | —                                                                    | —       |",
+        ),
+        (
+            "| [x]    | `1.6.3.9` Getters, setters, and private fields | Getters and setters control access; `#` fields stay private to the class. | —       |",
+            "| [ ]    | `1.6.3.9` Getters, setters, and private fields | —                                                              | —       |",
+        ),
+        (
+            "| [x]    | `1.6.3.10` Static methods and static properties | Static methods and properties belong to the class, not each instance. | —       |",
+            "| [ ]    | `1.6.3.10` Static methods and static properties | —                                                             | —       |",
+        ),
+        (
+            "| [x]    | `1.6.3.11` Method overriding and super | Overridden methods replace inherited behaviour; `super` calls the parent. | —       |",
+            "| [ ]    | `1.6.3.11` Method overriding and super | —                                                                  | —       |",
+        ),
+    )
+    for old, new in replacements:
+        master = master.replace(old, new)
+    master_path.write_text(master, encoding="utf-8")
+
+    (tmp / "CURRICULUM_LESSON_STATE.json").write_text(
+        json.dumps(_INCOMPLETE_CLASSES_LESSON, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    (tmp / "CURRICULUM_PAUSE_STATE.json").write_text(
+        json.dumps(_INCOMPLETE_CLASSES_PAUSE, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    retention_path = tmp / "CURRICULUM_RETENTION.md"
+    retention = retention_path.read_text(encoding="utf-8")
+    retention = retention.replace(
+        "**Tracked topics:** 11 (completed leaf topics from Master Index)",
+        "**Tracked topics:** 10 (completed leaf topics from Master Index)",
+    )
+    retention = retention.replace(
+        "| `1.6.3` | Classes | not_assessed | — | — | 0 | — | — | — | — |\n",
+        "",
+    )
+    due_start = retention.find("## Due for review")
+    due_end = retention.find("## Structured assessment")
+    if due_start != -1 and due_end != -1:
+        retention = (
+            retention[:due_start]
+            + "## Due for review\n\n"
+            + "_None — all tracked topics are scheduled ahead of today._\n\n\n"
+            + retention[due_end:]
+        )
+    retention_path.write_text(retention, encoding="utf-8")
+
+
 def _patch_repo(tmp: Path):
     mapping_cr = {
         "REPO_ROOT": tmp,
@@ -60,9 +154,11 @@ class _PatchedRepoTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp())
         _copy_sources(self.tmp)
+        rewind_incomplete_classes_fixture(self.tmp)
         self._patches = _patch_repo(self.tmp)
         for item in self._patches:
             item.start()
+        cr.cmd_session()
 
     def tearDown(self) -> None:
         for item in self._patches:
@@ -87,12 +183,12 @@ class HierarchyAndPositionTests(unittest.TestCase):
         index = gcc.parse_master_index()
         completed = cr.parse_master_completed()
         self.assertEqual(index.completed_leaf_ids, set(completed))
-        self.assertEqual(len(index.completed_leaves), 10)
-        current = gcc.find_leaf(index, "1.6.3")
+        self.assertEqual(len(index.completed_leaves), 11)
+        current = gcc.find_leaf(index, "1.6.4")
         self.assertIsNotNone(current)
         assert current is not None
         self.assertFalse(current.completed)
-        done = gcc.find_leaf(index, "1.6.2")
+        done = gcc.find_leaf(index, "1.6.3")
         self.assertIsNotNone(done)
         assert done is not None
         self.assertTrue(done.completed)
@@ -100,11 +196,11 @@ class HierarchyAndPositionTests(unittest.TestCase):
     def test_learning_position_matches_master_index(self) -> None:
         text = gcc.build_context()
         position = cr.parse_master_learning_position()
-        self.assertIn("**Current module ID** | `1.6.3`", text)
-        self.assertIn("**Current module title** | Classes", text)
+        self.assertIn("**Current module ID** | `1.6.4`", text)
+        self.assertIn("**Current module title** | Inheritance", text)
         self.assertIn(position["Last completed module"], text)
         self.assertIn(position["Next module"], text)
-        self.assertIn("10 leaf topics completed", text)
+        self.assertIn("11 leaf topics completed", text)
         self.assertIn("Continue Module [ID]", text)
         self.assertIn("Continue my curriculum", text)
         self.assertIn("## Exact Lesson Continuation State", text)
@@ -116,7 +212,7 @@ class HierarchyAndPositionTests(unittest.TestCase):
         self.assertIn("curriculum_retention.py lesson", text)
         lesson = json.loads((REPO / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
         self.assertIn(f"`{lesson['last_lesson_id']}` {lesson['last_lesson_title']}", text)
-        self.assertIn("**Parent module complete** | no", text)
+        self.assertIn("**Parent module complete** | yes", text)
         self.assertIn("**Current learning activity** | None active", text)
         last_activity = json.loads((REPO / "CURRICULUM_ACTIVITY_HISTORY.json").read_text(encoding="utf-8"))
         import curriculum_activity as activity
@@ -124,10 +220,10 @@ class HierarchyAndPositionTests(unittest.TestCase):
         self.assertIsNotNone(latest)
         self.assertIn(f"**Last completed learning activity** | {latest['activity_title']}", text)
         self.assertIn("**Current concept** | Not applicable", text)
-        self.assertIn("**Next official lesson** | `1.6.3.9` Getters, setters, and private fields", text)
+        self.assertIn("**Next official lesson** | Next lesson not selected", text)
         self.assertIn("**Pause status** | Not paused", text)
         self.assertIn("## Option B v2: Checkpoint JSON Schema and Validation Rules", text)
-        self.assertIn("`1.6.3.8` Instance methods and public fields", text)
+        self.assertIn("`1.6.3.11` Method overriding and super", text)
         protocol = (REPO / "CURRICULUM_TUTOR_PROTOCOL.md").read_text(encoding="utf-8")
         self.assertIn("Continue my curriculum", protocol)
         self.assertIn("lesson_progress", protocol)
@@ -157,7 +253,7 @@ class RetentionContextTests(unittest.TestCase):
     def test_retention_topic_ids_match_tracker(self) -> None:
         text = gcc.build_context()
         states = cr.parse_tracker()
-        self.assertEqual(len(states), 10)
+        self.assertEqual(len(states), 11)
         for topic_id in states:
             self.assertIn(f"`{topic_id}`", text)
         self.assertIn("Completed leaf topics eligible for assessment", text)
@@ -165,7 +261,8 @@ class RetentionContextTests(unittest.TestCase):
         eligible = text.split("### Completed leaf topics eligible for assessment", 1)[1]
         eligible = eligible.split("### Latest assessment scores", 1)[0]
         self.assertIn("`1.6.2` Constructors", eligible)
-        self.assertNotIn("`1.6.3`", eligible)
+        self.assertIn("`1.6.3` Classes", eligible)
+        self.assertNotIn("`1.6.4`", eligible)
 
     def test_does_not_invent_scores_or_history(self) -> None:
         text = gcc.build_context()
@@ -265,7 +362,7 @@ class AssessmentSchemaTests(unittest.TestCase):
         payload = {
             "assessments": [
                 {
-                    "topic_id": "1.6.3",
+                    "topic_id": "1.6.4",
                     "reviewed_at": "2026-12-21",
                     "recall": 2,
                     "technical_reasoning": 2,

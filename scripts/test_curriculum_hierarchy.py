@@ -23,8 +23,8 @@ class HierarchyFoundationTests(unittest.TestCase):
         self.assertIn("11.18", leaves)
         self.assertNotIn("1.6", leaves)
         self.assertNotIn("1.5", leaves)
-        self.assertEqual(len(cr.parse_master_completed()), 10)
-        self.assertEqual(cr.parse_master_progress_count(), 10)
+        self.assertEqual(len(cr.parse_master_completed()), 11)
+        self.assertEqual(cr.parse_master_progress_count(), 11)
 
     def test_hierarchical_subtopics_are_parsed(self) -> None:
         subtopics = hierarchy.parse_master_subtopics()
@@ -42,7 +42,7 @@ class HierarchyFoundationTests(unittest.TestCase):
         self.assertIsNotNone(parent)
         assert parent is not None
         self.assertTrue(parent.is_leaf)
-        self.assertFalse(parent.completed)
+        self.assertTrue(parent.completed)
 
     def test_parent_grouping_ids_remain_non_assessable(self) -> None:
         errors = cr.validate_lesson_progress(
@@ -66,24 +66,28 @@ class HierarchyFoundationTests(unittest.TestCase):
     def test_subtopics_are_excluded_from_retention(self) -> None:
         tracker = cr.parse_tracker()
         self.assertNotIn("1.6.3.6", tracker)
-        self.assertEqual(len(tracker), 10)
+        self.assertEqual(len(tracker), 11)
+        self.assertIn("1.6.3", tracker)
+        self.assertEqual(tracker["1.6.3"].mastery, "not_assessed")
         completed = cr.parse_master_completed()
         self.assertNotIn("1.6.3.6", completed)
 
     def test_historical_lesson_ids_remain_unchanged(self) -> None:
         lesson = json.loads((REPO / "CURRICULUM_LESSON_STATE.json").read_text(encoding="utf-8"))
-        self.assertEqual(lesson["last_lesson_id"], "1.6.3.8")
-        self.assertEqual(lesson["last_lesson_title"], "Instance methods and public fields")
+        self.assertEqual(lesson["last_lesson_id"], "1.6.3.11")
+        self.assertEqual(lesson["last_lesson_title"], "Method overriding and super")
         self.assertEqual(lesson["current_module_id"], "1.6.3")
-        self.assertEqual(lesson["next_lesson_id"], "1.6.3.9")
-        self.assertEqual(lesson["next_lesson_status"], "not_started")
+        self.assertIsNone(lesson["next_lesson_id"])
+        self.assertEqual(lesson["next_lesson_status"], "not_determined")
         master = (REPO / "Curriculum-Master-Index.md").read_text(encoding="utf-8")
         self.assertIn("`1.6.3.6` Class Inheritance Using extends", master)
         self.assertNotIn("`1.6.3.1`", master)
         self.assertIn("`1.6.3.7` Class declarations and constructors", master)
         self.assertIn("[x]    | `1.6.3.7`", master)
         self.assertIn("[x]    | `1.6.3.8`", master)
-        self.assertIn("[ ]    | `1.6.3.9`", master)
+        self.assertIn("[x]    | `1.6.3.9`", master)
+        self.assertIn("[x]    | `1.6.3` Classes", master)
+        self.assertIn("[ ]    | `1.6.4` Inheritance", master)
 
     def test_next_incomplete_official_subtopic_is_identified(self) -> None:
         sample = """
@@ -109,9 +113,9 @@ class HierarchyFoundationTests(unittest.TestCase):
         next_id, next_title, status = hierarchy.next_lesson_from_hierarchy(
             "1.6.3", last_lesson_status="completed"
         )
-        self.assertEqual(next_id, "1.6.3.9")
-        self.assertEqual(next_title, "Getters, setters, and private fields")
-        self.assertEqual(status, "not_started")
+        self.assertIsNone(next_id)
+        self.assertIsNone(next_title)
+        self.assertEqual(status, "not_determined")
         self.assertIsNone(hierarchy.parent_pending_message("1.6.3"))
 
     def test_invented_subtopic_id_is_rejected(self) -> None:
@@ -147,7 +151,7 @@ class HierarchyFoundationTests(unittest.TestCase):
             "1.6.3",
             evidence="Demonstrated class understanding.",
         )
-        self.assertTrue(any("1.6.3.9" in err for err in ready))
+        self.assertEqual(ready, [])
 
 
 class HierarchyWorkflowTests(unittest.TestCase):
@@ -184,7 +188,10 @@ class HierarchyWorkflowTests(unittest.TestCase):
         log = (REPO / "CURRICULUM_REVIEW_LOG.md").read_text(encoding="utf-8")
         self.assertIn("| `1.6.2` | Constructors | strong |", retention)
         self.assertNotIn("`1.6.3.6`", retention)
-        self.assertNotIn("`1.6.3`", retention.split("## Tracker", 1)[1].split("## Due for review", 1)[0])
+        tracker = retention.split("## Tracker", 1)[1].split("## Due for review", 1)[0]
+        self.assertIn("| `1.6.3` | Classes | not_assessed |", tracker)
+        self.assertNotIn("`1.6.3.6`", tracker)
+        self.assertNotIn("`1.6.3.9`", tracker)
         self.assertIn("## 2026-12-26", log)
 
     def test_missing_assessment_dimensions_do_not_fabricate_totals(self) -> None:

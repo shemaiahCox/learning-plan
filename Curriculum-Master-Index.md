@@ -4,7 +4,7 @@ Knowledge companion to the [AI Software Systems Engineer Roadmap](AI-SOFTWARE-SY
 
 **Topic IDs:** `Phase.Module.Submodule` in the Topic column (e.g. `1.6.2` Constructors). Official numbered subtopics use one extra segment beneath a leaf (e.g. `1.6.3.6` Class Inheritance Using extends). **Roadmap** = optional [career roadmap](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md) build phase link; `—` = none.
 
-**Progress:** 10 topics completed (count `x` in **Status** for Master Index leaves only, excluding official subtopics and phase-complete rows).
+**Progress:** 11 topics completed (count `x` in **Status** for Master Index leaves only, excluding official subtopics and phase-complete rows).
 
 ---
 
@@ -32,9 +32,9 @@ Update whenever you tick a topic (so you or an AI can resume exactly here).
 
 | Field | Value |
 | --- | --- |
-| **Current module** | `1.6.3` Classes |
-| **Next module** | `1.6.3` Classes |
-| **Last completed module** | `1.6.2` Constructors |
+| **Current module** | `1.6.4` Inheritance |
+| **Next module** | `1.6.4` Inheritance |
+| **Last completed module** | `1.6.3` Classes |
 
 ---
 
@@ -62,13 +62,13 @@ Update whenever you tick a topic (so you or an AI can resume exactly here).
 | [x]    | `1.5.4` `this` Keyword           | `this` comes from the call site; arrow functions use lexical `this`. | —       |
 | [x]    | `1.6.1` Prototype Chain          | Property lookup walks the prototype chain.                           | —       |
 | [x]    | `1.6.2` Constructors             | `new` runs a constructor, which sets up the instance and its prototype. | —       |
-| [ ]    | `1.6.3` Classes                  | —                                                                    | —       |
+| [x]    | `1.6.3` Classes                  | Classes combine constructors, methods, accessors, static members, and inheritance with super.                                                                    | —       |
 | [x]    | `1.6.3.6` Class Inheritance Using extends | Class inheritance uses `extends`.                             | —       |
 | [x]    | `1.6.3.7` Class declarations and constructors | Class declarations use constructors to set independent instance properties. | —       |
 | [x]    | `1.6.3.8` Instance methods and public fields | Instance methods are shared on the prototype; public fields belong to each instance. | —       |
-| [ ]    | `1.6.3.9` Getters, setters, and private fields | —                                                              | —       |
-| [ ]    | `1.6.3.10` Static methods and static properties | —                                                             | —       |
-| [ ]    | `1.6.3.11` Method overriding and super | —                                                                  | —       |
+| [x]    | `1.6.3.9` Getters, setters, and private fields | Getters and setters control access; `#` fields stay private to the class. | —       |
+| [x]    | `1.6.3.10` Static methods and static properties | Static methods and properties belong to the class, not each instance. | —       |
+| [x]    | `1.6.3.11` Method overriding and super | Overridden methods replace inherited behaviour; `super` calls the parent. | —       |
 | [ ]    | `1.6.4` Inheritance              | —                                                                    | —       |
 | [ ]    | Phase complete                   | All leaf topics above checked.                                       | —       |
 
