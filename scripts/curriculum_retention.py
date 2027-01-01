@@ -389,10 +389,23 @@ def _validate_progressed_lesson_state(
         errors.append(f"last_lesson_id `{last_id}` is not an official curriculum ID.")
         return errors
     order = _leaf_order(leaves)
-    if previous_leaf not in order or module_id not in order:
+    path_aware = False
+    try:
+        import curriculum_learning_paths as paths
+
+        if paths.active_path_id() != paths.LEGACY_PATH_ID:
+            path_aware = True
+            order = paths.progression_leaf_ids()
+    except Exception:
+        path_aware = False
+    if previous_leaf not in leaves or module_id not in leaves:
         errors.append("Progressed lesson state references an unknown Master Index leaf.")
         return errors
-    if order.index(previous_leaf) >= order.index(module_id):
+    if not path_aware and (
+        previous_leaf not in order
+        or module_id not in order
+        or order.index(previous_leaf) >= order.index(module_id)
+    ):
         errors.append("last_lesson_id must belong to a previous Master Index leaf.")
     if previous_leaf not in parse_master_completed():
         errors.append(
@@ -743,6 +756,7 @@ def build_session_state_markdown(generated_at: datetime) -> str:
         lesson,
         lesson.current_module_id in completed,
     ).rstrip()
+    path_md = _path_section_markdown()
     pause_md = _pause_section_markdown()
     activity_md = _activity_section_markdown()
     subtopic_md = _subtopic_section_markdown(lesson.current_module_id)
@@ -770,6 +784,10 @@ Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRIC
 ---
 
 {lesson_md}
+
+---
+
+{path_md}
 
 ---
 
@@ -838,10 +856,17 @@ Mastery `not_assessed` (retention not yet measured).
 | [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md) | Active retention tracker and scoring rules |
 | [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md) | Append-only assessment history |
 | [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json) | Exact lesson continuation; does not change Master Index completion |
+| [CURRICULUM_PATH_STATE.json](CURRICULUM_PATH_STATE.json) | Active learning path; does not change Master Index completion |
 | [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json) | Pause/resume context; does not change Master Index completion |
 | [CURRICULUM_ACTIVITY_HISTORY.json](CURRICULUM_ACTIVITY_HISTORY.json) | Completed unnumbered learning activities; internal IDs are not official lesson IDs |
 | [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md) | Option B tutor workflow for Copilot |
 """
+
+
+def _path_section_markdown() -> str:
+    import curriculum_learning_paths as paths
+
+    return paths.format_path_section().rstrip()
 
 
 def _pause_section_markdown() -> str:

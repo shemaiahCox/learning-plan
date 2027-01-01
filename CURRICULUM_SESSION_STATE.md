@@ -5,7 +5,7 @@
 Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md).
 
 **Retention protocol version:** Option B v2  
-**Generated at:** 2027-01-01 20:14:00 UTC
+**Generated at:** 2027-01-01 20:49:26 UTC
 
 ---
 
@@ -32,6 +32,20 @@ Generated from `CURRICULUM_LESSON_STATE.json`. Lesson position is separate from 
 | **Last lesson status** | completed |
 | **Next lesson** | `1.6.4.1` Inheritance models and composition (not_started) |
 | **Last learning session** | 2026-12-28 |
+
+---
+
+## Learning path
+
+Generated from `CURRICULUM_PATH_STATE.json` and `scripts/curriculum_learning_paths.json`. The Master Index remains authoritative for topic identity and completion. Existing learners stay on the Legacy Master Index Path unless they explicitly switch.
+
+| Field | Value |
+| --- | --- |
+| **Active path** | `legacy-master-index` Legacy Master Index Path |
+| **Recommended path for new learners** | `systems-engineering` |
+| **Explicitly selected** | no |
+| **Path selection reason** | retain_current |
+| **Path-aware next lesson** | `1.6.4.1` Inheritance models and composition |
 
 ---
 
@@ -186,6 +200,7 @@ Mastery `not_assessed` (retention not yet measured).
 | [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md) | Active retention tracker and scoring rules |
 | [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md) | Append-only assessment history |
 | [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json) | Exact lesson continuation; does not change Master Index completion |
+| [CURRICULUM_PATH_STATE.json](CURRICULUM_PATH_STATE.json) | Active learning path; does not change Master Index completion |
 | [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json) | Pause/resume context; does not change Master Index completion |
 | [CURRICULUM_ACTIVITY_HISTORY.json](CURRICULUM_ACTIVITY_HISTORY.json) | Completed unnumbered learning activities; internal IDs are not official lesson IDs |
 | [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md) | Option B tutor workflow for Copilot |

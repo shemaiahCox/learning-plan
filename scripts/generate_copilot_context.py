@@ -61,6 +61,8 @@ def source_files() -> tuple[Path, ...]:
         checkpoint.pause_state_path(),
         activity.activity_history_path(),
         Path(__file__).resolve().parent / "curriculum_prerequisite_spec.json",
+        REPO_ROOT / "CURRICULUM_PATH_STATE.json",
+        Path(__file__).resolve().parent / "curriculum_learning_paths.json",
     )
 
 
@@ -1589,6 +1591,17 @@ def learning_stop_point(
     return progress.stop_point(lesson, pause, status, leaf_complete)
 
 
+def _active_path_display() -> str:
+    try:
+        import curriculum_learning_paths as paths
+
+        state = paths.load_path_state()
+        path = paths.get_path(str(state["active_path_id"]))
+        return f"`{path['path_id']}` {path['title']}"
+    except Exception:
+        return "`legacy-master-index` Legacy Master Index Path"
+
+
 def next_learning_action(
     lesson: cr.LessonState,
     leaf_complete: bool,
@@ -1874,6 +1887,7 @@ def _render_session_context(data: LoadedCurriculum) -> str:
         "",
         "| Field | Value |",
         "| --- | --- |",
+        f"| **Active learning path** | {_active_path_display()} |",
         f"| **Current module** | `{lesson.current_module_id}` {lesson.current_module_title} |",
         f"| **Current Master Index leaf** | `{current_id or '—'}` {current_title} |",
         f"| **Leaf completion** | {current_status} |",

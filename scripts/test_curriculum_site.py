@@ -13,7 +13,7 @@ from pathlib import Path
 import curriculum_activity as activity
 
 REPO = Path(__file__).resolve().parent.parent
-PUBLIC_SLUGS = ("session-context", "learning-guide", "curriculum", "retention", "roadmap")
+PUBLIC_SLUGS = ("session-context", "learning-guide", "curriculum", "retention", "roadmap", "learning-paths")
 HIDDEN_SLUGS = ("session", "protocol", "copilot")
 
 

@@ -69,6 +69,12 @@ PAGES: list[dict[str, str]] = [
         "title": "AI Software Systems Engineer Roadmap",
         "description": "Career roadmap and portfolio phases. Independent from curriculum completion.",
     },
+    {
+        "slug": "learning-paths",
+        "source": "LEARNING_PATHS.md",
+        "title": "Learning Paths",
+        "description": "Path catalog, active-path selection, and switching rules. Topic identity stays in the Master Index.",
+    },
 ]
 PAGE_BY_SLUG = {page["slug"]: page for page in PAGES}
 
@@ -355,6 +361,13 @@ def _homepage_subtopics_html(data: dict) -> str:
 def homepage_progress_section(data: dict) -> str:
     parent = "complete" if data.get("leaf_complete") else "Not complete"
     rows = (
+        (
+            "Active learning path",
+            html.escape(
+                f"{data.get('active_path_id') or 'legacy-master-index'} "
+                f"{data.get('active_path_title') or 'Legacy Master Index Path'}"
+            ),
+        ),
         ("Current module", _progress_id_title(data.get("current_module_id"), data.get("current_module_title"))),
         (
             "Current subtopic",
@@ -540,6 +553,7 @@ def build_homepage(generated_at: datetime) -> str:
     curriculum_card = homepage_card(PAGE_BY_SLUG["curriculum"])
     retention_card = homepage_card(PAGE_BY_SLUG["retention"])
     roadmap_card = homepage_card(PAGE_BY_SLUG["roadmap"])
+    paths_card = homepage_card(PAGE_BY_SLUG["learning-paths"])
     body = f"""
     <h1>Learning plan</h1>
     <p>Check the current learning position, copy the Copilot context for a new conversation or the resume prompt for an existing conversation, then open the Learning Guide or curriculum documents.</p>
@@ -551,6 +565,7 @@ def build_homepage(generated_at: datetime) -> str:
 {curriculum_card}
 {retention_card}
 {roadmap_card}
+{paths_card}
     </div>
     <h2>Publication</h2>
     <p>Site base: <a href="{SITE_BASE}/">{SITE_BASE}/</a></p>

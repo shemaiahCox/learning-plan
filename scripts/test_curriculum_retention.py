@@ -38,6 +38,7 @@ def _isolated_retention_repo():
         "CURRICULUM_REVIEW_LOG.md",
         "CURRICULUM_SESSION_STATE.md",
         "CURRICULUM_LESSON_STATE.json",
+        "CURRICULUM_PATH_STATE.json",
         "CURRICULUM_PAUSE_STATE.json",
         "CURRICULUM_ACTIVITY_HISTORY.json",
         "CURRICULUM_TUTOR_PROTOCOL.md",

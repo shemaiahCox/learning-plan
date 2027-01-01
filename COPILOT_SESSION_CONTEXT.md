@@ -3,8 +3,8 @@
 > **Auto-generated.** Do not edit by hand. Regenerate with `py scripts/generate_copilot_context.py`.
 > Preferred paste for a new Microsoft 365 Copilot conversation. The full audit snapshot remains `COPILOT_LEARNING_CONTEXT.md`.
 
-**Generated at:** 2027-01-01 20:14:00 UTC  
-**Source fingerprint:** `27307cd4794ffab270582d74a55841c77a2151aaf8d8903792c1f973469bc3fa`  
+**Generated at:** 2027-01-01 20:49:26 UTC  
+**Source fingerprint:** `42e23ad3d724a67ee1adb087b1ea261b2393e1a6864bb04fbb507170201c23f4`  
 **Retention protocol version:** Option B v2
 
 ---
@@ -132,6 +132,7 @@ Derived from `Curriculum-Master-Index.md`, `CURRICULUM_LESSON_STATE.json`, `CURR
 
 | Field | Value |
 | --- | --- |
+| **Active learning path** | `legacy-master-index` Legacy Master Index Path |
 | **Current module** | `1.6.4` Inheritance |
 | **Current Master Index leaf** | `1.6.4` Inheritance |
 | **Leaf completion** | not complete |

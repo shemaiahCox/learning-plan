@@ -515,6 +515,13 @@ def validate_structure(
     blocking.extend(f"Duplicate curriculum ID `{topic_id}`." for topic_id in collect_duplicate_ids(master_text))
     blocking.extend(invalid_hierarchy_errors(master_text))
     blocking.extend(prereq.validate_live(master_text))
+    try:
+        import curriculum_learning_paths as paths
+
+        blocking.extend(paths.validate_catalog(text=master_text))
+        blocking.extend(paths.validate_path_state(paths.load_path_state()))
+    except Exception as exc:
+        blocking.append(f"Learning-path validation failed: {exc}")
 
     leaves = hierarchy.parse_master_leaves(master_text)
     spec_leaf_map = spec_leaves(data)

@@ -111,10 +111,7 @@ class GoCurriculumTests(unittest.TestCase):
         self.assertIn("Go 1.27", notes)
         self.assertNotIn("learning-path", notes.lower())
 
-    def test_learning_path_architecture_was_not_introduced(self) -> None:
-        names = {path.name for path in REPO.iterdir()}
-        self.assertNotIn("LEARNING_PATHS.json", names)
-        self.assertNotIn("curriculum_learning_paths.py", names)
+    def test_go_progress_and_legacy_continuation_are_unchanged(self) -> None:
         master = (REPO / "Curriculum-Master-Index.md").read_text(encoding="utf-8")
         self.assertNotIn("path_id", master)
         compact = gcc.build_session_context()

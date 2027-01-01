@@ -21,6 +21,17 @@ def repo_root() -> Path:
     return cr.REPO_ROOT
 
 
+def _active_path_fields() -> tuple[str, str]:
+    try:
+        import curriculum_learning_paths as paths
+
+        state = paths.load_path_state()
+        path = paths.get_path(str(state["active_path_id"]))
+        return str(path["path_id"]), str(path["title"])
+    except Exception:
+        return "legacy-master-index", "Legacy Master Index Path"
+
+
 def progress_json_path() -> Path:
     return repo_root() / "LEARNING_PROGRESS.json"
 
@@ -649,6 +660,8 @@ def build_progress() -> dict[str, Any]:
     )
     resume["last_completed_activity_assessment"] = activity.assessment_display(last_activity)
     return {
+        "active_path_id": _active_path_fields()[0],
+        "active_path_title": _active_path_fields()[1],
         "current_module_id": current_id,
         "current_module_title": current_title,
         "current_subtopic_id": subtopic_id,
@@ -779,6 +792,7 @@ def render_readme_dashboard(progress: dict[str, Any] | None = None) -> str:
             "",
             "| Field | Value |",
             "| --- | --- |",
+            f"| **Active learning path** | `{data.get('active_path_id') or 'legacy-master-index'}` {data.get('active_path_title') or 'Legacy Master Index Path'} |",
             f"| **Current module** | {_id_title(data['current_module_id'], data['current_module_title'])} |",
             f"| **Current subtopic** | {data.get('current_subtopic_display') or current_subtopic_fallback(data)} |",
             f"| **Current learning activity** | {data.get('current_activity_display') or NONE_ACTIVE} |",

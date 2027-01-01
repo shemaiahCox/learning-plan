@@ -274,7 +274,18 @@ def ordered_leaf_ids(text: str | None = None) -> list[str]:
 
 
 def next_incomplete_leaf(leaf_id: str, text: str | None = None) -> str | None:
-    """Return the next incomplete Master Index leaf after leaf_id, in file order."""
+    """Return the next incomplete leaf after leaf_id.
+
+    Legacy learners keep Master Index file order. Other active paths use the
+    path sequence and skip officially completed leaves.
+    """
+    try:
+        import curriculum_learning_paths as paths
+
+        if paths.active_path_id() != paths.LEGACY_PATH_ID:
+            return paths.next_incomplete_leaf_on_path(leaf_id, text)
+    except Exception:
+        pass
     leaves = ordered_leaf_ids(text)
     completed = parse_master_completed_leaves(text)
     if leaf_id not in leaves:

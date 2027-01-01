@@ -15,7 +15,7 @@ Preferred workflow: one paste into Copilot, one handoff back into Cursor.
 5. Paste that handoff into Cursor. Cursor validates the checkpoint and imports it with `py scripts/curriculum_retention.py checkpoint`.
 6. Cursor regenerates both contexts. Copy the compact file for the next session.
 
-`COPILOT_SESSION_CONTEXT.md` and `COPILOT_LEARNING_CONTEXT.md` are generated. Neither is an authoritative source. Completion stays in [Curriculum-Master-Index.md](Curriculum-Master-Index.md). Exact lesson position stays in [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json). Pause/resume details stay in [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json). Completed unnumbered activities stay in [CURRICULUM_ACTIVITY_HISTORY.json](CURRICULUM_ACTIVITY_HISTORY.json). Scores stay in [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md). History stays in [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md).
+`COPILOT_SESSION_CONTEXT.md` and `COPILOT_LEARNING_CONTEXT.md` are generated. Neither is an authoritative source. Completion stays in [Curriculum-Master-Index.md](Curriculum-Master-Index.md). Exact lesson position stays in [CURRICULUM_LESSON_STATE.json](CURRICULUM_LESSON_STATE.json). Active path stays in [CURRICULUM_PATH_STATE.json](CURRICULUM_PATH_STATE.json). Pause/resume details stay in [CURRICULUM_PAUSE_STATE.json](CURRICULUM_PAUSE_STATE.json). Completed unnumbered activities stay in [CURRICULUM_ACTIVITY_HISTORY.json](CURRICULUM_ACTIVITY_HISTORY.json). Scores stay in [CURRICULUM_RETENTION.md](CURRICULUM_RETENTION.md). History stays in [CURRICULUM_REVIEW_LOG.md](CURRICULUM_REVIEW_LOG.md).
 
 Generate or refresh the snapshot:
 
@@ -36,6 +36,7 @@ Fetch these via GitHub **raw** URLs (or the same files in a cloned repo). Verify
 | --- | --- |
 | Session state | https://raw.githubusercontent.com/shemaiahCox/learning-plan/main/CURRICULUM_SESSION_STATE.md |
 | Lesson continuation | https://raw.githubusercontent.com/shemaiahCox/learning-plan/main/CURRICULUM_LESSON_STATE.json |
+| Active learning path | https://raw.githubusercontent.com/shemaiahCox/learning-plan/main/CURRICULUM_PATH_STATE.json |
 | Pause context | https://raw.githubusercontent.com/shemaiahCox/learning-plan/main/CURRICULUM_PAUSE_STATE.json |
 | Activity history | https://raw.githubusercontent.com/shemaiahCox/learning-plan/main/CURRICULUM_ACTIVITY_HISTORY.json |
 | Retention tracker | https://raw.githubusercontent.com/shemaiahCox/learning-plan/main/CURRICULUM_RETENTION.md |
