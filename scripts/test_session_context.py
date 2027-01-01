@@ -86,6 +86,8 @@ class CompactContextLiveTests(unittest.TestCase):
         self.assertEqual(_topic_ids(orientation), ["2.1", "2.2", "2.3"])
         self.assertNotIn("`11.18`", self.compact)
         self.assertIn("`11.18`", self.full)
+        self.assertNotIn("`12.1`", self.compact)
+        self.assertIn("`12.1`", self.full)
         self.assertIn("`1.6.3.11` Method overriding and super", self.compact)
 
     def test_retention_priority_order_and_actionable_topics(self) -> None:
@@ -100,10 +102,15 @@ class CompactContextLiveTests(unittest.TestCase):
         ]
         positions = [self.compact.index(heading) for heading in headings]
         self.assertEqual(positions, sorted(positions))
+        as_of = gcc.generation_date(gcc.parse_session_generated_at())
+        groups = {
+            heading: [state.topic_id for state in topics]
+            for heading, topics, _omitted in gcc.retention_priority_groups(cr.parse_tracker(), as_of)
+        }
         due = self.compact.split("### 5. Due not_assessed topics", 1)[1].split("### 6. Other due topics", 1)[0]
-        self.assertEqual(_topic_ids(due), ["1.6.3"])
+        self.assertEqual(_topic_ids(due), groups["5. Due not_assessed topics"])
         other_due = self.compact.split("### 6. Other due topics", 1)[1].split("### 7. Upcoming reviews", 1)[0]
-        self.assertEqual(_topic_ids(other_due), ["1.3", "1.5.3"])
+        self.assertEqual(_topic_ids(other_due), groups["6. Other due topics"])
         upcoming = self.compact.split("### 7. Upcoming reviews", 1)[1].split("---", 1)[0]
         upcoming_ids = _topic_ids(upcoming)
         self.assertTrue(upcoming_ids)

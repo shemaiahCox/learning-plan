@@ -22,7 +22,7 @@ class CoverageAndStructureTests(unittest.TestCase):
         ids = [row.topic_id for row in rows]
         self.assertEqual(len(ids), len(set(ids)))
         leaves = hierarchy.parse_master_leaves()
-        self.assertEqual(len(leaves), 114)
+        self.assertEqual(len(leaves), 130)
         for topic_id, item in hierarchy.parse_master_subtopics().items():
             self.assertEqual(item["parent_id"], ".".join(topic_id.split(".")[:-1]))
             self.assertIn(item["parent_id"], leaves)
@@ -89,11 +89,11 @@ class CoverageAndStructureTests(unittest.TestCase):
 
     def test_coverage_percentage_uses_fully_structured_leaves(self) -> None:
         snapshot = coverage.coverage_snapshot()
-        self.assertEqual(snapshot["total_assessable_leaves"], 114)
-        self.assertEqual(snapshot["fully_structured_leaves"], 114)
+        self.assertEqual(snapshot["total_assessable_leaves"], 130)
+        self.assertEqual(snapshot["fully_structured_leaves"], 130)
         self.assertEqual(snapshot["partially_structured_leaves"], 0)
         self.assertEqual(snapshot["missing_structure_leaves"], 0)
-        self.assertEqual(snapshot["official_subtopic_count"], 287)
+        self.assertEqual(snapshot["official_subtopic_count"], 353)
         self.assertEqual(snapshot["reference_item_count"], 25)
         self.assertEqual(snapshot["coverage_percentage"], 100.0)
         self.assertEqual(snapshot["learner_completed_leaves"], 11)

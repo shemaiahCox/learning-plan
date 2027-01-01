@@ -113,6 +113,69 @@
         "7.1"
       ],
       "note": "Cache mechanics first; system-level performance reasoning later."
+    },
+    {
+      "topics": [
+        "2.2",
+        "12.4.1",
+        "12.4.2"
+      ],
+      "note": "2.2 teaches array costs. 12.4 teaches Go slices, headers, append, and aliasing."
+    },
+    {
+      "topics": [
+        "2.3",
+        "12.4.3"
+      ],
+      "note": "2.3 teaches hash maps. 12.4.3 teaches Go map lookup, mutation, iteration, and later concurrency limits."
+    },
+    {
+      "topics": [
+        "1.6.4",
+        "12.5.4"
+      ],
+      "note": "1.6.4 teaches composition versus inheritance. 12.5.4 teaches Go embedding and interfaces, not class inheritance."
+    },
+    {
+      "topics": [
+        "1.5.2",
+        "5.6",
+        "12.9"
+      ],
+      "note": "1.5.2 and 5.6 teach other concurrency models. 12.9 teaches goroutines, channels, and context."
+    },
+    {
+      "topics": [
+        "6.1",
+        "6.2",
+        "12.11"
+      ],
+      "note": "Phase 6 teaches HTTP and REST. 12.11 teaches the Go net/http application."
+    },
+    {
+      "topics": [
+        "3.9",
+        "3.10",
+        "12.12.3"
+      ],
+      "note": "3.9 and 3.10 teach transactions and isolation. 12.12.3 teaches database/sql transaction management."
+    },
+    {
+      "topics": [
+        "5.7",
+        "10.2",
+        "12.13"
+      ],
+      "note": "5.7 teaches pytest. 10.2 teaches strategy. 12.13 teaches the Go testing toolchain."
+    },
+    {
+      "topics": [
+        "8.1",
+        "8.2",
+        "10.3",
+        "12.15"
+      ],
+      "note": "Phase 8 and 10.3 teach containers and CI. 12.15 teaches packaging and operating a Go service."
     }
   ],
   "leaves": {
@@ -4978,6 +5041,1007 @@
           ],
           "preview": [],
           "related_concepts": "Labelled result; failure case; cost."
+        }
+      ]
+    },
+    "12.1": {
+      "title": "Go Foundations and Toolchain",
+      "representation": "official",
+      "items": [
+        {
+          "id": "12.1.1",
+          "title": "Language philosophy and compilation",
+          "learning_objective": "Explain Go's design goals and how a Go program is compiled and run.",
+          "practical_exercise": "Read a tiny `package main` program, predict whether `go run` compiles first, then explain why unused imports fail the build. Example: `fmt.Println(\"ready\")`. Misconception: Go is an interpreted scripting language like the Python REPL.",
+          "assessment_criteria": "Demonstrate recall of Go compilation and language philosophy; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [],
+          "recommended": [],
+          "preview": [
+            "12.2"
+          ],
+          "related_concepts": "Compiled language; package main; unused import; go run."
+        },
+        {
+          "id": "12.1.2",
+          "title": "Installing Go and using the toolchain",
+          "learning_objective": "Install a current Go toolchain and use `go run`, `go build`, `go install`, `go fmt`, `go vet`, and `go doc`.",
+          "practical_exercise": "Install Go 1.27 or later, confirm `go version`, then `go fmt`, `go vet`, `go doc fmt.Println`, `go run`, and `go build` a hello program. Predict the difference between `go run` and `go build`. Misconception: `go install` is required before every local run.",
+          "assessment_criteria": "Demonstrate recall of the Go toolchain commands; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.1.1"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "go version; go run; go build; go install; gofmt; go vet; go doc."
+        },
+        {
+          "id": "12.1.3",
+          "title": "Modules, go.mod, and go.sum",
+          "learning_objective": "Create a module and explain `go.mod` and `go.sum`.",
+          "practical_exercise": "Run `go mod init example.com/hello`, add a standard-library import, and inspect `go.mod`. Predict whether a standard-library-only module needs third-party sums. Misconception: GOPATH mode is the current default for new projects.",
+          "assessment_criteria": "Demonstrate recall of Go modules, go.mod, and go.sum; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.1.2"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "module path; go.mod; go.sum; go mod tidy; semantic import versioning preview."
+        },
+        {
+          "id": "12.1.4",
+          "title": "Packages, exports, and project layout",
+          "learning_objective": "Split a command into packages, export identifiers correctly, and document them.",
+          "practical_exercise": "Build a CLI that prints a greeting from `internal/greet` or a local `greet` package. Export `Hello` and keep helpers unexported. Predict whether `hello` is visible outside the package. Misconception: a leading underscore exports a name.",
+          "assessment_criteria": "Demonstrate recall of packages, exported identifiers, and documentation comments; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.1.3"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "package; import; exported identifier; doc comment; cmd layout."
+        }
+      ]
+    },
+    "12.2": {
+      "title": "Types and Control Flow",
+      "representation": "official",
+      "items": [
+        {
+          "id": "12.2.1",
+          "title": "Variables, constants, and zero values",
+          "learning_objective": "Declare variables and constants, use short declarations, and explain zero values.",
+          "practical_exercise": "Write a program that prints the zero values of `int`, `bool`, `string`, and a pointer. Predict `var n int` before assignment. Misconception: an unassigned local `int` is `undefined` or `null`.",
+          "assessment_criteria": "Demonstrate recall of variables, constants, short declarations, and zero values; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.1"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "var; const; :=; zero value; typed vs untyped constant."
+        },
+        {
+          "id": "12.2.2",
+          "title": "Numeric types, strings, and conversions",
+          "learning_objective": "Choose numeric types, convert explicitly, and treat strings as immutable UTF-8 byte sequences.",
+          "practical_exercise": "Convert an `int` count to `float64` before division, then print a string's byte length. Predict `1 / 2` with integers. Misconception: Go converts numbers automatically in mixed expressions.",
+          "assessment_criteria": "Demonstrate recall of numeric types, strings, and explicit conversion; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.2.1"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "int; float64; byte; rune; conversion; immutable string."
+        },
+        {
+          "id": "12.2.3",
+          "title": "Conditionals, loops, and range",
+          "learning_objective": "Write `if`, `switch`, `for`, and `range`, including Go 1.22+ loop-variable semantics.",
+          "practical_exercise": "Validate a score with `if` and `switch`, then range over a slice and `for i := range 3`. Predict the loop-variable capture in a goroutine on current Go. Misconception: Go has a `while` keyword.",
+          "assessment_criteria": "Demonstrate recall of if, switch, for, and range; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.2.2"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "if; switch; for; range; break; continue; loop variable."
+        },
+        {
+          "id": "12.2.4",
+          "title": "Scope, shadowing, and input validation",
+          "learning_objective": "Identify block scope and shadowing, then validate command-line input.",
+          "practical_exercise": "Build a CLI that rejects a missing or non-numeric argument. Create a shadowed `err` with `:=` inside `if` and explain the bug. Misconception: inner `:=` always assigns the outer variable.",
+          "assessment_criteria": "Demonstrate recall of scope, shadowing, and input validation; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.2.3"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "block scope; shadowing; :=; os.Args; validation."
+        }
+      ]
+    },
+    "12.3": {
+      "title": "Functions and Error Handling",
+      "representation": "official",
+      "items": [
+        {
+          "id": "12.3.1",
+          "title": "Functions, multiple returns, and variadics",
+          "learning_objective": "Declare functions with parameters, multiple returns, named results, and variadic arguments.",
+          "practical_exercise": "Write `div(a, b int) (int, error)` and a variadic `sum(nums ...int) int`. Predict the result of ignoring the error return. Misconception: Go functions return exceptions by default.",
+          "assessment_criteria": "Demonstrate recall of function declarations, multiple returns, and variadics; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.2"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "parameter; return; named result; variadic; blank identifier."
+        },
+        {
+          "id": "12.3.2",
+          "title": "Closures, recursion, and defer",
+          "learning_objective": "Use anonymous functions, closures, recursion, and `defer` for cleanup.",
+          "practical_exercise": "Write a closure that counts calls, a recursive factorial with a base case, and `defer` to close a resource. Predict `defer` order. Misconception: `defer` runs when the surrounding block ends rather than when the function returns.",
+          "assessment_criteria": "Demonstrate recall of closures, recursion, and defer; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.3.1"
+          ],
+          "recommended": [
+            "1.3"
+          ],
+          "preview": [],
+          "related_concepts": "anonymous function; closure; recursion; defer; LIFO cleanup."
+        },
+        {
+          "id": "12.3.3",
+          "title": "Error values, wrapping, Is, and As",
+          "learning_objective": "Return, wrap, and inspect errors with `errors.Is` and `errors.As`.",
+          "practical_exercise": "Wrap a sentinel with `fmt.Errorf(\"...: %w\", err)`, then detect it with `errors.Is`. Define a custom error type and recover it with `errors.As`. Misconception: comparing wrapped errors with `==` is reliable.",
+          "assessment_criteria": "Demonstrate recall of error values, wrapping, errors.Is, and errors.As; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.3.2"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "error interface; %w; errors.Is; errors.As; sentinel; custom error."
+        },
+        {
+          "id": "12.3.4",
+          "title": "Panic, recover, and idiomatic handling",
+          "learning_objective": "Reserve `panic` and `recover` for truly exceptional cases and handle ordinary failures with errors.",
+          "practical_exercise": "Write a package function that returns errors for bad records, and a `main` that prints the error and exits non-zero. Show why `recover` in a library is rarely the right API. Misconception: every error should be recovered into a zero value.",
+          "assessment_criteria": "Demonstrate recall of panic, recover, and idiomatic error handling; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.3.3"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "panic; recover; error propagation; package boundary."
+        }
+      ]
+    },
+    "12.4": {
+      "title": "Data Structures and Strings",
+      "representation": "official",
+      "items": [
+        {
+          "id": "12.4.1",
+          "title": "Arrays, slices, length, and capacity",
+          "learning_objective": "Distinguish arrays from slices and explain length, capacity, and the backing array.",
+          "practical_exercise": "Create `a := [3]int{1, 2, 3}` and `s := a[:]`, print `len` and `cap`, then append until growth. Predict whether changing `s[0]` changes `a`. Misconception: a slice is a fully independent copy of its elements.",
+          "assessment_criteria": "Demonstrate recall of arrays, slices, length, and capacity; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.3"
+          ],
+          "recommended": [
+            "2.2"
+          ],
+          "preview": [],
+          "related_concepts": "array; slice; len; cap; backing array. Cross-reference `2.2` Arrays."
+        },
+        {
+          "id": "12.4.2",
+          "title": "Append, copy, and slice aliasing",
+          "learning_objective": "Use `append` and `copy` safely and predict aliasing after reslice or growth.",
+          "practical_exercise": "Append to a slice that still has spare capacity, then append past capacity, and show when the original array stops changing. Copy into an independent slice. Misconception: `append` always mutates the caller's slice header.",
+          "assessment_criteria": "Demonstrate recall of append, copy, and slice aliasing; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.4.1"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "append; copy; reslice; aliasing; growth."
+        },
+        {
+          "id": "12.4.3",
+          "title": "Maps and lookup",
+          "learning_objective": "Declare maps, use lookup with the comma-ok form, and iterate without assuming order.",
+          "practical_exercise": "Count words in a slice with `map[string]int`. Use `v, ok := m[k]` to distinguish missing from zero. Predict iteration order. Misconception: maps are safe for concurrent writes.",
+          "assessment_criteria": "Demonstrate recall of map declaration, lookup, mutation, and iteration; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.4.2"
+          ],
+          "recommended": [
+            "2.3"
+          ],
+          "preview": [],
+          "related_concepts": "map; comma-ok; delete; iteration order. Cross-reference `2.3` Hash Tables."
+        },
+        {
+          "id": "12.4.4",
+          "title": "Structs, runes, UTF-8, and builders",
+          "learning_objective": "Define structs, process Unicode text with runes, and build strings efficiently.",
+          "practical_exercise": "Define a `User` struct, range a UTF-8 string, and concatenate with `strings.Builder`. Predict `len` versus rune count for `\"café\"`. Misconception: `s[i]` returns a character.",
+          "assessment_criteria": "Demonstrate recall of structs, runes, UTF-8, and string builders; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.4.3"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "struct; struct literal; rune; UTF-8; strings.Builder; value semantics."
+        }
+      ]
+    },
+    "12.5": {
+      "title": "Pointers, Methods and Interfaces",
+      "representation": "official",
+      "items": [
+        {
+          "id": "12.5.1",
+          "title": "Pointers and address operations",
+          "learning_objective": "Take addresses, dereference pointers, and explain when a copy is independent.",
+          "practical_exercise": "Write `increment(n *int)` and a value version that fails to change the caller. Predict `new(int)` zero value. Misconception: every Go value is a reference like a Python object.",
+          "assessment_criteria": "Demonstrate recall of pointers, addresses, and dereference; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.4"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "*; &; nil pointer; new; value copy."
+        },
+        {
+          "id": "12.5.2",
+          "title": "Methods, receivers, and method sets",
+          "learning_objective": "Declare value and pointer receivers and explain method sets.",
+          "practical_exercise": "Add `Area()` with a value receiver and `Scale()` with a pointer receiver. Predict whether a value can call a pointer method when addressable. Misconception: Go methods live on classes.",
+          "assessment_criteria": "Demonstrate recall of methods, receivers, and method sets; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.5.1"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "value receiver; pointer receiver; method set; addressable value."
+        },
+        {
+          "id": "12.5.3",
+          "title": "Interfaces, nil values, and type switches",
+          "learning_objective": "Implement interfaces implicitly, inspect interface values, and avoid typed-nil pitfalls.",
+          "practical_exercise": "Define `Speaker` with `Speak() string`, implement it on two types, then return a typed nil pointer as `error` and show the nil check bug. Use a type switch. Misconception: an interface holding a nil pointer is itself nil.",
+          "assessment_criteria": "Demonstrate recall of interfaces, nil interface values, assertions, and type switches; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.5.2"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "interface; implicit implementation; typed nil; type assertion; type switch."
+        },
+        {
+          "id": "12.5.4",
+          "title": "Embedding, composition, and interface design",
+          "learning_objective": "Compose types with embedding and design small interfaces at the consumer.",
+          "practical_exercise": "Build a small app that stores data behind a `Store` interface and injects a memory implementation. Embed a mutex or helper only when the outer type should promote methods. Misconception: embedding is class inheritance.",
+          "assessment_criteria": "Demonstrate recall of embedding, composition, dependency injection, and interface design; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.5.3"
+          ],
+          "recommended": [
+            "1.6.4",
+            "4.7"
+          ],
+          "preview": [],
+          "related_concepts": "embedding; composition; small interfaces; dependency injection. Cross-reference `1.6.4` and `4.7`."
+        }
+      ]
+    },
+    "12.6": {
+      "title": "Packages and API Design",
+      "representation": "official",
+      "items": [
+        {
+          "id": "12.6.1",
+          "title": "Package organisation and internal packages",
+          "learning_objective": "Organise packages around responsibilities and hide helpers with `internal`.",
+          "practical_exercise": "Refactor the CLI into `cmd` or `main`, a public package, and an `internal` helper. Predict whether another module can import `internal`. Misconception: every folder needs a `src` tree.",
+          "assessment_criteria": "Demonstrate recall of package organisation and internal packages; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.5"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "package boundary; internal; module path; cmd."
+        },
+        {
+          "id": "12.6.2",
+          "title": "Dependency direction and import cycles",
+          "learning_objective": "Keep dependencies pointing toward stable packages and break import cycles.",
+          "practical_exercise": "Create two packages that import each other, observe the compiler error, then extract a third package or an interface. Misconception: Go allows import cycles if names are qualified.",
+          "assessment_criteria": "Demonstrate recall of dependency direction and import cycles; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.6.1"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "import cycle; dependency direction; interface placement."
+        },
+        {
+          "id": "12.6.3",
+          "title": "Public APIs, errors, and compatibility",
+          "learning_objective": "Design a public API with stable names, documented errors, and compatibility in mind.",
+          "practical_exercise": "Export a small package API, return wrapped errors, and avoid leaking internal types. Predict the effect of renaming an exported function. Misconception: unexported fields make a struct unusable to other packages.",
+          "assessment_criteria": "Demonstrate recall of public APIs, error API design, and compatibility; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.6.2"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "exported API; compatibility; semantic import versioning; error contract."
+        },
+        {
+          "id": "12.6.4",
+          "title": "Documentation and layout trade-offs",
+          "learning_objective": "Write package comments and choose a layout that matches the module's size.",
+          "practical_exercise": "Add a package comment and runnable example, then `go doc` the package. Compare a single-package module with a multi-package module. Misconception: every project must copy a large official layout.",
+          "assessment_criteria": "Demonstrate recall of package documentation and layout trade-offs; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.6.3"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "package comment; example test; go doc; layout trade-off."
+        }
+      ]
+    },
+    "12.7": {
+      "title": "Generics and Reflection",
+      "representation": "official",
+      "items": [
+        {
+          "id": "12.7.1",
+          "title": "Type parameters, constraints, and inference",
+          "learning_objective": "Write generic functions with type parameters, constraints, and inference.",
+          "practical_exercise": "Write `func Map[T, U any](in []T, f func(T) U) []U` and a `comparable` lookup. Predict when inference fails. Misconception: generics replace every interface.",
+          "assessment_criteria": "Demonstrate recall of type parameters, constraints, and inference; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.6"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "type parameter; constraint; comparable; any; inference."
+        },
+        {
+          "id": "12.7.2",
+          "title": "Generic functions and collections",
+          "learning_objective": "Implement and test a reusable generic collection.",
+          "practical_exercise": "Implement `Set[T comparable]` with `Add`, `Has`, and `Len`, then write table tests. Predict the zero value of a missing type argument. Misconception: a generic type can use `==` on any `T`.",
+          "assessment_criteria": "Demonstrate recall of generic functions and collections; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.7.1"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "generic type; Set; comparable keys; table test."
+        },
+        {
+          "id": "12.7.3",
+          "title": "Reflection and safety",
+          "learning_objective": "Inspect types with reflection only when the static type is unknown, and handle invalid values.",
+          "practical_exercise": "Write a function that prints a value's kind and rejects non-structs. Predict `reflect.ValueOf(nil).IsValid()`. Misconception: reflection is the default way to write reusable code.",
+          "assessment_criteria": "Demonstrate recall of reflection and reflection safety; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.7.2"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "reflect.Type; reflect.Value; Kind; invalid value; settable."
+        },
+        {
+          "id": "12.7.4",
+          "title": "Interfaces versus generics",
+          "learning_objective": "Choose interfaces or generics for a stated reuse problem.",
+          "practical_exercise": "Rewrite a printer that only needs `String()` as an interface, and a `Keys` helper as a generic function. Explain the choice. Misconception: every interface should become a type parameter.",
+          "assessment_criteria": "Demonstrate recall of choosing interfaces or generics; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.7.3"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "behaviour vs type parameter; interface; generic helper."
+        }
+      ]
+    },
+    "12.8": {
+      "title": "Memory and Runtime",
+      "representation": "official",
+      "items": [
+        {
+          "id": "12.8.1",
+          "title": "Stack, heap, and escape analysis",
+          "learning_objective": "Explain stack and heap as implementation concepts and read a simple escape-analysis report.",
+          "practical_exercise": "Build with `go build -gcflags=-m` and find a value that escapes. Predict whether returning a pointer to a local always allocates on the heap in every implementation. Misconception: the language spec requires a particular stack layout.",
+          "assessment_criteria": "Demonstrate recall of stack, heap, and escape analysis; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.7"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "escape analysis; stack; heap; gcflags=-m. Distinguish spec from implementation."
+        },
+        {
+          "id": "12.8.2",
+          "title": "Allocations, garbage collection, and lifetime",
+          "learning_objective": "Describe allocation, garbage collection, and memory lifetime without treating GC as manual free.",
+          "practical_exercise": "Write a benchmark that allocates in a loop, then reuse a buffer and compare. Explain that unreachable memory becomes eligible for collection. Misconception: setting a pointer to nil immediately frees memory.",
+          "assessment_criteria": "Demonstrate recall of allocations, garbage collection, and lifetime; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.8.1"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "allocation; garbage collector; lifetime; reuse."
+        },
+        {
+          "id": "12.8.3",
+          "title": "Slice, map, and interface representation",
+          "learning_objective": "Describe slice headers, map concepts, and interface values, separating guarantees from implementation.",
+          "practical_exercise": "Show that copying a slice copies the header, then mutate an element. Inspect an interface value's dynamic type with `%T`. Misconception: the spec defines map bucket layout.",
+          "assessment_criteria": "Demonstrate recall of slice, map, and interface representation; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.8.2"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "slice header; map implementation concept; iface; eface."
+        },
+        {
+          "id": "12.8.4",
+          "title": "Scheduler fundamentals and the memory model",
+          "learning_objective": "Explain goroutine scheduling at a high level and the happens-before rules of the Go memory model.",
+          "practical_exercise": "Read the memory model summary and identify a data race that is not a guaranteed crash. Predict whether unsynchronised writes are defined. Misconception: a data race is acceptable if tests usually pass.",
+          "assessment_criteria": "Demonstrate recall of runtime scheduling fundamentals and the Go memory model; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.8.3"
+          ],
+          "recommended": [],
+          "preview": [
+            "12.9"
+          ],
+          "related_concepts": "goroutine scheduler; happens-before; data race; memory model."
+        }
+      ]
+    },
+    "12.9": {
+      "title": "Concurrency",
+      "representation": "official",
+      "items": [
+        {
+          "id": "12.9.1",
+          "title": "Goroutines and lifecycle",
+          "learning_objective": "Start goroutines and account for their lifecycle.",
+          "practical_exercise": "Start a goroutine that prints, then wait with a channel or WaitGroup so `main` does not exit first. Predict what happens if `main` returns immediately. Misconception: a goroutine is an OS thread.",
+          "assessment_criteria": "Demonstrate recall of goroutines and goroutine lifecycle; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.8"
+          ],
+          "recommended": [
+            "1.5.2"
+          ],
+          "preview": [],
+          "related_concepts": "goroutine; go statement; lifecycle; main exit. Cross-reference event-loop concurrency in `1.5.2`."
+        },
+        {
+          "id": "12.9.2",
+          "title": "Channels, select, and closing",
+          "learning_objective": "Use buffered and unbuffered channels, direction, `select`, and close.",
+          "practical_exercise": "Send on an unbuffered channel from a goroutine, receive in `main`, then close a jobs channel and range until closed. Predict a send on a full unbuffered channel. Misconception: closing a channel is required for garbage collection.",
+          "assessment_criteria": "Demonstrate recall of channels, select, direction, and closing; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.9.1"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "unbuffered; buffered; chan<-; <-chan; select; close; range."
+        },
+        {
+          "id": "12.9.3",
+          "title": "WaitGroups, mutexes, and atomics",
+          "learning_objective": "Protect shared state with WaitGroup, Mutex, RWMutex, and atomics.",
+          "practical_exercise": "Increment a counter from several goroutines first without a lock, then with `sync.Mutex` or `atomic.Int64`. Predict the race detector result. Misconception: a mutex is unnecessary if increments look simple.",
+          "assessment_criteria": "Demonstrate recall of WaitGroups, mutexes, RWMutex, and atomics; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.9.2"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "sync.WaitGroup; Mutex; RWMutex; atomic; shared state."
+        },
+        {
+          "id": "12.9.4",
+          "title": "Context, cancellation, and timeouts",
+          "learning_objective": "Propagate cancellation, deadlines, and timeouts with `context`.",
+          "practical_exercise": "Start work with `context.WithTimeout`, select on `ctx.Done()`, and return `ctx.Err()`. Predict the error after timeout. Misconception: cancelling a context kills a goroutine immediately.",
+          "assessment_criteria": "Demonstrate recall of context cancellation, deadlines, and timeouts; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.9.3"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "context.Context; cancel; deadline; timeout; Done."
+        },
+        {
+          "id": "12.9.5",
+          "title": "Races, deadlocks, leaks, and safe shutdown",
+          "learning_objective": "Detect races, deadlocks, and leaks, then shut down concurrent work safely.",
+          "practical_exercise": "Run `go test -race` on a racy counter, fix it, then write a shutdown that cancels context and waits. Predict a deadlock from two mutexes locked in opposite order. Misconception: the race detector finds every concurrency bug.",
+          "assessment_criteria": "Demonstrate recall of races, deadlocks, goroutine leaks, and safe shutdown; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.9.4"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "data race; deadlock; leak; race detector; shutdown."
+        },
+        {
+          "id": "12.9.6",
+          "title": "Worker pools, pipelines, and backpressure",
+          "learning_objective": "Build a worker pool and pipeline with fan-out, fan-in, backpressure, and cancellation.",
+          "practical_exercise": "Implement a bounded worker pool that processes jobs, stops on context cancel, and does not leak. Predict what happens if producers ignore a full jobs channel. Misconception: unbounded goroutines per item are a pool.",
+          "assessment_criteria": "Demonstrate recall of worker pools, pipelines, fan-out, fan-in, and backpressure; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.9.5"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "worker pool; pipeline; fan-out; fan-in; backpressure; cancellation propagation."
+        }
+      ]
+    },
+    "12.10": {
+      "title": "Standard Library and I/O",
+      "representation": "official",
+      "items": [
+        {
+          "id": "12.10.1",
+          "title": "Readers, writers, files, and bufio",
+          "learning_objective": "Use `io.Reader`, `io.Writer`, files, and `bufio` with cleanup.",
+          "practical_exercise": "Copy a file with `io.Copy`, then scan lines with `bufio.Scanner`. Close the file with `defer`. Predict what happens if `Close` is skipped on a write. Misconception: every I/O helper needs a custom interface.",
+          "assessment_criteria": "Demonstrate recall of io.Reader, io.Writer, files, and bufio; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.9"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "io.Reader; io.Writer; os.Open; bufio; Close."
+        },
+        {
+          "id": "12.10.2",
+          "title": "JSON, CSV, time, and configuration",
+          "learning_objective": "Encode and decode JSON and CSV, parse time, and read configuration from the environment.",
+          "practical_exercise": "Decode a JSON object into a struct with tags, read a CSV row, and load `PORT` from the environment with a default. Predict the effect of an unexported field on JSON. Misconception: encoding/json writes unexported fields.",
+          "assessment_criteria": "Demonstrate recall of JSON, CSV, time, and configuration; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.10.1"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "encoding/json; encoding/csv; time; os.Getenv; struct tags."
+        },
+        {
+          "id": "12.10.3",
+          "title": "Context, networking basics, and cleanup",
+          "learning_objective": "Use `context` with I/O, make a simple network call, and clean up resources.",
+          "practical_exercise": "Create a `net.Dialer` with timeout or a request context, then close the connection. Predict a leaked connection if `Close` is skipped. Misconception: the garbage collector closes sockets promptly enough for servers.",
+          "assessment_criteria": "Demonstrate recall of context, net basics, and resource cleanup; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.10.2"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "net; Dialer; context; Close; timeout."
+        },
+        {
+          "id": "12.10.4",
+          "title": "Streaming structured files",
+          "learning_objective": "Build a CLI that streams structured files instead of loading everything first.",
+          "practical_exercise": "Read a JSON lines or CSV file record by record, validate each record, and write a summary. Handle a malformed row with an error that names the line. Misconception: `os.ReadFile` is the right default for every file size.",
+          "assessment_criteria": "Demonstrate recall of streaming structured files; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.10.3"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "streaming; Scanner; Decoder; line error; CLI."
+        }
+      ]
+    },
+    "12.11": {
+      "title": "HTTP and Backend Engineering",
+      "representation": "official",
+      "items": [
+        {
+          "id": "12.11.1",
+          "title": "Handlers, routing, and middleware",
+          "learning_objective": "Write `net/http` handlers, route requests, and compose middleware.",
+          "practical_exercise": "Serve `GET /health` with `http.ServeMux`, wrap logging middleware, and explain the request lifecycle. Predict which handler runs for an unmatched path. Misconception: a handler must use a third-party router to be valid Go.",
+          "assessment_criteria": "Demonstrate recall of HTTP handlers, routing, and middleware; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.10"
+          ],
+          "recommended": [
+            "6.1"
+          ],
+          "preview": [],
+          "related_concepts": "net/http; Handler; ServeMux; middleware; request lifecycle. Cross-reference `6.1`."
+        },
+        {
+          "id": "12.11.2",
+          "title": "JSON APIs, validation, and error responses",
+          "learning_objective": "Build JSON endpoints that validate input and return structured errors.",
+          "practical_exercise": "Add `POST /items` that decodes JSON, rejects empty names, and returns 400 with a JSON error. Predict the status for invalid JSON. Misconception: returning 200 with an error string is a successful API.",
+          "assessment_criteria": "Demonstrate recall of JSON APIs, validation, and error responses; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.11.1"
+          ],
+          "recommended": [
+            "6.2"
+          ],
+          "preview": [],
+          "related_concepts": "JSON API; validation; status code; error body. Cross-reference `6.2`."
+        },
+        {
+          "id": "12.11.3",
+          "title": "Clients, timeouts, and context propagation",
+          "learning_objective": "Call HTTP services with timeouts, connection reuse, and request context.",
+          "practical_exercise": "Create an `http.Client` with a timeout, send a request with context, and close the response body. Predict a hang if the default client has no timeout. Misconception: `http.Get` is safe for production without timeouts.",
+          "assessment_criteria": "Demonstrate recall of HTTP clients, timeouts, connection reuse, and context; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.11.2"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "http.Client; Timeout; NewRequestWithContext; Body.Close; Transport reuse."
+        },
+        {
+          "id": "12.11.4",
+          "title": "Authentication, shutdown, versioning, and API tests",
+          "learning_objective": "Add authentication checks, graceful shutdown, versioning, and handler tests to a REST API.",
+          "practical_exercise": "Protect a route with a simple token check, shut down with `Server.Shutdown`, version a path or header, and test with `httptest`. Misconception: authentication and authorisation are the same check.",
+          "assessment_criteria": "Demonstrate recall of authentication, graceful shutdown, API versioning, and handler tests; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.11.3"
+          ],
+          "recommended": [
+            "6.3",
+            "6.4"
+          ],
+          "preview": [],
+          "related_concepts": "authn; authz; Shutdown; versioning; httptest; rate limit. Cross-reference `6.3` and `6.4`."
+        }
+      ]
+    },
+    "12.12": {
+      "title": "Database Engineering",
+      "representation": "official",
+      "items": [
+        {
+          "id": "12.12.1",
+          "title": "database/sql, drivers, and pooling",
+          "learning_objective": "Open a PostgreSQL database with `database/sql`, a driver, and pool settings.",
+          "practical_exercise": "Open a pool with `sql.Open` and a PostgreSQL driver, `Ping` with context, and set max open connections. Predict whether `sql.Open` always connects immediately. Misconception: `sql.DB` is a single connection.",
+          "assessment_criteria": "Demonstrate recall of database/sql, drivers, and connection pooling; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.11"
+          ],
+          "recommended": [
+            "3.2"
+          ],
+          "preview": [],
+          "related_concepts": "database/sql; driver; sql.DB; pool; Ping. Cross-reference `3.2`."
+        },
+        {
+          "id": "12.12.2",
+          "title": "Parameterized queries, contexts, and cleanup",
+          "learning_objective": "Run parameterized queries with context and close rows.",
+          "practical_exercise": "Query a user by id with `$1`, scan into fields, and `defer rows.Close()`. Predict the risk of interpolating input into SQL. Misconception: `QueryRow` needs `rows.Close`.",
+          "assessment_criteria": "Demonstrate recall of parameterized queries, query contexts, and cleanup; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.12.1"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "QueryContext; ExecContext; placeholder; Scan; rows.Close."
+        },
+        {
+          "id": "12.12.3",
+          "title": "Transactions and isolation",
+          "learning_objective": "Run a transaction with commit, rollback, and an isolation awareness.",
+          "practical_exercise": "Begin a transaction, update two rows, commit on success, and rollback on error with `defer`. Predict what happens if the function returns without commit or rollback. Misconception: a transaction is just two queries in a row.",
+          "assessment_criteria": "Demonstrate recall of database/sql transactions and isolation; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.12.2"
+          ],
+          "recommended": [
+            "3.9",
+            "3.10"
+          ],
+          "preview": [],
+          "related_concepts": "BeginTx; Commit; Rollback; isolation. Cross-reference `3.9` and `3.10`."
+        },
+        {
+          "id": "12.12.4",
+          "title": "Migrations, repositories, and integration tests",
+          "learning_objective": "Apply migrations, hide SQL behind a repository, and integration-test persistence.",
+          "practical_exercise": "Extend the Go API with a PostgreSQL repository, run migrations, and write an integration test against a disposable database. Misconception: unit tests with a fake store replace all database tests.",
+          "assessment_criteria": "Demonstrate recall of migrations, repositories, and integration testing; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.12.3"
+          ],
+          "recommended": [
+            "3.12"
+          ],
+          "preview": [],
+          "related_concepts": "migration; repository; integration test; PostgreSQL persistence."
+        }
+      ]
+    },
+    "12.13": {
+      "title": "Testing and Debugging",
+      "representation": "official",
+      "items": [
+        {
+          "id": "12.13.1",
+          "title": "Unit tests, tables, and subtests",
+          "learning_objective": "Write unit tests with tables, subtests, and helpers.",
+          "practical_exercise": "Table-test `ParseAge` with `t.Run`, mark helpers with `t.Helper`, and fail with a clear message. Predict whether a helper failure reports the helper line or the caller. Misconception: Go needs a third-party framework for unit tests.",
+          "assessment_criteria": "Demonstrate recall of unit tests, table-driven tests, subtests, and helpers; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.12"
+          ],
+          "recommended": [
+            "10.2"
+          ],
+          "preview": [],
+          "related_concepts": "testing; table test; t.Run; t.Helper. Cross-reference `10.2`."
+        },
+        {
+          "id": "12.13.2",
+          "title": "HTTP tests, doubles, and integration tests",
+          "learning_objective": "Test handlers with `httptest`, substitute dependencies, and isolate integration tests.",
+          "practical_exercise": "Use `httptest.NewRecorder` to test a handler, inject a fake store, and keep database tests behind a build tag or environment guard. Misconception: every test should hit the real network.",
+          "assessment_criteria": "Demonstrate recall of HTTP handler testing, test doubles, and integration tests; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.13.1"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "httptest; fake; integration boundary; test double."
+        },
+        {
+          "id": "12.13.3",
+          "title": "Fuzzing, benchmarks, race detector, and coverage",
+          "learning_objective": "Add fuzz tests, benchmarks, race detection, and coverage measurement.",
+          "practical_exercise": "Fuzz a parser, benchmark a hot function, run `go test -race`, and inspect coverage. Predict whether coverage proves correctness. Misconception: 100% coverage means the tests are sufficient.",
+          "assessment_criteria": "Demonstrate recall of fuzz testing, benchmarks, the race detector, and coverage; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.13.2"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "testing.F; testing.B; -race; cover; b.Loop."
+        },
+        {
+          "id": "12.13.4",
+          "title": "Debugging, static analysis, and concurrent tests",
+          "learning_objective": "Debug failing tests, run `go vet`, and test concurrent code reproducibly.",
+          "practical_exercise": "Reproduce a failing concurrent test, run `go vet`, and add a timeout so a deadlock fails instead of hanging. Misconception: adding sleep is a reliable way to wait for goroutines in tests.",
+          "assessment_criteria": "Demonstrate recall of debugging, static analysis, and concurrent code testing; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.13.3"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "go vet; delve overview; timeout; reproducible test; concurrent test."
+        }
+      ]
+    },
+    "12.14": {
+      "title": "Performance Engineering",
+      "representation": "official",
+      "items": [
+        {
+          "id": "12.14.1",
+          "title": "Benchmark methodology",
+          "learning_objective": "Write repeatable benchmarks and refuse to optimise without measurement.",
+          "practical_exercise": "Benchmark two implementations, keep the input size fixed, and record ns/op and allocs. Predict the effect of including I/O setup in the loop. Misconception: a single timed run is a benchmark.",
+          "assessment_criteria": "Demonstrate recall of benchmark methodology; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.13"
+          ],
+          "recommended": [
+            "2.1"
+          ],
+          "preview": [],
+          "related_concepts": "testing.B; b.Loop; ns/op; allocs/op; repeatability. Cross-reference `2.1`."
+        },
+        {
+          "id": "12.14.2",
+          "title": "CPU, memory, pprof, and tracing",
+          "learning_objective": "Profile CPU and memory with pprof and inspect execution traces.",
+          "practical_exercise": "Capture a CPU profile and a heap profile for a slow path, then name the hottest function. Use `go tool trace` for scheduling clues. Misconception: a profile from a tiny input always matches production.",
+          "assessment_criteria": "Demonstrate recall of CPU profiling, memory profiling, pprof, and tracing; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.14.1"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "pprof; cpu profile; heap profile; go tool trace."
+        },
+        {
+          "id": "12.14.3",
+          "title": "Contention, latency, and throughput",
+          "learning_objective": "Relate lock contention, allocation, latency, and throughput.",
+          "practical_exercise": "Measure a mutex-protected counter under concurrency, then compare with sharding or atomics. Record latency and throughput, not only average time. Misconception: more goroutines always increase throughput.",
+          "assessment_criteria": "Demonstrate recall of lock contention, latency, and throughput; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.14.2"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "contention; latency; throughput; GOMAXPROCS; tail latency."
+        },
+        {
+          "id": "12.14.4",
+          "title": "Measure-first optimisation",
+          "learning_objective": "Improve a measured hotspot and prove the change with a repeatable comparison.",
+          "practical_exercise": "Profile the Go API or CLI, change one hotspot, and show before-and-after numbers. Keep a note of the trade-off. Misconception: rewriting in a clever style is optimisation.",
+          "assessment_criteria": "Demonstrate recall of measure-first optimisation and trade-offs; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.14.3"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "hotspot; before and after; regression; trade-off."
+        }
+      ]
+    },
+    "12.15": {
+      "title": "Production and Cloud-Native Go",
+      "representation": "official",
+      "items": [
+        {
+          "id": "12.15.1",
+          "title": "Configuration, slog, health, and shutdown",
+          "learning_objective": "Configure a service from the environment, log with `slog`, and expose health and readiness.",
+          "practical_exercise": "Load config from environment variables, log JSON with `slog`, add `/healthz` and `/readyz`, and shut down on signal. Misconception: liveness and readiness are the same check.",
+          "assessment_criteria": "Demonstrate recall of configuration, structured logging, health, readiness, and shutdown; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.14"
+          ],
+          "recommended": [
+            "5.9",
+            "10.4"
+          ],
+          "preview": [],
+          "related_concepts": "env config; log/slog; healthz; readyz; signal; Shutdown."
+        },
+        {
+          "id": "12.15.2",
+          "title": "Metrics, tracing, and OpenTelemetry",
+          "learning_objective": "Emit metrics and traces, including OpenTelemetry concepts, without coupling handlers to one vendor.",
+          "practical_exercise": "Add a request counter and a trace span around a handler or repository call. Explain what a trace ID is for. Misconception: logs alone are enough to follow one request across services.",
+          "assessment_criteria": "Demonstrate recall of metrics, distributed tracing, and OpenTelemetry; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.15.1"
+          ],
+          "recommended": [
+            "10.4"
+          ],
+          "preview": [],
+          "related_concepts": "metrics; trace; span; OpenTelemetry; correlation."
+        },
+        {
+          "id": "12.15.3",
+          "title": "Docker, CI, secrets, TLS, and vulnerability checks",
+          "learning_objective": "Containerise a Go service with a multi-stage build and handle secrets, TLS, CI, and vulnerability checks.",
+          "practical_exercise": "Write a multi-stage Dockerfile, run tests in CI, keep secrets out of the image, and explain TLS termination. Run `govulncheck` or an equivalent scan. Misconception: a container image is a safe place to bake credentials.",
+          "assessment_criteria": "Demonstrate recall of Docker, CI, secrets, TLS, and dependency vulnerability checks; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.15.2"
+          ],
+          "recommended": [
+            "8.1",
+            "8.2",
+            "10.3"
+          ],
+          "preview": [],
+          "related_concepts": "multi-stage build; CI; secrets; TLS; govulncheck. Cross-reference `8.1`, `8.2`, and `10.3`."
+        },
+        {
+          "id": "12.15.4",
+          "title": "Azure containers and operational troubleshooting",
+          "learning_objective": "Prepare the Go API for Azure container deployment and troubleshoot a failed revision.",
+          "practical_exercise": "Describe how the container would run on Azure Container Apps, which settings are secrets, and how logs and probes are checked. Walk a failed start caused by a missing `DATABASE_URL`. Misconception: a successful local `go run` proves the cloud revision is healthy.",
+          "assessment_criteria": "Demonstrate recall of Azure container deployment concepts and operational troubleshooting; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.15.3"
+          ],
+          "recommended": [
+            "8.3",
+            "8.6",
+            "10.5"
+          ],
+          "preview": [],
+          "related_concepts": "Container Apps; probes; logs; revision; missing config. Cross-reference `8.6` and `10.5`."
+        }
+      ]
+    },
+    "12.16": {
+      "title": "Advanced Go and Capstones",
+      "representation": "official",
+      "items": [
+        {
+          "id": "12.16.1",
+          "title": "Advanced packages, APIs, and libraries",
+          "learning_objective": "Design a maintainable library API with compatibility and dependency discipline.",
+          "practical_exercise": "Review the capstone packages for exported surface, error contracts, and versioning. Remove one leaked internal type. Misconception: a library should export every helper used internally.",
+          "assessment_criteria": "Demonstrate recall of advanced package design, API compatibility, and library maintenance; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.15"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "library API; compatibility; dependency scale; exported surface."
+        },
+        {
+          "id": "12.16.2",
+          "title": "Advanced concurrency and runtime trade-offs",
+          "learning_objective": "Choose concurrency patterns with runtime, reflection, and generics trade-offs in mind.",
+          "practical_exercise": "Compare a mutex-protected map with a single owner goroutine for a shared cache. Explain when reflection or a generic helper is justified. Misconception: channels are always simpler than mutexes.",
+          "assessment_criteria": "Demonstrate recall of advanced concurrency, runtime trade-offs, reflection, and generics; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.16.1"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "owner goroutine; mutex; scheduler; reflection trade-off; generic API."
+        },
+        {
+          "id": "12.16.3",
+          "title": "Capstones A and B: CLI processing and REST with PostgreSQL",
+          "learning_objective": "Complete a CLI data-processing capstone and a REST API with PostgreSQL.",
+          "practical_exercise": "Capstone A: a CLI that streams structured files, validates records, and reports errors. Capstone B: a REST API with PostgreSQL persistence, migrations, and tests. Misconception: a capstone is complete when it compiles once.",
+          "assessment_criteria": "Demonstrate recall of capstones A and B; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.16.2"
+          ],
+          "recommended": [],
+          "preview": [],
+          "related_concepts": "capstone A CLI; capstone B REST and PostgreSQL; tests; errors."
+        },
+        {
+          "id": "12.16.4",
+          "title": "Capstones C to E: workers, observability, and a distributed component",
+          "learning_objective": "Complete concurrent, containerised, and distributed capstones with cancellation and observability.",
+          "practical_exercise": "Capstone C: a worker service with cancellation, retries, and graceful shutdown. Capstone D: containerise the service with health checks and structured logs. Capstone E: integrate one Go component with another service over HTTP, with timeouts and context. Misconception: retries without bounds are reliability.",
+          "assessment_criteria": "Demonstrate recall of capstones C, D, and E; explain why it behaves that way; complete the practical exercise with only light prompting. Score recall, technical reasoning, and practical application only when tested. No scores are assigned in this proposal.",
+          "required": [
+            "12.16.3"
+          ],
+          "recommended": [
+            "7.3",
+            "7.6"
+          ],
+          "preview": [],
+          "related_concepts": "capstone C workers; capstone D observability; capstone E distributed component. Cross-reference `7.3` and `7.6`."
         }
       ]
     }

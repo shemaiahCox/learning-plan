@@ -4,11 +4,15 @@
 from __future__ import annotations
 
 import re
+import shutil
+import tempfile
 import unittest
 from datetime import date, datetime, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 import curriculum_retention as cr
+import generate_copilot_context as gcc
 
 REPO = Path(__file__).resolve().parent.parent
 COPILOT_SECTION = "Instructions for Microsoft Copilot — Option B"
@@ -26,6 +30,42 @@ def retention_text() -> str:
     return (REPO / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8")
 
 
+def _isolated_retention_repo():
+    tmp = Path(tempfile.mkdtemp())
+    for name in (
+        "Curriculum-Master-Index.md",
+        "CURRICULUM_RETENTION.md",
+        "CURRICULUM_REVIEW_LOG.md",
+        "CURRICULUM_SESSION_STATE.md",
+        "CURRICULUM_LESSON_STATE.json",
+        "CURRICULUM_PAUSE_STATE.json",
+        "CURRICULUM_ACTIVITY_HISTORY.json",
+        "CURRICULUM_TUTOR_PROTOCOL.md",
+        "COPILOT_LEARNING_CONTEXT.md",
+        "COPILOT_SESSION_CONTEXT.md",
+    ):
+        source = REPO / name
+        if source.is_file():
+            shutil.copy(source, tmp / name)
+    patches = [
+        patch.object(cr, "REPO_ROOT", tmp),
+        patch.object(cr, "MASTER", tmp / "Curriculum-Master-Index.md"),
+        patch.object(cr, "RETENTION", tmp / "CURRICULUM_RETENTION.md"),
+        patch.object(cr, "REVIEW_LOG", tmp / "CURRICULUM_REVIEW_LOG.md"),
+        patch.object(cr, "SESSION_STATE", tmp / "CURRICULUM_SESSION_STATE.md"),
+        patch.object(cr, "LESSON_STATE", tmp / "CURRICULUM_LESSON_STATE.json"),
+        patch.object(gcc, "REPO_ROOT", tmp),
+        patch.object(gcc, "MASTER", tmp / "Curriculum-Master-Index.md"),
+        patch.object(gcc, "RETENTION", tmp / "CURRICULUM_RETENTION.md"),
+        patch.object(gcc, "REVIEW_LOG", tmp / "CURRICULUM_REVIEW_LOG.md"),
+        patch.object(gcc, "SESSION_STATE", tmp / "CURRICULUM_SESSION_STATE.md"),
+        patch.object(gcc, "PROTOCOL", tmp / "CURRICULUM_TUTOR_PROTOCOL.md"),
+        patch.object(gcc, "OUTPUT", tmp / "COPILOT_LEARNING_CONTEXT.md"),
+        patch.object(gcc, "SESSION_OUTPUT", tmp / "COPILOT_SESSION_CONTEXT.md"),
+    ]
+    return tmp, patches
+
+
 class CopilotInstructionsTests(unittest.TestCase):
     def test_copilot_section_present(self) -> None:
         text = retention_text()
@@ -39,21 +79,40 @@ class CopilotInstructionsTests(unittest.TestCase):
         self.assertLess(copilot_at, tracker_at)
 
     def test_copilot_preserved_after_sync(self) -> None:
-        before = retention_text()
-        cr.cmd_sync()
-        after = retention_text()
-        for marker in COPILOT_MARKERS:
-            self.assertIn(marker, after)
-        self.assertEqual(len(cr.parse_tracker()), 11)
+        live_before = retention_text()
+        tmp, patches = _isolated_retention_repo()
+        try:
+            for item in patches:
+                item.start()
+            cr.cmd_sync()
+            after = (tmp / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8")
+            for marker in COPILOT_MARKERS:
+                self.assertIn(marker, after)
+            self.assertEqual(len(cr.parse_tracker()), 11)
+        finally:
+            for item in reversed(patches):
+                item.stop()
+            shutil.rmtree(tmp, ignore_errors=True)
+        self.assertEqual(retention_text(), live_before)
 
     def test_copilot_preserved_when_tracker_sections_regenerated(self) -> None:
-        prefix_before = retention_text().split("## Assessment model", 1)[0]
-        states = cr.parse_tracker()
-        order = sorted(states.keys(), key=cr.topic_sort_key)
-        cr.write_retention(states, order)
-        cr.cmd_session()
-        prefix_after = retention_text().split("## Assessment model", 1)[0]
-        self.assertEqual(prefix_before, prefix_after)
+        live_before = retention_text()
+        tmp, patches = _isolated_retention_repo()
+        try:
+            for item in patches:
+                item.start()
+            prefix_before = (tmp / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8").split("## Assessment model", 1)[0]
+            states = cr.parse_tracker()
+            order = sorted(states.keys(), key=cr.topic_sort_key)
+            cr.write_retention(states, order)
+            cr.cmd_session()
+            prefix_after = (tmp / "CURRICULUM_RETENTION.md").read_text(encoding="utf-8").split("## Assessment model", 1)[0]
+            self.assertEqual(prefix_before, prefix_after)
+        finally:
+            for item in reversed(patches):
+                item.stop()
+            shutil.rmtree(tmp, ignore_errors=True)
+        self.assertEqual(retention_text(), live_before)
 
 
 class SessionGenerationTests(unittest.TestCase):

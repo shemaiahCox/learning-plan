@@ -21,6 +21,8 @@ class HierarchyFoundationTests(unittest.TestCase):
         self.assertEqual(leaves["1.6.3"], "Classes")
         self.assertIn("1.1", leaves)
         self.assertIn("11.18", leaves)
+        self.assertIn("12.1", leaves)
+        self.assertIn("12.16", leaves)
         self.assertNotIn("1.6", leaves)
         self.assertNotIn("1.5", leaves)
         self.assertEqual(len(cr.parse_master_completed()), 11)

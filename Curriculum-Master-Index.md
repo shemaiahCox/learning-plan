@@ -23,6 +23,7 @@ Knowledge companion to the [AI Software Systems Engineer Roadmap](AI-SOFTWARE-SY
 - [9 — AI engineering](#9--ai-engineering)
 - [10 — Professional engineering](#10--professional-engineering)
 - [11 — Data literacy & analytical thinking](#11--data-literacy--analytical-thinking)
+- [12 — Go engineering](#12--go-engineering)
 
 ---
 
@@ -535,4 +536,96 @@ Understand how data is collected, structured, validated, analysed, interpreted, 
 | [ ] | `11.18` Data Literacy for AI Systems | — | [Phase 5 — AI](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-5-ai) |
 | [ ] | `11.18.1` Data quality for AI systems | — | — |
 | [ ] | `11.18.2` Evaluating AI claims with data | — | — |
+| [ ] | Phase complete | All leaf topics above checked. | — |
+
+---
+
+## 12 — Go engineering
+
+Go as a compiled, statically typed language for backend and systems work. Study `12.1` through `12.16` in order. Shared ideas such as hash maps, HTTP, transactions, testing, containers, and Azure stay in their existing domains; this phase teaches Go's language model and standard-library application. Current stable toolchain referenced by this curriculum: Go 1.27. Study notes and examples live in [CURRICULUM_GO.md](CURRICULUM_GO.md). You can study this phase without changing [Learning position](#learning-position).
+
+| Status | Topic | Summary | Roadmap |
+| :---: | --- | --- | --- |
+| [ ] | `12.1` Go Foundations and Toolchain | — | — |
+| [ ] | `12.1.1` Language philosophy and compilation | — | — |
+| [ ] | `12.1.2` Installing Go and using the toolchain | — | — |
+| [ ] | `12.1.3` Modules, go.mod, and go.sum | — | — |
+| [ ] | `12.1.4` Packages, exports, and project layout | — | — |
+| [ ] | `12.2` Types and Control Flow | — | — |
+| [ ] | `12.2.1` Variables, constants, and zero values | — | — |
+| [ ] | `12.2.2` Numeric types, strings, and conversions | — | — |
+| [ ] | `12.2.3` Conditionals, loops, and range | — | — |
+| [ ] | `12.2.4` Scope, shadowing, and input validation | — | — |
+| [ ] | `12.3` Functions and Error Handling | — | — |
+| [ ] | `12.3.1` Functions, multiple returns, and variadics | — | — |
+| [ ] | `12.3.2` Closures, recursion, and defer | — | — |
+| [ ] | `12.3.3` Error values, wrapping, Is, and As | — | — |
+| [ ] | `12.3.4` Panic, recover, and idiomatic handling | — | — |
+| [ ] | `12.4` Data Structures and Strings | — | — |
+| [ ] | `12.4.1` Arrays, slices, length, and capacity | — | — |
+| [ ] | `12.4.2` Append, copy, and slice aliasing | — | — |
+| [ ] | `12.4.3` Maps and lookup | — | — |
+| [ ] | `12.4.4` Structs, runes, UTF-8, and builders | — | — |
+| [ ] | `12.5` Pointers, Methods and Interfaces | — | — |
+| [ ] | `12.5.1` Pointers and address operations | — | — |
+| [ ] | `12.5.2` Methods, receivers, and method sets | — | — |
+| [ ] | `12.5.3` Interfaces, nil values, and type switches | — | — |
+| [ ] | `12.5.4` Embedding, composition, and interface design | — | — |
+| [ ] | `12.6` Packages and API Design | — | — |
+| [ ] | `12.6.1` Package organisation and internal packages | — | — |
+| [ ] | `12.6.2` Dependency direction and import cycles | — | — |
+| [ ] | `12.6.3` Public APIs, errors, and compatibility | — | — |
+| [ ] | `12.6.4` Documentation and layout trade-offs | — | — |
+| [ ] | `12.7` Generics and Reflection | — | — |
+| [ ] | `12.7.1` Type parameters, constraints, and inference | — | — |
+| [ ] | `12.7.2` Generic functions and collections | — | — |
+| [ ] | `12.7.3` Reflection and safety | — | — |
+| [ ] | `12.7.4` Interfaces versus generics | — | — |
+| [ ] | `12.8` Memory and Runtime | — | — |
+| [ ] | `12.8.1` Stack, heap, and escape analysis | — | — |
+| [ ] | `12.8.2` Allocations, garbage collection, and lifetime | — | — |
+| [ ] | `12.8.3` Slice, map, and interface representation | — | — |
+| [ ] | `12.8.4` Scheduler fundamentals and the memory model | — | — |
+| [ ] | `12.9` Concurrency | — | — |
+| [ ] | `12.9.1` Goroutines and lifecycle | — | — |
+| [ ] | `12.9.2` Channels, select, and closing | — | — |
+| [ ] | `12.9.3` WaitGroups, mutexes, and atomics | — | — |
+| [ ] | `12.9.4` Context, cancellation, and timeouts | — | — |
+| [ ] | `12.9.5` Races, deadlocks, leaks, and safe shutdown | — | — |
+| [ ] | `12.9.6` Worker pools, pipelines, and backpressure | — | — |
+| [ ] | `12.10` Standard Library and I/O | — | — |
+| [ ] | `12.10.1` Readers, writers, files, and bufio | — | — |
+| [ ] | `12.10.2` JSON, CSV, time, and configuration | — | — |
+| [ ] | `12.10.3` Context, networking basics, and cleanup | — | — |
+| [ ] | `12.10.4` Streaming structured files | — | — |
+| [ ] | `12.11` HTTP and Backend Engineering | — | [Phase 1 — Application architecture](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-1-application-architecture) |
+| [ ] | `12.11.1` Handlers, routing, and middleware | — | — |
+| [ ] | `12.11.2` JSON APIs, validation, and error responses | — | — |
+| [ ] | `12.11.3` Clients, timeouts, and context propagation | — | — |
+| [ ] | `12.11.4` Authentication, shutdown, versioning, and API tests | — | — |
+| [ ] | `12.12` Database Engineering | — | [Phase 1 — Application architecture](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-1-application-architecture) |
+| [ ] | `12.12.1` database/sql, drivers, and pooling | — | — |
+| [ ] | `12.12.2` Parameterized queries, contexts, and cleanup | — | — |
+| [ ] | `12.12.3` Transactions and isolation | — | — |
+| [ ] | `12.12.4` Migrations, repositories, and integration tests | — | — |
+| [ ] | `12.13` Testing and Debugging | — | [Phase 1 — Application architecture](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-1-application-architecture) |
+| [ ] | `12.13.1` Unit tests, tables, and subtests | — | — |
+| [ ] | `12.13.2` HTTP tests, doubles, and integration tests | — | — |
+| [ ] | `12.13.3` Fuzzing, benchmarks, race detector, and coverage | — | — |
+| [ ] | `12.13.4` Debugging, static analysis, and concurrent tests | — | — |
+| [ ] | `12.14` Performance Engineering | — | [Phase 2 — Performance](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-2-performance) |
+| [ ] | `12.14.1` Benchmark methodology | — | — |
+| [ ] | `12.14.2` CPU, memory, pprof, and tracing | — | — |
+| [ ] | `12.14.3` Contention, latency, and throughput | — | — |
+| [ ] | `12.14.4` Measure-first optimisation | — | — |
+| [ ] | `12.15` Production and Cloud-Native Go | — | [Phase 3 — Azure](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-3-azure) |
+| [ ] | `12.15.1` Configuration, slog, health, and shutdown | — | — |
+| [ ] | `12.15.2` Metrics, tracing, and OpenTelemetry | — | — |
+| [ ] | `12.15.3` Docker, CI, secrets, TLS, and vulnerability checks | — | — |
+| [ ] | `12.15.4` Azure containers and operational troubleshooting | — | — |
+| [ ] | `12.16` Advanced Go and Capstones | — | [Phase 1 — Application architecture](AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md#phase-1-application-architecture) |
+| [ ] | `12.16.1` Advanced packages, APIs, and libraries | — | — |
+| [ ] | `12.16.2` Advanced concurrency and runtime trade-offs | — | — |
+| [ ] | `12.16.3` Capstones A and B: CLI processing and REST with PostgreSQL | — | — |
+| [ ] | `12.16.4` Capstones C to E: workers, observability, and a distributed component | — | — |
 | [ ] | Phase complete | All leaf topics above checked. | — |

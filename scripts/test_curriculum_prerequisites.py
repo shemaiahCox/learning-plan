@@ -181,7 +181,7 @@ class Stage1ClassesIntegrationTests(unittest.TestCase):
             self.assertTrue(subtopics[topic_id]["completed"])
             self.assertIn(f"`{topic_id}` {title}", master)
         self.assertIn("[x]    | `1.6.3` Classes", master)
-        self.assertEqual(len(cr.parse_master_leaves()), 114)
+        self.assertEqual(len(cr.parse_master_leaves()), 130)
         self.assertEqual(len(cr.parse_master_completed()), 11)
         self.assertIn("1.6.3", cr.parse_master_completed())
         self.assertNotIn("1.6.4", cr.parse_master_completed())

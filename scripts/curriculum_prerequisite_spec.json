@@ -2749,6 +2749,647 @@
         "9.8"
       ],
       "preview": []
+    },
+    "12.1.1": {
+      "title": "Language philosophy and compilation",
+      "parent": "12.1",
+      "required": [],
+      "recommended": [],
+      "preview": [
+        "12.2"
+      ]
+    },
+    "12.1.2": {
+      "title": "Installing Go and using the toolchain",
+      "parent": "12.1",
+      "required": [
+        "12.1.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.1.3": {
+      "title": "Modules, go.mod, and go.sum",
+      "parent": "12.1",
+      "required": [
+        "12.1.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.1.4": {
+      "title": "Packages, exports, and project layout",
+      "parent": "12.1",
+      "required": [
+        "12.1.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.2.1": {
+      "title": "Variables, constants, and zero values",
+      "parent": "12.2",
+      "required": [
+        "12.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.2.2": {
+      "title": "Numeric types, strings, and conversions",
+      "parent": "12.2",
+      "required": [
+        "12.2.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.2.3": {
+      "title": "Conditionals, loops, and range",
+      "parent": "12.2",
+      "required": [
+        "12.2.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.2.4": {
+      "title": "Scope, shadowing, and input validation",
+      "parent": "12.2",
+      "required": [
+        "12.2.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.3.1": {
+      "title": "Functions, multiple returns, and variadics",
+      "parent": "12.3",
+      "required": [
+        "12.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.3.2": {
+      "title": "Closures, recursion, and defer",
+      "parent": "12.3",
+      "required": [
+        "12.3.1"
+      ],
+      "recommended": [
+        "1.3"
+      ],
+      "preview": []
+    },
+    "12.3.3": {
+      "title": "Error values, wrapping, Is, and As",
+      "parent": "12.3",
+      "required": [
+        "12.3.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.3.4": {
+      "title": "Panic, recover, and idiomatic handling",
+      "parent": "12.3",
+      "required": [
+        "12.3.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.4.1": {
+      "title": "Arrays, slices, length, and capacity",
+      "parent": "12.4",
+      "required": [
+        "12.3"
+      ],
+      "recommended": [
+        "2.2"
+      ],
+      "preview": []
+    },
+    "12.4.2": {
+      "title": "Append, copy, and slice aliasing",
+      "parent": "12.4",
+      "required": [
+        "12.4.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.4.3": {
+      "title": "Maps and lookup",
+      "parent": "12.4",
+      "required": [
+        "12.4.2"
+      ],
+      "recommended": [
+        "2.3"
+      ],
+      "preview": []
+    },
+    "12.4.4": {
+      "title": "Structs, runes, UTF-8, and builders",
+      "parent": "12.4",
+      "required": [
+        "12.4.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.5.1": {
+      "title": "Pointers and address operations",
+      "parent": "12.5",
+      "required": [
+        "12.4"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.5.2": {
+      "title": "Methods, receivers, and method sets",
+      "parent": "12.5",
+      "required": [
+        "12.5.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.5.3": {
+      "title": "Interfaces, nil values, and type switches",
+      "parent": "12.5",
+      "required": [
+        "12.5.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.5.4": {
+      "title": "Embedding, composition, and interface design",
+      "parent": "12.5",
+      "required": [
+        "12.5.3"
+      ],
+      "recommended": [
+        "1.6.4",
+        "4.7"
+      ],
+      "preview": []
+    },
+    "12.6.1": {
+      "title": "Package organisation and internal packages",
+      "parent": "12.6",
+      "required": [
+        "12.5"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.6.2": {
+      "title": "Dependency direction and import cycles",
+      "parent": "12.6",
+      "required": [
+        "12.6.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.6.3": {
+      "title": "Public APIs, errors, and compatibility",
+      "parent": "12.6",
+      "required": [
+        "12.6.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.6.4": {
+      "title": "Documentation and layout trade-offs",
+      "parent": "12.6",
+      "required": [
+        "12.6.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.7.1": {
+      "title": "Type parameters, constraints, and inference",
+      "parent": "12.7",
+      "required": [
+        "12.6"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.7.2": {
+      "title": "Generic functions and collections",
+      "parent": "12.7",
+      "required": [
+        "12.7.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.7.3": {
+      "title": "Reflection and safety",
+      "parent": "12.7",
+      "required": [
+        "12.7.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.7.4": {
+      "title": "Interfaces versus generics",
+      "parent": "12.7",
+      "required": [
+        "12.7.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.8.1": {
+      "title": "Stack, heap, and escape analysis",
+      "parent": "12.8",
+      "required": [
+        "12.7"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.8.2": {
+      "title": "Allocations, garbage collection, and lifetime",
+      "parent": "12.8",
+      "required": [
+        "12.8.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.8.3": {
+      "title": "Slice, map, and interface representation",
+      "parent": "12.8",
+      "required": [
+        "12.8.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.8.4": {
+      "title": "Scheduler fundamentals and the memory model",
+      "parent": "12.8",
+      "required": [
+        "12.8.3"
+      ],
+      "recommended": [],
+      "preview": [
+        "12.9"
+      ]
+    },
+    "12.9.1": {
+      "title": "Goroutines and lifecycle",
+      "parent": "12.9",
+      "required": [
+        "12.8"
+      ],
+      "recommended": [
+        "1.5.2"
+      ],
+      "preview": []
+    },
+    "12.9.2": {
+      "title": "Channels, select, and closing",
+      "parent": "12.9",
+      "required": [
+        "12.9.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.9.3": {
+      "title": "WaitGroups, mutexes, and atomics",
+      "parent": "12.9",
+      "required": [
+        "12.9.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.9.4": {
+      "title": "Context, cancellation, and timeouts",
+      "parent": "12.9",
+      "required": [
+        "12.9.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.9.5": {
+      "title": "Races, deadlocks, leaks, and safe shutdown",
+      "parent": "12.9",
+      "required": [
+        "12.9.4"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.9.6": {
+      "title": "Worker pools, pipelines, and backpressure",
+      "parent": "12.9",
+      "required": [
+        "12.9.5"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.10.1": {
+      "title": "Readers, writers, files, and bufio",
+      "parent": "12.10",
+      "required": [
+        "12.9"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.10.2": {
+      "title": "JSON, CSV, time, and configuration",
+      "parent": "12.10",
+      "required": [
+        "12.10.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.10.3": {
+      "title": "Context, networking basics, and cleanup",
+      "parent": "12.10",
+      "required": [
+        "12.10.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.10.4": {
+      "title": "Streaming structured files",
+      "parent": "12.10",
+      "required": [
+        "12.10.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.11.1": {
+      "title": "Handlers, routing, and middleware",
+      "parent": "12.11",
+      "required": [
+        "12.10"
+      ],
+      "recommended": [
+        "6.1"
+      ],
+      "preview": []
+    },
+    "12.11.2": {
+      "title": "JSON APIs, validation, and error responses",
+      "parent": "12.11",
+      "required": [
+        "12.11.1"
+      ],
+      "recommended": [
+        "6.2"
+      ],
+      "preview": []
+    },
+    "12.11.3": {
+      "title": "Clients, timeouts, and context propagation",
+      "parent": "12.11",
+      "required": [
+        "12.11.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.11.4": {
+      "title": "Authentication, shutdown, versioning, and API tests",
+      "parent": "12.11",
+      "required": [
+        "12.11.3"
+      ],
+      "recommended": [
+        "6.3",
+        "6.4"
+      ],
+      "preview": []
+    },
+    "12.12.1": {
+      "title": "database/sql, drivers, and pooling",
+      "parent": "12.12",
+      "required": [
+        "12.11"
+      ],
+      "recommended": [
+        "3.2"
+      ],
+      "preview": []
+    },
+    "12.12.2": {
+      "title": "Parameterized queries, contexts, and cleanup",
+      "parent": "12.12",
+      "required": [
+        "12.12.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.12.3": {
+      "title": "Transactions and isolation",
+      "parent": "12.12",
+      "required": [
+        "12.12.2"
+      ],
+      "recommended": [
+        "3.9",
+        "3.10"
+      ],
+      "preview": []
+    },
+    "12.12.4": {
+      "title": "Migrations, repositories, and integration tests",
+      "parent": "12.12",
+      "required": [
+        "12.12.3"
+      ],
+      "recommended": [
+        "3.12"
+      ],
+      "preview": []
+    },
+    "12.13.1": {
+      "title": "Unit tests, tables, and subtests",
+      "parent": "12.13",
+      "required": [
+        "12.12"
+      ],
+      "recommended": [
+        "10.2"
+      ],
+      "preview": []
+    },
+    "12.13.2": {
+      "title": "HTTP tests, doubles, and integration tests",
+      "parent": "12.13",
+      "required": [
+        "12.13.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.13.3": {
+      "title": "Fuzzing, benchmarks, race detector, and coverage",
+      "parent": "12.13",
+      "required": [
+        "12.13.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.13.4": {
+      "title": "Debugging, static analysis, and concurrent tests",
+      "parent": "12.13",
+      "required": [
+        "12.13.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.14.1": {
+      "title": "Benchmark methodology",
+      "parent": "12.14",
+      "required": [
+        "12.13"
+      ],
+      "recommended": [
+        "2.1"
+      ],
+      "preview": []
+    },
+    "12.14.2": {
+      "title": "CPU, memory, pprof, and tracing",
+      "parent": "12.14",
+      "required": [
+        "12.14.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.14.3": {
+      "title": "Contention, latency, and throughput",
+      "parent": "12.14",
+      "required": [
+        "12.14.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.14.4": {
+      "title": "Measure-first optimisation",
+      "parent": "12.14",
+      "required": [
+        "12.14.3"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.15.1": {
+      "title": "Configuration, slog, health, and shutdown",
+      "parent": "12.15",
+      "required": [
+        "12.14"
+      ],
+      "recommended": [
+        "5.9",
+        "10.4"
+      ],
+      "preview": []
+    },
+    "12.15.2": {
+      "title": "Metrics, tracing, and OpenTelemetry",
+      "parent": "12.15",
+      "required": [
+        "12.15.1"
+      ],
+      "recommended": [
+        "10.4"
+      ],
+      "preview": []
+    },
+    "12.15.3": {
+      "title": "Docker, CI, secrets, TLS, and vulnerability checks",
+      "parent": "12.15",
+      "required": [
+        "12.15.2"
+      ],
+      "recommended": [
+        "8.1",
+        "8.2",
+        "10.3"
+      ],
+      "preview": []
+    },
+    "12.15.4": {
+      "title": "Azure containers and operational troubleshooting",
+      "parent": "12.15",
+      "required": [
+        "12.15.3"
+      ],
+      "recommended": [
+        "8.3",
+        "8.6",
+        "10.5"
+      ],
+      "preview": []
+    },
+    "12.16.1": {
+      "title": "Advanced packages, APIs, and libraries",
+      "parent": "12.16",
+      "required": [
+        "12.15"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.16.2": {
+      "title": "Advanced concurrency and runtime trade-offs",
+      "parent": "12.16",
+      "required": [
+        "12.16.1"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.16.3": {
+      "title": "Capstones A and B: CLI processing and REST with PostgreSQL",
+      "parent": "12.16",
+      "required": [
+        "12.16.2"
+      ],
+      "recommended": [],
+      "preview": []
+    },
+    "12.16.4": {
+      "title": "Capstones C to E: workers, observability, and a distributed component",
+      "parent": "12.16",
+      "required": [
+        "12.16.3"
+      ],
+      "recommended": [
+        "7.3",
+        "7.6"
+      ],
+      "preview": []
     }
   }
 }

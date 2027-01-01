@@ -5,7 +5,7 @@
 Copilot and tutors: start each lesson from this file. Teaching workflow: [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md).
 
 **Retention protocol version:** Option B v2  
-**Generated at:** 2026-12-28 13:45:07 UTC
+**Generated at:** 2027-01-01 20:14:00 UTC
 
 ---
 
@@ -115,8 +115,8 @@ Generated from `CURRICULUM_ACTIVITY_HISTORY.json`. Completed unnumbered activiti
 | Metric | Count |
 | --- | ---: |
 | Tracked completed topics | 11 |
-| Due for revision | 3 |
-| Overdue for revision | 0 |
+| Due for revision | 8 |
+| Overdue for revision | 7 |
 | Requiring reinforcement | 0 |
 | Not yet assessed | 1 |
 | **Last assessment date** | 2026-12-26 |
@@ -129,8 +129,13 @@ Eligible today: `not_assessed`, no next-review date, or next review on or before
 
 | Topic ID | Topic | Mastery | Next review |
 | :--- | --- | :--- | :--- |
+| `1.1` | Execution Contexts | strong | 2026-12-29 |
 | `1.3` | Closures | strong | 2026-12-28 |
+| `1.5.1` | Call Stack | strong | 2026-12-30 |
 | `1.5.3` | Microtasks vs Macrotasks | strong | 2026-12-28 |
+| `1.5.4` | `this` Keyword | strong | 2026-12-29 |
+| `1.6.1` | Prototype Chain | strong | 2026-12-29 |
+| `1.6.2` | Constructors | strong | 2026-12-30 |
 | `1.6.3` | Classes | not_assessed | — |
 
 
@@ -140,7 +145,15 @@ Eligible today: `not_assessed`, no next-review date, or next review on or before
 
 Scheduled next review **before** today (excludes never-scheduled `not_assessed`).
 
-_None._
+| Topic ID | Topic | Mastery | Next review |
+| :--- | --- | :--- | :--- |
+| `1.1` | Execution Contexts | strong | 2026-12-29 |
+| `1.3` | Closures | strong | 2026-12-28 |
+| `1.5.1` | Call Stack | strong | 2026-12-30 |
+| `1.5.3` | Microtasks vs Macrotasks | strong | 2026-12-28 |
+| `1.5.4` | `this` Keyword | strong | 2026-12-29 |
+| `1.6.1` | Prototype Chain | strong | 2026-12-29 |
+| `1.6.2` | Constructors | strong | 2026-12-30 |
 
 
 ---

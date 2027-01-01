@@ -173,6 +173,8 @@ class HierarchyAndPositionTests(unittest.TestCase):
         self.assertGreaterEqual(len(index.leaves), 10)
         self.assertIn("1.6.3", index.leaf_ids)
         self.assertIn("11.18", index.leaf_ids)
+        self.assertIn("12.1", index.leaf_ids)
+        self.assertIn("12.16", index.leaf_ids)
         self.assertNotIn("1.5", index.leaf_ids)
         self.assertNotIn("1.6", index.leaf_ids)
         for topic in index.leaves:

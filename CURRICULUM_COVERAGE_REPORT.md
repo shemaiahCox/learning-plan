@@ -7,11 +7,11 @@ Do not edit the figures by hand. Coverage measures curriculum structure, not lea
 
 | Measure | Value |
 | --- | ---: |
-| Total assessable leaves | 114 |
-| Fully structured leaves | 114 |
+| Total assessable leaves | 130 |
+| Fully structured leaves | 130 |
 | Partially structured leaves | 0 |
 | Leaves missing structure | 0 |
-| Official subtopic count | 287 |
+| Official subtopic count | 353 |
 | Documentation-only reference items | 25 |
 | Coverage percentage | 100.00% |
 | Missing learning objectives | 0 |
@@ -19,7 +19,7 @@ Do not edit the figures by hand. Coverage measures curriculum structure, not lea
 | Missing assessment criteria | 0 |
 | Invalid prerequisite references | 0 |
 | Duplicate curriculum IDs | 0 |
-| Potentially overlapping topics | 10 |
+| Potentially overlapping topics | 18 |
 
 Coverage percentage = fully structured leaves / total assessable leaves × 100.
 Learner completion is separate: 11 Master Index leaves are complete.
@@ -44,6 +44,14 @@ Learner completion is separate: 11 Master Index leaves are complete.
 - `8.1`, `8.2`: Images and build first; container model second.
 - `5.7`, `10.2`: pytest mechanics stay in Python. Strategy and the test pyramid stay in professional engineering.
 - `6.8`, `7.1`: Cache mechanics first; system-level performance reasoning later.
+- `2.2`, `12.4.1`, `12.4.2`: 2.2 teaches array costs. 12.4 teaches Go slices, headers, append, and aliasing.
+- `2.3`, `12.4.3`: 2.3 teaches hash maps. 12.4.3 teaches Go map lookup, mutation, iteration, and later concurrency limits.
+- `1.6.4`, `12.5.4`: 1.6.4 teaches composition versus inheritance. 12.5.4 teaches Go embedding and interfaces, not class inheritance.
+- `1.5.2`, `5.6`, `12.9`: 1.5.2 and 5.6 teach other concurrency models. 12.9 teaches goroutines, channels, and context.
+- `6.1`, `6.2`, `12.11`: Phase 6 teaches HTTP and REST. 12.11 teaches the Go net/http application.
+- `3.9`, `3.10`, `12.12.3`: 3.9 and 3.10 teach transactions and isolation. 12.12.3 teaches database/sql transaction management.
+- `5.7`, `10.2`, `12.13`: 5.7 teaches pytest. 10.2 teaches strategy. 12.13 teaches the Go testing toolchain.
+- `8.1`, `8.2`, `10.3`, `12.15`: Phase 8 and 10.3 teach containers and CI. 12.15 teaches packaging and operating a Go service.
 
 ## Per-leaf coverage
 
@@ -163,3 +171,19 @@ Learner completion is separate: 11 Master Index leaves are complete.
 | `11.16` | Data Storytelling & Communication | FULLY STRUCTURED | 2 | yes | yes | yes | yes | none |
 | `11.17` | Data Governance & Privacy | FULLY STRUCTURED | 2 | yes | yes | yes | yes | none |
 | `11.18` | Data Literacy for AI Systems | FULLY STRUCTURED | 2 | yes | yes | yes | yes | none |
+| `12.1` | Go Foundations and Toolchain | FULLY STRUCTURED | 4 | yes | yes | yes | yes | none |
+| `12.2` | Types and Control Flow | FULLY STRUCTURED | 4 | yes | yes | yes | yes | none |
+| `12.3` | Functions and Error Handling | FULLY STRUCTURED | 4 | yes | yes | yes | yes | none |
+| `12.4` | Data Structures and Strings | FULLY STRUCTURED | 4 | yes | yes | yes | yes | none |
+| `12.5` | Pointers, Methods and Interfaces | FULLY STRUCTURED | 4 | yes | yes | yes | yes | none |
+| `12.6` | Packages and API Design | FULLY STRUCTURED | 4 | yes | yes | yes | yes | none |
+| `12.7` | Generics and Reflection | FULLY STRUCTURED | 4 | yes | yes | yes | yes | none |
+| `12.8` | Memory and Runtime | FULLY STRUCTURED | 4 | yes | yes | yes | yes | none |
+| `12.9` | Concurrency | FULLY STRUCTURED | 6 | yes | yes | yes | yes | none |
+| `12.10` | Standard Library and I/O | FULLY STRUCTURED | 4 | yes | yes | yes | yes | none |
+| `12.11` | HTTP and Backend Engineering | FULLY STRUCTURED | 4 | yes | yes | yes | yes | none |
+| `12.12` | Database Engineering | FULLY STRUCTURED | 4 | yes | yes | yes | yes | none |
+| `12.13` | Testing and Debugging | FULLY STRUCTURED | 4 | yes | yes | yes | yes | none |
+| `12.14` | Performance Engineering | FULLY STRUCTURED | 4 | yes | yes | yes | yes | none |
+| `12.15` | Production and Cloud-Native Go | FULLY STRUCTURED | 4 | yes | yes | yes | yes | none |
+| `12.16` | Advanced Go and Capstones | FULLY STRUCTURED | 4 | yes | yes | yes | yes | none |

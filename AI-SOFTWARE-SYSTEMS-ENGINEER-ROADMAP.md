@@ -82,7 +82,7 @@ You also care about **technical depth**, **employability**, and **building produ
 
 | Stage (18–24 month narrative) | README phase(s) |
 | --- | --- |
-| 1 Advanced software engineering | Roadmap Phase 1 + [Curriculum](Curriculum-Master-Index.md) phases 1–5 (optional depth) |
+| 1 Advanced software engineering | Roadmap Phase 1 + [Curriculum](Curriculum-Master-Index.md) phases 1–5 and 12 (optional depth) |
 | 2 Software architecture | Phases 1–2 |
 | 3 Cloud engineering | Phases 3–4 |
 | 4 AI engineering | Phase 5 |
@@ -91,7 +91,7 @@ You also care about **technical depth**, **employability**, and **building produ
 
 ### Prioritisation (do not rush the stack)
 
-1. Runtime depth — [Curriculum phases 1–5](Curriculum-Master-Index.md) when you have time; Python execution via roadmap Phase 1 build
+1. Runtime depth — [Curriculum phases 1–5 and 12](Curriculum-Master-Index.md) when you have time; Python execution via roadmap Phase 1 build. Go backend, concurrency, and production topics are curriculum `12.11`–`12.16`.
 2. Backend, databases, **migrations** — Phase 1
 3. Architecture and measurement — Phases 1–2
 4. Cloud and delivery — Phases 3–4
