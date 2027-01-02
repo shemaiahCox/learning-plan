@@ -36,7 +36,7 @@ Phases finish on **evidence**, not calendar weeks.
 
 **Parallel track:** [Curriculum-Master-Index.md](Curriculum-Master-Index.md) records what you’ve learned, short summaries, and what’s next. Follow roadmap phases in order; study curriculum topics when you have time. Nothing in the curriculum blocks roadmap checkboxes.
 
-**Copilot lessons:** paste [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) and say **Continue my curriculum** to resume the exact lesson. [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md) remains the full snapshot. After the lesson, paste Copilot’s Git agent handoff into Cursor. Details: [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md#quick-start).
+**Copilot lessons:** paste [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) and say **Continue my curriculum** to resume the exact lesson, or **Start roadmap** / **Continue roadmap** / **Roadmap recommendations** for Roadmap Learning Mode. [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md) remains the full snapshot. After the lesson, paste Copilot’s Git agent handoff into Cursor. Details: [CURRICULUM_TUTOR_PROTOCOL.md](CURRICULUM_TUTOR_PROTOCOL.md#quick-start).
 
 ---
 
@@ -143,7 +143,7 @@ Tick when the phase is fully complete (all required Build + Evidence).
 
 ## Phases
 
-Each phase follows: **Outcome → Learn → Courses → Build → Evidence → Phase complete**. Open the section for detail.
+Each phase follows: **Outcome → Supporting Curriculum → Learn → Courses → Build → Evidence → Phase complete**. Open the section for detail.
 
 ---
 
@@ -157,6 +157,28 @@ Each phase follows: **Outcome → Learn → Courses → Build → Evidence → P
 One deployable **Python API** with clear module boundaries, **auth**, **migrations**, **tests**, and a **LangGraph** workflow inside the same app.
 
 **Done when:** a change in one module does not force a rewrite of the others; secrets and credentials are not in source control; you have an ADR explaining why the app stays a modular monolith.
+
+#### Supporting Curriculum
+
+These Master Index lessons support this phase. They are recommendations, not roadmap checkboxes. Curriculum completion stays in the Master Index. Copilot personalises the same mapping from the pasted session context.
+
+**Learn Now**
+
+- [`6.2` REST APIs](Curriculum-Master-Index.md) — REST contracts, validation, and error responses for the Phase 1 API.
+- [`3.12` Database Design](Curriculum-Master-Index.md) — Schema design before the first versioned migration.
+- [`5.7` Testing](Curriculum-Master-Index.md) — Unit, integration, and API tests for the Phase 1 application.
+
+**Learn Alongside**
+
+- [`3.1` Data Composition](Curriculum-Master-Index.md) — Data composition before choosing the system of record.
+- [`6.3` Authentication](Curriculum-Master-Index.md) — Authentication on protected routes.
+- [`5.8` FastAPI](Curriculum-Master-Index.md) — Python API structure that matches the Phase 1 FastAPI-style build.
+
+**Learn Later**
+
+- [`8.1` Docker](Curriculum-Master-Index.md) — Dockerfile packaging after the app runs locally.
+- [`9.7` Agent Design](Curriculum-Master-Index.md) — LangGraph workflow design inside the same application.
+- [`3.13` Data Quality](Curriculum-Master-Index.md) — Constraints and request validation for unsafe writes.
 
 #### Learn
 
@@ -331,6 +353,27 @@ Find the slow path in the Phase 1 app and fix what measurement points at. Add ca
 
 **Done when:** you cite a profile or benchmark, name the bottleneck, and explain why the fix matches it.
 
+#### Supporting Curriculum
+
+These Master Index lessons support this phase. They are recommendations, not roadmap checkboxes. Curriculum completion stays in the Master Index. Copilot personalises the same mapping from the pasted session context.
+
+**Learn Now**
+
+- [`2.1` Big O Notation](Curriculum-Master-Index.md) — Cost language for the measured bottleneck.
+- [`3.11` Query Optimisation](Curriculum-Master-Index.md) — Read a query plan before rewriting a slow query.
+- [`3.8` Indexes](Curriculum-Master-Index.md) — Index choice for the measured query path.
+
+**Learn Alongside**
+
+- [`6.8` Caching](Curriculum-Master-Index.md) — Cache only after measurement justifies it.
+- [`7.1` Scalability](Curriculum-Master-Index.md) — Scalability reasoning after the Phase 1 app exists.
+- [`12.14` Performance Engineering](Curriculum-Master-Index.md) — Measure-first performance work if the Go path is in use.
+
+**Learn Later**
+
+- [`7.2` Load Balancing](Curriculum-Master-Index.md) — Load balancing after the bottleneck is understood.
+- [`6.9` Message Queues](Curriculum-Master-Index.md) — Queues only if measurement shows the request path needs them.
+
 #### Learn
 
 ##### Bottlenecks
@@ -396,6 +439,27 @@ No new course. Measure the Phase 1 application.
 Run the same container on **Azure Container Apps** with **managed identity**, secrets in **Key Vault**, observable logs, and **cost controls**. One intentional manual deploy before Terraform in Phase 4.
 
 **Done when:** the app runs in Azure with no long-lived secrets in config; you can read health-related logs; budget or teardown steps are documented.
+
+#### Supporting Curriculum
+
+These Master Index lessons support this phase. They are recommendations, not roadmap checkboxes. Curriculum completion stays in the Master Index. Copilot personalises the same mapping from the pasted session context.
+
+**Learn Now**
+
+- [`8.1` Docker](Curriculum-Master-Index.md) — Package the Phase 1 API as a container image.
+- [`8.3` Azure Fundamentals](Curriculum-Master-Index.md) — Azure resource model before the first cloud deploy.
+- [`8.4` Azure Identity](Curriculum-Master-Index.md) — Managed identity and least-privilege access.
+
+**Learn Alongside**
+
+- [`8.2` Containers](Curriculum-Master-Index.md) — Container runtime behaviour for the deployed API.
+- [`8.6` Azure Container Apps](Curriculum-Master-Index.md) — Container Apps hosting for the Phase 3 deploy.
+- [`12.15` Production and Cloud-Native Go](Curriculum-Master-Index.md) — Production Go hosting if the Go path is in use.
+
+**Learn Later**
+
+- [`8.8` Infrastructure as Code](Curriculum-Master-Index.md) — Infrastructure as code belongs to Phase 4 after the manual deploy.
+- [`10.4` Observability](Curriculum-Master-Index.md) — Observability after logs exist in Azure Monitor.
 
 #### Learn
 
@@ -480,6 +544,26 @@ Reliability, security, cost, operations, performance — after first deploy and 
 
 **Done when:** a merge to main can deploy through the pipeline; you have load-test numbers; you have a recovery note; health checks and Application Insights serve different purposes and both exist.
 
+#### Supporting Curriculum
+
+These Master Index lessons support this phase. They are recommendations, not roadmap checkboxes. Curriculum completion stays in the Master Index. Copilot personalises the same mapping from the pasted session context.
+
+**Learn Now**
+
+- [`10.3` CI/CD](Curriculum-Master-Index.md) — CI/CD pipeline design for pull-request tests and deploys.
+- [`8.8` Infrastructure as Code](Curriculum-Master-Index.md) — Terraform recreation of the Phase 3 environment.
+- [`10.4` Observability](Curriculum-Master-Index.md) — Application Insights, health, and alerts.
+
+**Learn Alongside**
+
+- [`10.1` Git Internals](Curriculum-Master-Index.md) — Git internals for pipeline and rollback reasoning.
+- [`11.12` Metrics, KPIs & Measurement](Curriculum-Master-Index.md) — Metrics for load-test and recovery evidence.
+- [`10.5` Monitoring & Incident Response](Curriculum-Master-Index.md) — Incident response after a broken dependency.
+
+**Learn Later**
+
+- [`7.5` Reliability Patterns](Curriculum-Master-Index.md) — Reliability patterns for retries, timeouts, and recovery.
+
 #### Learn
 
 ##### CI/CD with GitHub Actions
@@ -563,6 +647,28 @@ RPO/RTO awareness; load test; know monthly run cost.
 Add **RAG** and **Azure OpenAI** to the existing LangGraph agent. Call models with **managed identity**. Measure retrieval and answer quality on a **small labelled set**. Address **prompt injection**, **document-level permissions**, and **tool least privilege**.
 
 **Done when:** answers cite your data; a **CI regression command** enforces your labelled eval set (grounding, safety, latency, cost); you document what an attacker could not do via the agent.
+
+#### Supporting Curriculum
+
+These Master Index lessons support this phase. They are recommendations, not roadmap checkboxes. Curriculum completion stays in the Master Index. Copilot personalises the same mapping from the pasted session context.
+
+**Learn Now**
+
+- [`9.3` Document Preparation](Curriculum-Master-Index.md) — Document preparation before indexing.
+- [`9.6` RAG](Curriculum-Master-Index.md) — RAG retrieval into the LangGraph agent.
+- [`9.8` Evaluation](Curriculum-Master-Index.md) — Labelled evaluation and CI regression gates.
+
+**Learn Alongside**
+
+- [`9.1` LLM Fundamentals](Curriculum-Master-Index.md) — LLM fundamentals before prompt and retrieval work.
+- [`9.7` Agent Design](Curriculum-Master-Index.md) — Agent design, tool limits, and human approval.
+- [`11.18` Data Literacy for AI Systems](Curriculum-Master-Index.md) — Data literacy for AI evaluation claims.
+
+**Learn Later**
+
+- [`9.9` AI Safety](Curriculum-Master-Index.md) — Prompt injection and production AI safety.
+- [`9.10` MCP](Curriculum-Master-Index.md) — Read-only MCP tool boundaries.
+- [`8.7` Azure AI Search](Curriculum-Master-Index.md) — Azure AI Search if that retrieval path is chosen.
 
 #### Learn
 
@@ -667,6 +773,27 @@ Accept external work through **Azure API Management**, orchestrate with **n8n**,
 **Done when:** the API is behind APIM with auth and rate limits; an **n8n** workflow calls the LangGraph API and writes back; failed partner calls are visible and retryable; dead-letter path is monitored; C4 context diagram exists.
 
 **AKS** only if a second independently deployed service truly requires a cluster.
+
+#### Supporting Curriculum
+
+These Master Index lessons support this phase. They are recommendations, not roadmap checkboxes. Curriculum completion stays in the Master Index. Copilot personalises the same mapping from the pasted session context.
+
+**Learn Now**
+
+- [`6.9` Message Queues](Curriculum-Master-Index.md) — Message queues for async partner work.
+- [`6.10` Event-Driven Architecture](Curriculum-Master-Index.md) — Event-driven flow across API, n8n, and the system of record.
+- [`6.2` REST APIs](Curriculum-Master-Index.md) — Idempotent API contracts behind APIM.
+
+**Learn Alongside**
+
+- [`7.5` Reliability Patterns](Curriculum-Master-Index.md) — Retries, timeouts, and dead-letter handling.
+- [`10.4` Observability](Curriculum-Master-Index.md) — Monitor dead letters and integration failures.
+- [`6.7` OAuth](Curriculum-Master-Index.md) — OAuth for the APIM integration surface.
+
+**Learn Later**
+
+- [`7.3` Distributed Systems](Curriculum-Master-Index.md) — Distributed-systems trade-offs if a second service appears.
+- [`8.6` Azure Container Apps](Curriculum-Master-Index.md) — Stay on Container Apps unless a cluster is justified.
 
 #### Learn
 

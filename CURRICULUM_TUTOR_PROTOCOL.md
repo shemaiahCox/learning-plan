@@ -10,7 +10,7 @@ Preferred workflow: one paste into Copilot, one handoff back into Cursor.
 
 1. Open [COPILOT_SESSION_CONTEXT.md](COPILOT_SESSION_CONTEXT.md) for an everyday lesson. Use [COPILOT_LEARNING_CONTEXT.md](COPILOT_LEARNING_CONTEXT.md) when you need the whole curriculum and history. Copy the latest generated file from `main`, not an older saved snapshot. The [GitHub Pages site](https://shemaiahcox.github.io/learning-plan/) publishes the same compact session context only after the Pages workflow succeeds.
 2. Paste the document into Microsoft 365 Copilot. The compact paste is enough when it includes the learning position, lesson continuation, completed leaves, retention priorities, and handoff schemas.
-3. Say `Continue my curriculum` to resume the exact recorded lesson. Say `Continue Module [ID]` (for example `Continue Module 1.6.3`) when you want a named Master Index leaf. The pasted context already tells Copilot to use that document and follow the Option B protocol.
+3. Say `Continue my curriculum` to resume the exact recorded lesson. Say `Continue Module [ID]` (for example `Continue Module 1.6.3`) when you want a named Master Index leaf. Say `Start roadmap`, `Start roadmap phase 1`, `Continue roadmap`, or `Roadmap recommendations` to enter Roadmap Learning Mode. The pasted context already tells Copilot to use that document and follow the Option B protocol.
 4. Complete the lesson, review, pause, or stop. Microsoft 365 Copilot emits **one consolidated JSON checkpoint**. Cursor applies that checkpoint to the repository.
 5. Paste that handoff into Cursor. Cursor validates the checkpoint and imports it with `py scripts/curriculum_retention.py checkpoint`.
 6. Cursor regenerates both contexts. Copy the compact file for the next session.
@@ -89,8 +89,15 @@ These are natural-language instructions to Microsoft 365 Copilot. They are not t
 | Review | Start spaced-repetition questions. |
 | Complete a subtopic | Generate a COMPLETION checkpoint only after demonstrating understanding. |
 | End session | Generate an END_OF_SESSION checkpoint. |
+| Continue my curriculum | Resume the verified current curriculum lesson. |
+| Start roadmap | Open the current incomplete roadmap phase without changing curriculum position. |
+| Start roadmap phase N | Open the requested roadmap phase. If earlier phases are incomplete, explain the sequential rule and do not mark them complete. |
+| Continue roadmap | Resume the explicitly selected roadmap activity, or the next outstanding activity if none is selected. |
+| Roadmap recommendations | Show supporting curriculum for the current roadmap phase. |
 
 `Complete a subtopic` does not bypass assessment. A completed subtopic does not complete the parent Master Index leaf.
+
+These commands are prompt-driven. Copilot interprets them from the pasted session context and this protocol. There is no separate command parser.
 
 `Where am I?` and `What's next?` report the recorded position. If a value is unknown, say it is not determined. Do not invent lesson IDs or titles.
 
@@ -111,6 +118,26 @@ When Shemaiah pastes the compact session context and says **Continue** or **Cont
 Treat the pasted compact context as the primary session context. Do not require additional instructions when it contains the tutor protocol, learning position, assessment context, retention context, and checkpoint schemas. GitHub remains the source of truth.
 
 `Continue Module [ID]` still starts that Master Index leaf. When the ID is the module in the lesson continuation state, resume at the recorded next lesson.
+
+## Roadmap Learning Mode
+
+Roadmap Learning Mode uses the same pasted `COPILOT_SESSION_CONTEXT.md`. It does not replace Curriculum Learning Mode.
+
+When Shemaiah says `Start roadmap`, `Start roadmap phase N`, `Continue roadmap`, or `Roadmap recommendations`:
+
+1. Read **Roadmap learning state** from the pasted snapshot. If that section is missing, say the context is incomplete. If **Generated at** is missing or Shemaiah says the paste is old, say the snapshot may be stale and ask for a freshly generated file.
+2. Identify the requested phase from the command. `Start roadmap` and `Continue roadmap` use the current incomplete phase. `Start roadmap phase N` uses the explicit phase.
+3. Distinguish the next outstanding Build or Evidence item, any explicitly selected activity, and verified completed items. Do not invent an in-progress activity.
+4. If earlier phases are incomplete, explain that a phase finishes on Build and Evidence before the next phase opens. Do not tick those phases.
+5. Recommend supporting Master Index lessons from the snapshot: Learn Now, Learn Alongside, and Learn Later. Include actual IDs and titles, why each lesson is relevant, which activity it supports, whether it is completed, whether REQUIRED prerequisites are satisfied, and whether it is a new lesson or a retention review.
+6. Keep due retention reviews separate from new lesson recommendations.
+7. Teach incrementally: introduce the phase, name the next practical activity, recommend supporting curriculum, explain the engineering objective, ask for a practical attempt, wait, then review.
+8. Preserve the current curriculum lesson and active learning path. Do not switch paths. Do not tick curriculum leaves because a roadmap activity was discussed.
+9. Do not tick roadmap Build, Evidence, or Phase complete items from conversation alone. Option B v2 checkpoints still use only the existing importer fields. Do not emit unsupported roadmap JSON keys.
+
+Static Supporting Curriculum sections on the roadmap are stable reference mappings. Dynamic recommendations in the session context personalise those mappings using official completion, prerequisites, the active path, and retention history.
+
+Incomplete curriculum lessons do not block roadmap activities. REQUIRED prerequisites still govern formal curriculum lesson progression.
 
 Completing a sublesson never marks the parent Master Index leaf complete. Official numbered subtopics are recorded as Master Index rows beneath their parent leaf. Completing a subtopic ticks only that subtopic row. Do not invent missing historical subtopic IDs or titles.
 

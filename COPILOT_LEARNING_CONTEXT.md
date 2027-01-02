@@ -5,7 +5,7 @@
 > Everyday paste: `COPILOT_SESSION_CONTEXT.md`.
 
 **Generated at:** 2027-01-01 20:49:26 UTC  
-**Source fingerprint:** `42e23ad3d724a67ee1adb087b1ea261b2393e1a6864bb04fbb507170201c23f4`  
+**Source fingerprint:** `c13e847151fe39e787bdc5491d54cecb4b641c9850d7640b6901e08629e87ea6`  
 **Retention protocol version:** Option B v2
 
 ### Source files
@@ -20,6 +20,9 @@
 | `CURRICULUM_PAUSE_STATE.json` | Pause and resume context |
 | `CURRICULUM_ACTIVITY_HISTORY.json` | Completed unnumbered learning activities |
 | `CURRICULUM_TUTOR_PROTOCOL.md` | Option B teaching workflow |
+| `AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md` | Roadmap phase, Build, and Evidence progress |
+| `CURRICULUM_ROADMAP_STATE.json` | Explicitly selected roadmap activity, if any |
+| `scripts/curriculum_roadmap_mapping.json` | Roadmap-to-curriculum recommendation mapping |
 
 ---
 
@@ -96,6 +99,38 @@ A completed sublesson does not complete the parent Master Index leaf.
 
 If this paste is incomplete, say what is missing. Do not invent a substitute curriculum.
 
+### Learning modes
+
+Curriculum Learning Mode and Roadmap Learning Mode share this pasted snapshot. Follow the learner's explicit command. Do not switch the active curriculum learning path. Do not change the curriculum lesson position during a roadmap session. Do not tick roadmap items or curriculum topics unless verified evidence is later imported through the existing repository workflow.
+
+Curriculum Mode:
+
+- `Continue my curriculum`: resume the verified current curriculum lesson.
+
+Roadmap Mode:
+
+- `Start roadmap`: open the current incomplete roadmap phase. If an activity is explicitly selected, resume that activity. Otherwise start from the next outstanding activity. Do not invent an in-progress activity.
+- `Start roadmap phase N`: open the requested phase. If earlier phases are incomplete, explain the sequential progression rule. Do not mark earlier phases complete and do not silently bypass them.
+- `Continue roadmap`: resume the explicitly selected activity if one is recorded; otherwise resume the next outstanding activity of the current phase.
+- `Roadmap recommendations`: show supporting curriculum for the current roadmap phase.
+
+Roadmap teaching:
+
+1. Briefly introduce the current phase.
+2. Identify the next practical activity.
+3. Recommend supporting curriculum.
+4. Explain the immediate engineering objective.
+5. Ask the learner to attempt a practical step.
+6. Wait for the learner's response.
+7. Review their implementation or reasoning.
+8. Correct misconceptions.
+9. Continue incrementally.
+10. Produce a checkpoint when appropriate.
+
+Do not dump every phase activity at once. Do not reveal exercise solutions before the learner attempts them. Incomplete curriculum lessons do not block roadmap activities. If a recommended curriculum lesson is blocked by a REQUIRED prerequisite, explain the missing prerequisite and do not bypass it. Keep due retention reviews separate from new lesson recommendations.
+
+Option B v2 checkpoints still use only the existing importer fields. Do not emit roadmap-specific JSON keys. Roadmap Build and Evidence ticks stay in the roadmap Markdown after verified evidence is recorded in the repository. A curriculum checkpoint must not tick roadmap items, and a roadmap discussion must not tick curriculum leaves.
+
 ---
 
 ## Section 2: Current learning position
@@ -118,6 +153,86 @@ Derived from `Curriculum-Master-Index.md`.
 - Parent grouping: `1.6` is a grouping ID, not an assessable leaf.
 - REQUIRED prerequisites block progression. RECOMMENDED and PREVIEW references do not.
 - A REQUIRED parent-leaf reference means that leaf must be complete. A REQUIRED subtopic reference means only that subtopic must be complete.
+
+---
+
+## Roadmap learning state
+
+Derived from `AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md`, `scripts/curriculum_roadmap_mapping.json`, and `CURRICULUM_ROADMAP_STATE.json`. This is a snapshot. Roadmap checkboxes stay independent of curriculum completion. No roadmap activity is treated as in progress unless this section names an explicitly selected activity.
+
+| Field | Value |
+| --- | --- |
+| **Current roadmap phase** | Phase 1 — Application architecture |
+| **Active phase recorded on the roadmap** | 1 |
+| **First incomplete progress phase** | 1 |
+| **Explicitly selected activity** | None recorded |
+| **Next outstanding activity** | `p1-build-1` Local setup scripts (shell) |
+| **Phase complete checkbox** | not complete |
+| **Curriculum position preserved** | yes — roadmap commands do not change the curriculum lesson |
+
+### Phase completion
+
+| Phase | Title | Progress |
+| --- | --- | --- |
+| 1 | Application architecture | incomplete |
+| 2 | Performance | incomplete |
+| 3 | Azure | incomplete |
+| 4 | Delivery | incomplete |
+| 5 | AI | incomplete |
+| 6 | Integration | incomplete |
+
+### Outstanding Build activities
+
+- `p1-build-1` Local setup scripts (shell)
+- `p1-build-2` Python API with modular structure and dependency injection at boundaries
+- `p1-build-3` Database schema with versioned migrations
+- `p1-build-4` Constraints and request validation that reject bad or incomplete writes
+- `p1-build-5` Authentication on protected routes; document who may call what
+- `p1-build-6` Unit, integration, and API contract tests for main behaviour
+- `p1-build-7` Lint, format, and type-check in the repo (document how to run)
+- `p1-build-8` LangGraph workflow inside the same application
+- `p1-build-9` Dockerfile for the API image
+- `p1-build-10` Docker Compose for local app + database (and dependencies)
+- `p1-build-11` ADR: stay a modular monolith
+- `p1-build-12` Code on GitHub
+- `p1-build-13` For one feature: write acceptance/API tests before asking a coding agent to implement; review the diff critically
+
+### Outstanding Evidence requirements
+
+- `p1-evidence-1` Short README: run locally, run tests, run with Compose
+- `p1-evidence-2` Link or path to first ADR in the repo
+- `p1-evidence-3` One paragraph: module boundaries and what you refused to split
+- `p1-evidence-4` Acceptance note: one defect the tests caught that the agent missed; one agent suggestion you rejected and why
+
+### Dynamic curriculum recommendations
+
+Recommendations for Phase 1 — Application architecture:
+
+Next outstanding activity: `p1-build-1` Local setup scripts (shell)
+
+**Learn Now**
+
+- `6.2` REST APIs — REST contracts, validation, and error responses for the Phase 1 API. Supports: Python API with modular structure and dependency injection at boundaries. Status: incomplete; blocked by REQUIRED `6.1`; new lesson.
+- `3.12` Database Design — Schema design before the first versioned migration. Supports: Database schema with versioned migrations. Status: incomplete; blocked by REQUIRED `3.1`, `3.2`; new lesson.
+- `5.7` Testing — Unit, integration, and API tests for the Phase 1 application. Supports: Unit, integration, and API contract tests for main behaviour. Status: incomplete; blocked by REQUIRED `5.3`; new lesson.
+
+**Learn Alongside**
+
+- `3.1` Data Composition — Data composition before choosing the system of record. Supports: Database schema with versioned migrations. Status: incomplete; prerequisites satisfied; new lesson.
+- `6.3` Authentication — Authentication on protected routes. Supports: Authentication on protected routes; document who may call what. Status: incomplete; blocked by REQUIRED `6.1`; new lesson.
+- `5.8` FastAPI — Python API structure that matches the Phase 1 FastAPI-style build. Supports: Python API with modular structure and dependency injection at boundaries. Status: incomplete; blocked by REQUIRED `5.5`, `5.7`; new lesson.
+
+**Learn Later**
+
+- `8.1` Docker — Dockerfile packaging after the app runs locally. Supports: Dockerfile for the API image. Status: incomplete; blocked by REQUIRED `5.9`; new lesson.
+- `9.7` Agent Design — LangGraph workflow design inside the same application. Supports: LangGraph workflow inside the same application. Status: incomplete; blocked by REQUIRED `9.6`, `5.8`; new lesson.
+- `3.13` Data Quality — Constraints and request validation for unsafe writes. Supports: Constraints and request validation that reject bad or incomplete writes. Status: incomplete; blocked by REQUIRED `3.2`, `3.12`; new lesson.
+
+**Retention reviews due**
+
+- None of the mapped completed topics are due in this snapshot.
+
+If this Roadmap learning state section is missing, say the pasted context is incomplete. If **Generated at** is missing or Shemaiah says the paste is old, say the snapshot may be stale and ask for a freshly generated `COPILOT_SESSION_CONTEXT.md`. Do not invent roadmap or curriculum state.
 
 ---
 

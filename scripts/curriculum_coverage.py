@@ -522,6 +522,12 @@ def validate_structure(
         blocking.extend(paths.validate_path_state(paths.load_path_state()))
     except Exception as exc:
         blocking.append(f"Learning-path validation failed: {exc}")
+    try:
+        import curriculum_roadmap as roadmap
+
+        blocking.extend(roadmap.validate_live())
+    except Exception as exc:
+        blocking.append(f"Roadmap validation failed: {exc}")
 
     leaves = hierarchy.parse_master_leaves(master_text)
     spec_leaf_map = spec_leaves(data)

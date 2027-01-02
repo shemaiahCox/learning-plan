@@ -41,6 +41,8 @@ def _isolated_retention_repo():
         "CURRICULUM_PATH_STATE.json",
         "CURRICULUM_PAUSE_STATE.json",
         "CURRICULUM_ACTIVITY_HISTORY.json",
+        "AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md",
+        "CURRICULUM_ROADMAP_STATE.json",
         "CURRICULUM_TUTOR_PROTOCOL.md",
         "COPILOT_LEARNING_CONTEXT.md",
         "COPILOT_SESSION_CONTEXT.md",

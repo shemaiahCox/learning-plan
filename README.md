@@ -53,6 +53,11 @@ These are **natural-language instructions to Microsoft 365 Copilot**. They are n
 | Review | Start spaced-repetition questions. |
 | Complete a subtopic | Generate a COMPLETION checkpoint only after demonstrating understanding. |
 | End session | Generate an END_OF_SESSION checkpoint. |
+| Continue my curriculum | Resume the verified current curriculum lesson. |
+| Start roadmap | Open the current incomplete roadmap phase without changing curriculum position. |
+| Start roadmap phase N | Open the requested roadmap phase and explain sequential progression if earlier phases are incomplete. |
+| Continue roadmap | Resume the selected roadmap activity, or the next outstanding activity if none is selected. |
+| Roadmap recommendations | Show supporting curriculum for the current roadmap phase. |
 
 `Complete a subtopic` still requires demonstrated understanding. It does not bypass assessment, and it does not complete the parent Master Index leaf.
 
@@ -309,8 +314,47 @@ Then use one of these phrases:
 | Review | Start spaced-repetition questions. |
 | Complete a subtopic | Generate a COMPLETION checkpoint only after demonstrating understanding. |
 | End session | Generate an END_OF_SESSION checkpoint. |
+| Continue my curriculum | Resume the verified current curriculum lesson. |
+| Start roadmap | Open the current incomplete roadmap phase. |
+| Start roadmap phase N | Open the requested roadmap phase. |
+| Continue roadmap | Resume the current roadmap activity. |
+| Roadmap recommendations | Show supporting curriculum for the current roadmap phase. |
 
 `Continue my curriculum` follows the same resume rules as `Continue`.
+
+### Curriculum Learning Mode and Roadmap Learning Mode
+
+Paste the latest `COPILOT_SESSION_CONTEXT.md` into a new Copilot conversation. That file is a generated snapshot. Copilot does not need live GitHub access during the session. The repository remains the source of truth.
+
+Curriculum Learning Mode:
+
+```text
+Continue my curriculum
+```
+
+Roadmap Learning Mode:
+
+```text
+Start roadmap
+Start roadmap phase 1
+Continue roadmap
+Roadmap recommendations
+```
+
+Roadmap commands do not change the current curriculum lesson or the active learning path. Curriculum completion does not tick roadmap items, and roadmap discussion does not tick Master Index leaves. Refresh the snapshot with `py scripts/generate_copilot_context.py` after repository progress changes. If the paste is missing **Roadmap learning state**, or the **Generated at** timestamp is old, generate a new snapshot before continuing.
+
+Static Supporting Curriculum lists sit under each roadmap phase. Dynamic recommendations in the session context use the same Master Index IDs and then apply official completion, REQUIRED prerequisites, the active path, and due retention reviews.
+
+### Manual Copilot checks
+
+These transcripts describe expected Copilot behaviour from the pasted snapshot. They are not a record of an executed Copilot session.
+
+1. Paste `COPILOT_SESSION_CONTEXT.md`, then say `Continue my curriculum`. Copilot should resume `1.6.4.1` Inheritance models and composition.
+2. In a new conversation, paste the same snapshot and say `Start roadmap`. Copilot should open Phase 1 and name `Local setup scripts (shell)` as the next outstanding activity, without treating it as already in progress.
+3. Say `Start roadmap phase 5`. Copilot should open Phase 5 and explain that earlier phases are still incomplete.
+4. Say `Continue roadmap`. Copilot should resume the selected activity if one is recorded, otherwise the next outstanding activity.
+5. Say `Roadmap recommendations`. Copilot should list Learn Now, Learn Alongside, and Learn Later lessons with Master Index IDs, completion, prerequisites, and whether each item is a new lesson or a retention review.
+6. If the paste has no **Roadmap learning state** section, or **Generated at** is missing, Copilot should say the context is incomplete or stale and should not invent progress.
 
 ### Checkpoint workflow
 

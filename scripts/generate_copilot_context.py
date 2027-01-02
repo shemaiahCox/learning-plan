@@ -63,6 +63,9 @@ def source_files() -> tuple[Path, ...]:
         Path(__file__).resolve().parent / "curriculum_prerequisite_spec.json",
         REPO_ROOT / "CURRICULUM_PATH_STATE.json",
         Path(__file__).resolve().parent / "curriculum_learning_paths.json",
+        REPO_ROOT / "AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md",
+        REPO_ROOT / "CURRICULUM_ROADMAP_STATE.json",
+        Path(__file__).resolve().parent / "curriculum_roadmap_mapping.json",
     )
 
 
@@ -502,7 +505,8 @@ f. Follow Option B v2:
 A completed sublesson does not complete the parent Master Index leaf.
 
 If this paste is incomplete, say what is missing. Do not invent a substitute curriculum.
-"""
+
+""" + __import__("curriculum_roadmap").format_mode_instructions()
 
 
 def _handoff_protocol() -> str:
@@ -1026,6 +1030,13 @@ def load_curriculum() -> LoadedCurriculum:
         raise ContextGenerationError(
             "Prerequisite specification is invalid: " + "; ".join(spec_errors)
         )
+    import curriculum_roadmap as roadmap
+
+    roadmap_errors = roadmap.validate_mapping(master_text=master_text)
+    if roadmap_errors:
+        raise ContextGenerationError(
+            "Roadmap mapping is invalid: " + "; ".join(roadmap_errors)
+        )
 
     index = parse_master_index(master_text)
     try:
@@ -1172,6 +1183,9 @@ def _render_full_context(data: LoadedCurriculum) -> str:
             "| `CURRICULUM_PAUSE_STATE.json` | Pause and resume context |",
             "| `CURRICULUM_ACTIVITY_HISTORY.json` | Completed unnumbered learning activities |",
             "| `CURRICULUM_TUTOR_PROTOCOL.md` | Option B teaching workflow |",
+            "| `AI-SOFTWARE-SYSTEMS-ENGINEER-ROADMAP.md` | Roadmap phase, Build, and Evidence progress |",
+            "| `CURRICULUM_ROADMAP_STATE.json` | Explicitly selected roadmap activity, if any |",
+            "| `scripts/curriculum_roadmap_mapping.json` | Roadmap-to-curriculum recommendation mapping |",
             "",
             "---",
             "",
@@ -1180,6 +1194,14 @@ def _render_full_context(data: LoadedCurriculum) -> str:
             "---",
             "",
             _learning_position_section(index).rstrip(),
+            "",
+            "---",
+            "",
+            __import__("curriculum_roadmap").format_session_section(
+                master_text=MASTER.read_text(encoding="utf-8"),
+                states=states,
+                today=as_of,
+            ).rstrip(),
             "",
             "---",
             "",
@@ -1553,7 +1575,8 @@ Emit exactly one consolidated JSON checkpoint. Do not wait to be asked.
 `Continue my curriculum` uses the same rules as `Continue`. `Continue Module [ID]` starts that leaf. When the ID is the current module, resume at the recorded lesson position.
 
 A completed sublesson does not complete the parent Master Index leaf.
-"""
+
+""" + __import__("curriculum_roadmap").format_mode_instructions()
 
 
 def _pause_list_cell(items: Any) -> str:
@@ -1915,6 +1938,14 @@ def _render_session_context(data: LoadedCurriculum) -> str:
         f"| **Exact pause/resume position** | {_pause_position_cell(pause, lesson)} |",
         f"| **Next teaching action** | {next_teaching_action} |",
         f"| **Next learning action** | {next_learning_action(lesson, bool(current_leaf and current_leaf.completed), pause)} |",
+        "",
+        "---",
+        "",
+        __import__("curriculum_roadmap").format_session_section(
+            master_text=MASTER.read_text(encoding="utf-8"),
+            states=data.states,
+            today=data.as_of,
+        ).rstrip(),
         "",
         "### Relevant prerequisites",
         "",

@@ -78,6 +78,11 @@ COPILOT_COMMANDS: tuple[tuple[str, str], ...] = (
         "Generate a COMPLETION checkpoint only after demonstrating understanding.",
     ),
     ("End session", "Generate an END_OF_SESSION checkpoint."),
+    ("Continue my curriculum", "Resume the verified current curriculum lesson."),
+    ("Start roadmap", "Open the current incomplete roadmap phase without changing curriculum position."),
+    ("Start roadmap phase N", "Open the requested roadmap phase and explain sequential progression if earlier phases are incomplete."),
+    ("Continue roadmap", "Resume the selected roadmap activity, or the next outstanding activity if none is selected."),
+    ("Roadmap recommendations", "Show supporting curriculum for the current roadmap phase."),
 )
 
 

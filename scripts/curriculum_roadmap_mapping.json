@@ -1,0 +1,120 @@
+{
+  "description": "Roadmap-to-curriculum mappings. Master Index remains authoritative for topic identity and completion. Roadmap checkboxes remain independent.",
+  "phases": [
+    {
+      "phase": 1,
+      "title": "Application architecture",
+      "anchor": "phase-1-application-architecture",
+      "learn_now": [
+        {"topic_id": "6.2", "purpose": "REST contracts, validation, and error responses for the Phase 1 API.", "build_activity": "Python API with modular structure and dependency injection at boundaries"},
+        {"topic_id": "3.12", "purpose": "Schema design before the first versioned migration.", "build_activity": "Database schema with versioned migrations"},
+        {"topic_id": "5.7", "purpose": "Unit, integration, and API tests for the Phase 1 application.", "build_activity": "Unit, integration, and API contract tests for main behaviour"}
+      ],
+      "learn_alongside": [
+        {"topic_id": "3.1", "purpose": "Data composition before choosing the system of record.", "build_activity": "Database schema with versioned migrations"},
+        {"topic_id": "6.3", "purpose": "Authentication on protected routes.", "build_activity": "Authentication on protected routes; document who may call what"},
+        {"topic_id": "5.8", "purpose": "Python API structure that matches the Phase 1 FastAPI-style build.", "build_activity": "Python API with modular structure and dependency injection at boundaries"}
+      ],
+      "learn_later": [
+        {"topic_id": "8.1", "purpose": "Dockerfile packaging after the app runs locally.", "build_activity": "Dockerfile for the API image"},
+        {"topic_id": "9.7", "purpose": "LangGraph workflow design inside the same application.", "build_activity": "LangGraph workflow inside the same application"},
+        {"topic_id": "3.13", "purpose": "Constraints and request validation for unsafe writes.", "build_activity": "Constraints and request validation that reject bad or incomplete writes"}
+      ]
+    },
+    {
+      "phase": 2,
+      "title": "Performance",
+      "anchor": "phase-2-performance",
+      "learn_now": [
+        {"topic_id": "2.1", "purpose": "Cost language for the measured bottleneck.", "build_activity": "Profile one slow request; write the bottleneck"},
+        {"topic_id": "3.11", "purpose": "Read a query plan before rewriting a slow query.", "build_activity": "Fix bottleneck in code or query"},
+        {"topic_id": "3.8", "purpose": "Index choice for the measured query path.", "build_activity": "Fix bottleneck in code or query"}
+      ],
+      "learn_alongside": [
+        {"topic_id": "6.8", "purpose": "Cache only after measurement justifies it.", "build_activity": "Add cache only if justified; document TTL and invalidation"},
+        {"topic_id": "7.1", "purpose": "Scalability reasoning after the Phase 1 app exists.", "build_activity": "Profile one slow request; write the bottleneck"},
+        {"topic_id": "12.14", "purpose": "Measure-first performance work if the Go path is in use.", "build_activity": "Profile one slow request; write the bottleneck"}
+      ],
+      "learn_later": [
+        {"topic_id": "7.2", "purpose": "Load balancing after the bottleneck is understood.", "build_activity": "Add cache only if justified; document TTL and invalidation"},
+        {"topic_id": "6.9", "purpose": "Queues only if measurement shows the request path needs them.", "build_activity": "Add cache only if justified; document TTL and invalidation"}
+      ]
+    },
+    {
+      "phase": 3,
+      "title": "Azure",
+      "anchor": "phase-3-azure",
+      "learn_now": [
+        {"topic_id": "8.1", "purpose": "Package the Phase 1 API as a container image.", "build_activity": "Deploy API container to Container Apps"},
+        {"topic_id": "8.3", "purpose": "Azure resource model before the first cloud deploy.", "build_activity": "Azure CLI, resource group, resource tags"},
+        {"topic_id": "8.4", "purpose": "Managed identity and least-privilege access.", "build_activity": "Key Vault secrets; app reads them via managed identity"}
+      ],
+      "learn_alongside": [
+        {"topic_id": "8.2", "purpose": "Container runtime behaviour for the deployed API.", "build_activity": "Deploy API container to Container Apps"},
+        {"topic_id": "8.6", "purpose": "Container Apps hosting for the Phase 3 deploy.", "build_activity": "Deploy API container to Container Apps"},
+        {"topic_id": "12.15", "purpose": "Production Go hosting if the Go path is in use.", "build_activity": "Deploy API container to Container Apps"}
+      ],
+      "learn_later": [
+        {"topic_id": "8.8", "purpose": "Infrastructure as code belongs to Phase 4 after the manual deploy.", "build_activity": "Deploy API container to Container Apps"},
+        {"topic_id": "10.4", "purpose": "Observability after logs exist in Azure Monitor.", "build_activity": "Logs in Azure Monitor; note where to check after a deploy"}
+      ]
+    },
+    {
+      "phase": 4,
+      "title": "Delivery",
+      "anchor": "phase-4-delivery",
+      "learn_now": [
+        {"topic_id": "10.3", "purpose": "CI/CD pipeline design for pull-request tests and deploys.", "build_activity": "Tests on pull requests (same gates as local)"},
+        {"topic_id": "8.8", "purpose": "Terraform recreation of the Phase 3 environment.", "build_activity": "Terraform recreates Phase 3 environment"},
+        {"topic_id": "10.4", "purpose": "Application Insights, health, and alerts.", "build_activity": "Application Insights: logs, metrics, traces; at least one alert"}
+      ],
+      "learn_alongside": [
+        {"topic_id": "10.1", "purpose": "Git internals for pipeline and rollback reasoning.", "build_activity": "Rollback procedure documented and exercised once"},
+        {"topic_id": "11.12", "purpose": "Metrics for load-test and recovery evidence.", "build_activity": "Load-test the API; break one dependency; write recovery steps"},
+        {"topic_id": "10.5", "purpose": "Incident response after a broken dependency.", "build_activity": "Load-test the API; break one dependency; write recovery steps"}
+      ],
+      "learn_later": [
+        {"topic_id": "7.5", "purpose": "Reliability patterns for retries, timeouts, and recovery.", "build_activity": "Load-test the API; break one dependency; write recovery steps"}
+      ]
+    },
+    {
+      "phase": 5,
+      "title": "AI",
+      "anchor": "phase-5-ai",
+      "learn_now": [
+        {"topic_id": "9.3", "purpose": "Document preparation before indexing.", "build_activity": "Document preparation before indexing: drop empties and duplicates, keep source and permission metadata, chunk to the model limit"},
+        {"topic_id": "9.6", "purpose": "RAG retrieval into the LangGraph agent.", "build_activity": "Retrieval path into LangGraph agent"},
+        {"topic_id": "9.8", "purpose": "Labelled evaluation and CI regression gates.", "build_activity": "eval command (or Makefile target) that runs the set locally and in CI; pipeline fails when thresholds are not met"}
+      ],
+      "learn_alongside": [
+        {"topic_id": "9.1", "purpose": "LLM fundamentals before prompt and retrieval work.", "build_activity": "Retrieval path into LangGraph agent"},
+        {"topic_id": "9.7", "purpose": "Agent design, tool limits, and human approval.", "build_activity": "Human approval interrupt before any write-capable LangGraph tool (tested in pytest)"},
+        {"topic_id": "11.18", "purpose": "Data literacy for AI evaluation claims.", "build_activity": "10–20 labelled questions with expected sources or answer traits and pass/fail thresholds"}
+      ],
+      "learn_later": [
+        {"topic_id": "9.9", "purpose": "Prompt injection and production AI safety.", "build_activity": "Prompt-injection test case documented (what you tried, what happened)"},
+        {"topic_id": "9.10", "purpose": "Read-only MCP tool boundaries.", "build_activity": "One read-only MCP tool (e.g. fetch document metadata or search index status); document auth and scope"},
+        {"topic_id": "8.7", "purpose": "Azure AI Search if that retrieval path is chosen.", "build_activity": "Terraform: Azure OpenAI + search (or PGVector path documented)"}
+      ]
+    },
+    {
+      "phase": 6,
+      "title": "Integration",
+      "anchor": "phase-6-integration",
+      "learn_now": [
+        {"topic_id": "6.9", "purpose": "Message queues for async partner work.", "build_activity": "Service Bus queue/topic with idempotent consumer where work must be async"},
+        {"topic_id": "6.10", "purpose": "Event-driven flow across API, n8n, and the system of record.", "build_activity": "n8n workflow: webhook in → APIM → LangGraph API → write to system of record"},
+        {"topic_id": "6.2", "purpose": "Idempotent API contracts behind APIM.", "build_activity": "Azure API Management in front of the API: Entra/OAuth, rate-limit policy, logging"}
+      ],
+      "learn_alongside": [
+        {"topic_id": "7.5", "purpose": "Retries, timeouts, and dead-letter handling.", "build_activity": "n8n retry branches and error workflow; document human approval if a step writes"},
+        {"topic_id": "10.4", "purpose": "Monitor dead letters and integration failures.", "build_activity": "Monitor dead-letter queue (Service Bus and/or n8n error executions); runbook for reprocessing"},
+        {"topic_id": "6.7", "purpose": "OAuth for the APIM integration surface.", "build_activity": "Azure API Management in front of the API: Entra/OAuth, rate-limit policy, logging"}
+      ],
+      "learn_later": [
+        {"topic_id": "7.3", "purpose": "Distributed-systems trade-offs if a second service appears.", "build_activity": "AKS: deploy only if required; else ADR — Container Apps remains sufficient"},
+        {"topic_id": "8.6", "purpose": "Stay on Container Apps unless a cluster is justified.", "build_activity": "AKS: deploy only if required; else ADR — Container Apps remains sufficient"}
+      ]
+    }
+  ]
+}
